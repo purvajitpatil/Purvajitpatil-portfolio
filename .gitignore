@@ -13,3 +13,6 @@ next-env.d.ts
 .DS_Store
 *.log
 .vercel/
+
+# Private preview footage: never commit or deploy
+/public/media/preview/

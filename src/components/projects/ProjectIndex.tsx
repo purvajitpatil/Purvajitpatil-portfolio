@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { TransitionLink } from "@/components/effects/PageTransition";
-import { moreRepositories, others } from "@/data/projects";
+import { featured, moreRepositories, others } from "@/data/projects";
 import { gsap, motionPointer } from "@/lib/gsap";
 import { StatusTag } from "./StatusTag";
 
@@ -33,14 +33,16 @@ export function ProjectIndex() {
 
   return (
     <div ref={root} className="relative" onPointerLeave={() => setActive(-1)}>
-      <h3 className="font-head text-2xl font-semibold tracking-tight lg:text-3xl">More from the workshop</h3>
-      <ul className="mt-8 border-t border-line">
+      <h3 className="lead text-mute">More projects</h3>
+      <ul className="mt-6 border-t border-line">
         {others.map((p, i) => (
           <li key={p.slug} className="border-b border-line" onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}>
-            <TransitionLink href={`/projects/${p.slug}`} data-cursor="view" className="group grid items-center gap-x-8 gap-y-3 py-6 sm:grid-cols-[10rem_1fr] lg:grid-cols-[5fr_5fr_2fr] lg:py-8">
-              <Image src={p.cover.src} alt="" width={480} height={300} sizes="(min-width: 640px) 10rem, 92vw" className="aspect-16/10 w-full object-cover object-top sm:row-span-3 lg:hidden" />
-              <span className="font-head text-3xl font-semibold tracking-tight transition-[translate,color] duration-500 group-hover:text-amber lg:text-5xl lg:group-hover:translate-x-4">{p.title}</span>
-              <span className="text-mute">{p.tagline}</span>
+            <TransitionLink href={`/projects/${p.slug}`} data-cursor="view" className="group grid items-center gap-x-8 gap-y-2 py-6 sm:grid-cols-[10rem_1fr] lg:grid-cols-[5rem_5fr_4fr_3rem_9rem] lg:py-7">
+              <Image src={p.cover.src} alt="" width={480} height={300} sizes="(min-width: 640px) 10rem, 92vw" className="mb-2 aspect-16/10 w-full rounded-lg object-cover object-top sm:row-span-4 sm:mb-0 lg:hidden" />
+              <span aria-hidden="true" className="font-head text-2xl text-mute tabular-nums max-lg:hidden">{String(featured.length + i + 1).padStart(2, "0")}</span>
+              <span className="font-head text-3xl font-medium tracking-[-0.04em] transition-[translate,color] duration-500 group-hover:text-amber lg:text-5xl lg:group-hover:translate-x-3">{p.title}</span>
+              <span className="text-ink/80">{p.tagline}</span>
+              <span className="text-sm text-mute tabular-nums">{p.year}</span>
               <span className="lg:text-right"><StatusTag status={p.status} /></span>
             </TransitionLink>
           </li>
@@ -54,7 +56,7 @@ export function ProjectIndex() {
           </span>
         ))}
       </p>
-      <div ref={preview} aria-hidden="true" className={`pointer-events-none absolute top-0 left-0 z-10 hidden aspect-16/10 w-[26rem] overflow-hidden border border-amber/60 bg-surface transition-[opacity,clip-path] duration-500 lg:block ${active < 0 ? "opacity-0 [clip-path:inset(0_100%_0_0)]" : "opacity-100 [clip-path:inset(0)]"}`}>
+      <div ref={preview} aria-hidden="true" className={`pointer-events-none absolute top-0 left-0 z-10 hidden aspect-16/10 w-[26rem] overflow-hidden rounded-(--radius-frame) bg-surface shadow-2xl transition-[opacity,clip-path] duration-500 lg:block ${active < 0 ? "opacity-0 [clip-path:inset(0_50%_0_50%)]" : "opacity-100 [clip-path:inset(0)]"}`}>
         {others.map((p, i) => (
           <Image key={p.slug} src={p.cover.src} alt="" width={832} height={520} sizes="26rem" className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300 ${i === active ? "opacity-100" : "opacity-0"}`} />
         ))}

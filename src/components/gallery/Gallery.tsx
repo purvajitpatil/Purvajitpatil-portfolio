@@ -1,20 +1,27 @@
 "use client";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SplitHeading } from "@/components/effects/Motion";
 import { TransitionLink } from "@/components/effects/PageTransition";
-import { gallery } from "@/data/projects";
+import { StatusTag } from "@/components/projects/StatusTag";
+import { projects } from "@/data/projects";
 import { gsap } from "@/lib/gsap";
 
-/** Drag with a mouse or finger, throw it, use the buttons or the arrow keys. */
+/* Opens on the second project, so there is something to pull from both sides. */
+const START = 1;
+
+/**
+ * Drag with a mouse or finger, throw it, press a picture, use the buttons or the arrow keys.
+ * The picture that comes to rest in the middle is the selected project.
+ */
 export function Gallery() {
   const frame = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
-  const counter = useRef<HTMLSpanElement>(null);
-  const move = useRef<(dir: number) => void>(() => {});
-  const reveal = useRef<(el: HTMLElement) => void>(() => {});
+  const select = useRef<(index: number) => void>(() => {});
+  const goal = useRef(START);
+  const [active, setActive] = useState(START);
+  const current = projects[active]!;
 
   useEffect(() => {
     const box = frame.current, list = track.current;
@@ -22,91 +29,97 @@ export function Gallery() {
     let alive = true;
     let cleanup = () => {};
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const limit = () => Math.min(0, box.clientWidth - list.scrollWidth);
-    const x = () => Number(gsap.getProperty(list, "x"));
     const items = [...list.children] as HTMLElement[];
+    const last = items.length - 1;
+    const pictures = items.map((li) => li.firstElementChild as HTMLElement);
+    let index = START;
+    const step = () => items[1]!.offsetLeft - items[0]!.offsetLeft;
+    const x = () => Number(gsap.getProperty(list, "x"));
+    const clamp = gsap.utils.clamp(0, last);
+    /* Size and light depend on the distance to the middle, so the selection follows the hand. */
     const sync = () => {
-      const min = limit();
-      const progress = min ? x() / min : 0;
-      gsap.set(bar.current, { scaleX: 0.08 + progress * 0.92 });
-      const near = Math.round(progress * (items.length - 1));
-      if (counter.current) counter.current.textContent = String(near + 1);
+      const position = -x() / step();
+      pictures.forEach((p, i) => {
+        const away = Math.min(1, Math.abs(i - position));
+        gsap.set(p, { scale: 1 - away * 0.12, opacity: 1 - away * 0.55 });
+      });
+      const near = clamp(Math.round(position));
+      if (near !== index) { index = near; setActive(near); }
     };
-    const to = (value: number) => gsap.to(list, { x: gsap.utils.clamp(limit(), 0, value), duration: calm ? 0 : 0.8, onUpdate: sync, onComplete: sync, overwrite: true });
-
-    move.current = (dir) => {
-      const now = -x();
-      const starts = items.map((el) => el.offsetLeft);
-      const target = dir > 0 ? starts.find((s) => s > now + 8) : [...starts].reverse().find((s) => s < now - 8);
-      to(-(target ?? (dir > 0 ? list.scrollWidth : 0)));
-    };
-    reveal.current = (el) => {
-      box.scrollLeft = 0;
-      const left = el.offsetLeft + x(), right = left + el.offsetWidth;
-      if (left < 0 || right > box.clientWidth) to(-el.offsetLeft);
+    select.current = (i) => {
+      goal.current = clamp(i);
+      gsap.to(list, { x: -goal.current * step(), duration: calm ? 0 : 0.9, ease: "power3.out", onUpdate: sync, onComplete: sync, overwrite: true });
     };
 
     void Promise.all([import("gsap/Draggable"), import("gsap/InertiaPlugin")]).then(([{ Draggable }, { InertiaPlugin }]) => {
       if (!alive) return;
       gsap.registerPlugin(Draggable, InertiaPlugin);
+      const bounds = () => ({ minX: -last * step(), maxX: 0 });
       const [drag] = Draggable.create(list, {
-        type: "x", bounds: { minX: limit(), maxX: 0 }, inertia: !calm, edgeResistance: 0.8, dragClickables: true, minimumMovement: 6,
-        cursor: "grab", activeCursor: "grabbing", allowContextMenu: true, onDrag: sync, onThrowUpdate: sync,
+        type: "x", bounds: bounds(), inertia: true, edgeResistance: 0.8, dragClickables: true, minimumMovement: 6,
+        cursor: "grab", activeCursor: "grabbing", allowContextMenu: true, 
+        snap: { x: (value: number) => -clamp(Math.round(-value / step())) * step() },
+        maxDuration: calm ? 0.05 : 1.2, onDrag: sync, onThrowUpdate: sync, onDragEnd() { goal.current = clamp(Math.round(-this.endX / step())); }, onThrowComplete: sync,
         onPress() { gsap.killTweensOf(list); },
       });
-      const resize = () => { drag?.applyBounds({ minX: limit(), maxX: 0 }); sync(); };
-      const ro = new ResizeObserver(resize);
+      const ro = new ResizeObserver(() => { gsap.set(list, { x: -index * step() }); drag?.applyBounds(bounds()); sync(); });
       ro.observe(box);
       box.dataset.ready = "true";
       cleanup = () => { ro.disconnect(); drag?.kill(); };
     });
+    gsap.set(list, { x: -START * step() });
     sync();
-    return () => { alive = false; cleanup(); };
+    return () => { alive = false; cleanup(); gsap.killTweensOf(list); };
   }, []);
 
+  const go = useCallback((dir: number) => select.current(goal.current + dir), []);
+
   return (
-    <section id="gallery" tabIndex={-1} aria-labelledby="gallery-title" className="overflow-clip border-y border-line bg-deep py-24 outline-none lg:py-32">
+    <section id="gallery" tabIndex={-1} aria-labelledby="gallery-title" className="relative z-10 overflow-clip bg-void py-24 outline-none lg:py-28">
       <div className="shell flex flex-wrap items-end justify-between gap-6">
-        <SplitHeading id="gallery-title" className="headline">Frames.</SplitHeading>
-        <p className="lead max-w-sm lg:pb-3">Screens from the projects, and artwork made for this site.</p>
+        <SplitHeading id="gallery-title" className="font-head text-[clamp(2.4rem,5vw,5.5rem)] leading-[0.92] font-medium tracking-[-0.05em]">Drag. Stop. Select.</SplitHeading>
+        <p className="text-ink/85">Nine projects, one at a time.</p>
       </div>
-      <div className="shell mt-14">
-        <div
-          ref={frame}
-          role="group"
-          aria-label="Gallery. Use the left and right arrow keys to move."
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowRight") { e.preventDefault(); move.current(1); }
-            if (e.key === "ArrowLeft") { e.preventDefault(); move.current(-1); }
-          }}
-          data-cursor="drag"
-        >
-          <ul ref={track} className="flex w-max touch-pan-y gap-5 select-none lg:gap-8">
-            {gallery.map((g) => {
-              const picture = (
-                <>
-                  <div className="relative h-[min(56svh,max(19rem,34vw))] overflow-hidden bg-surface" style={{ aspectRatio: g.ratio }}>
-                    <Image src={g.src} alt={g.alt} fill draggable={false} sizes="(min-width: 1024px) 60vw, 90vw" className="object-cover object-top transition-transform duration-1000 ease-out group-hover:scale-105" />
-                  </div>
-                  <span className="mt-4 flex w-0 min-w-full flex-wrap justify-between gap-x-6"><span className="font-head text-lg font-medium">{g.title}</span><span className="text-mute">{g.note}</span></span>
-                </>
-              );
-              return (
-                <li key={g.src} className="group">
-                  {g.href ? <TransitionLink href={g.href} draggable={false} onFocus={(e) => e.currentTarget.matches(":focus-visible") && reveal.current(e.currentTarget.parentElement!)} className="block">{picture}</TransitionLink> : picture}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <div className="mt-10 flex items-center gap-6">
-          <div className="h-px flex-1 bg-line" aria-hidden="true"><div ref={bar} className="h-px origin-left bg-cyan" /></div>
-          <p className="label tabular-nums"><span ref={counter}>1</span> / {gallery.length}</p>
-          <div className="flex gap-2">
-            <button type="button" onClick={() => move.current(-1)} aria-label="Previous picture" className="grid size-12 place-items-center border border-ink/30 transition-colors hover:border-cyan hover:bg-cyan hover:text-void"><ArrowLeft size={18} aria-hidden="true" /></button>
-            <button type="button" onClick={() => move.current(1)} aria-label="Next picture" className="grid size-12 place-items-center border border-ink/30 transition-colors hover:border-cyan hover:bg-cyan hover:text-void"><ArrowRight size={18} aria-hidden="true" /></button>
+      <div
+        ref={frame}
+        role="group"
+        aria-label="Project gallery. Use the left and right arrow keys to select."
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+          if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+        }}
+        data-cursor="drag"
+        className="mt-10 [--tile:min(74vw,62rem,84svh)] lg:mt-12 lg:[--tile:min(52vw,64rem,84svh)]"
+      >
+        <ul ref={track} className="flex w-max touch-pan-y px-[calc((100vw-var(--tile))/2)] select-none">
+          {projects.map((p, i) => (
+            <li key={p.slug} className="w-(--tile)">
+              <button type="button" tabIndex={-1} onClick={() => select.current(i)} aria-pressed={i === active} aria-label={`Select ${p.title}`} className="frame block w-full">
+                <Image src={p.cover.src} alt="" width={p.cover.width} height={p.cover.height} draggable={false} sizes="(min-width: 1024px) 58vw, 80vw" className="pointer-events-none aspect-16/10 brightness-90 w-full object-cover object-top" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="shell mt-8 lg:mt-10">
+        <div className="mx-auto grid max-w-5xl items-center gap-x-10 gap-y-6 md:grid-cols-[1fr_auto]">
+          <div aria-live="polite" className="min-h-24">
+            <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+              <h3 className="font-head text-3xl font-medium tracking-[-0.04em] lg:text-5xl">{current.title}</h3>
+              <StatusTag status={current.status} />
+            </div>
+            <p className="mt-2 text-ink/85">{current.tagline}</p>
           </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => go(-1)} aria-disabled={active === 0} aria-label="Previous project" className="grid size-13 place-items-center rounded-full border border-ink/30 transition-colors hover:bg-ink hover:text-void aria-disabled:pointer-events-none aria-disabled:opacity-35"><ArrowLeft size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => go(1)} aria-disabled={active === projects.length - 1} aria-label="Next project" className="grid size-13 place-items-center rounded-full border border-ink/30 transition-colors hover:bg-ink hover:text-void aria-disabled:pointer-events-none aria-disabled:opacity-35"><ArrowRight size={18} aria-hidden="true" /></button>
+            <TransitionLink href={`/projects/${current.slug}`} className="btn btn-solid ml-2">Open<span className="sr-only"> {current.title}</span><ArrowRight size={16} className="right" aria-hidden="true" /></TransitionLink>
+          </div>
+        </div>
+        <div className="mx-auto mt-8 flex max-w-5xl items-center gap-5">
+          <p className="font-head text-lg tabular-nums">{active + 1} / {projects.length}</p>
+          <div className="flex flex-1 gap-1.5" aria-hidden="true">{projects.map((p, i) => <span key={p.slug} className={`h-0.5 flex-1 rounded-full transition-colors duration-500 ${i <= active ? "bg-amber" : "bg-ink/20"}`} />)}</div>
         </div>
       </div>
     </section>

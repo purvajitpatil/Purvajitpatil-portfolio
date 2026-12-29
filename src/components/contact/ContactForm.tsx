@@ -55,7 +55,7 @@ export function ContactForm() {
     const props = { id: `contact-${name}`, name, className: "field", maxLength: limits[name], required: true, "aria-invalid": Boolean(errors[name]), "aria-describedby": errors[name] ? `contact-${name}-error` : undefined, ...rest };
     return (
       <div>
-        <label htmlFor={props.id} className="label text-cyan">{label}</label>
+        <label htmlFor={props.id} className="text-sm text-ink/85">{label}</label>
         {name === "message" ? <textarea rows={4} {...props} /> : <input {...props} />}
         {errors[name] && <p id={`contact-${name}-error`} className="mt-2 text-sm text-amber">{errors[name]}</p>}
       </div>
@@ -68,7 +68,7 @@ export function ContactForm() {
       {field("email", "Email", { type: "email", autoComplete: "email", inputMode: "email" })}
       {field("message", "Message", { className: "field resize-y" })}
       <div aria-hidden="true" className="absolute -left-[9999px]"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-      <button type="submit" disabled={state.kind === "sending"} className="btn btn-solid w-full sm:w-auto">{state.kind === "sending" ? "Transmitting..." : "Transmit message"}<ArrowRight size={16} aria-hidden="true" /></button>
+      <button type="submit" disabled={state.kind === "sending"} className="btn btn-solid w-full sm:w-auto">{state.kind === "sending" ? "Sending..." : "Send message"}<ArrowRight size={16} className="right" aria-hidden="true" /></button>
       <div role="status" aria-live="polite" className="min-h-6">
         {state.kind === "sent" && <p className="text-cyan">Message delivered. Thank you, I will reply by email.</p>}
         {state.kind === "error" && <p className="text-amber">{state.text} <a href={state.mail} className="wire text-ink">Send it from your own email app</a></p>}

@@ -2,6 +2,7 @@ import { limits, validateContact, type ContactFields } from "@/lib/contact";
 
 const WINDOW = 10 * 60 * 1000;
 const PER_WINDOW = 5;
+const MAX_BODY = limits.message * 4 + 2000;
 /** Per server instance. It slows down a simple flood; it is not a full rate limiter. */
 const recent = new Map<string, number[]>();
 
@@ -10,7 +11,7 @@ function tooMany(ip: string) {
   const hits = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW);
   hits.push(now);
   recent.set(ip, hits);
-  if (recent.size > 5000) recent.clear();
+  if (recent.size > 5000) for (const [key, times] of recent) if (times.every((t) => now - t >= WINDOW)) recent.delete(key);
   return hits.length > PER_WINDOW;
 }
 
@@ -18,8 +19,13 @@ const fail = (status: number, code: string, extra: object = {}) => Response.json
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 export async function POST(request: Request) {
+  /* Browsers send the origin with every POST. Another site may not use a visitor of its own to send mail here. */
+  const origin = request.headers.get("origin");
+  if (origin && URL.parse(origin)?.host !== request.headers.get("host")) return fail(403, "forbidden");
+  if (!request.headers.get("content-type")?.startsWith("application/json")) return fail(415, "invalid");
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return fail(413, "too_large");
   const raw = await request.text();
-  if (raw.length > limits.message * 4 + 2000) return fail(413, "too_large");
+  if (raw.length > MAX_BODY) return fail(413, "too_large");
   let body: Record<string, unknown>;
   try {
     const parsed: unknown = JSON.parse(raw);

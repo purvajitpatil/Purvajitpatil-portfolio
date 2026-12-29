@@ -7,7 +7,7 @@ import { pauseScroll, scrollToTarget } from "@/lib/scroll";
 
 const Go = createContext<(href: string) => void>(() => {});
 
-/** Five strips close over the page, the route changes behind them, and they open again. */
+/** The page closes into a slit of light, the route changes behind it, and the light opens on the next page. */
 export function PageTransition({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -15,15 +15,11 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const pending = useRef<{ hash: string } | null>(null);
 
   const open = useCallback(() => {
-    const strips = curtain.current?.children;
-    if (!strips) return;
-    gsap.to(strips, {
-      yPercent: -101, duration: 0.6, ease: "power3.inOut", stagger: 0.05,
-      onComplete: () => {
-        gsap.set(curtain.current, { visibility: "hidden" });
-        gsap.set(strips, { clearProps: "transform" });
-      },
-    });
+    const el = curtain.current;
+    if (!el) return;
+    gsap.timeline({ onComplete: () => { gsap.set([el, el.firstElementChild], { clearProps: "all" }); } })
+      .to(el.firstElementChild, { opacity: 0, duration: 0.3 }, 0.1)
+      .to(el, { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 0.1);
   }, []);
 
   useEffect(() => {
@@ -54,17 +50,17 @@ export function PageTransition({ children }: { children: ReactNode }) {
       return;
     }
     pauseScroll(true);
-    gsap.set(curtain.current, { visibility: "visible" });
-    gsap.fromTo(curtain.current!.children, { yPercent: 101, y: 0 }, {
-      yPercent: 0, duration: 0.5, ease: "power3.inOut", stagger: 0.05,
-      onComplete: () => router.push(href, { scroll: false }),
-    });
+    const el = curtain.current!;
+    gsap.timeline({ onComplete: () => router.push(href, { scroll: false }) })
+      .set(el, { visibility: "visible", opacity: 1 })
+      .fromTo(el, { backgroundColor: "rgba(0,0,0,0)" }, { backgroundColor: "rgba(0,0,0,1)", duration: 0.45, ease: "power2.in" })
+      .fromTo(el.firstElementChild, { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: "expo.inOut" }, 0.1);
   }, [router]);
 
   return (
     <Go.Provider value={go}>
       {children}
-      <div ref={curtain} className="curtain" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+      <div ref={curtain} className="curtain" aria-hidden="true"><i /></div>
     </Go.Provider>
   );
 }

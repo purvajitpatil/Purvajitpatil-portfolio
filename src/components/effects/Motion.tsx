@@ -3,18 +3,18 @@ import { useRef, type ElementType, type ReactNode } from "react";
 import { useMotion } from "@/hooks/useMotion";
 import { gsap, motion, SplitText } from "@/lib/gsap";
 
-type Props = { children: ReactNode; className?: string; as?: ElementType; id?: string };
+type Props = { children: ReactNode; className?: string; as?: ElementType; id?: string; silent?: boolean };
 
-/** Heading whose lines rise out of a mask when it enters the screen. */
-export function SplitHeading({ children, className, as: Tag = "h2", id }: Props) {
+/** Heading whose lines rise out of a mask when it enters the screen. "silent" is for text whose parent already has the accessible name. */
+export function SplitHeading({ children, className, as: Tag = "h2", id, silent }: Props) {
   const ref = useRef<HTMLElement>(null);
   useMotion(ref, (mm, el) => {
     mm.add(motion, () => {
       const split = SplitText.create(el, {
-        type: "lines,chars", mask: "lines", linesClass: "line", autoSplit: true,
+        type: "lines,chars", mask: "lines", linesClass: "line", autoSplit: true, aria: silent ? "none" : "auto",
         onSplit: (self) => gsap.from(self.chars, {
-          yPercent: 115, duration: 1, stagger: 0.018, ease: "power4.out",
-          scrollTrigger: { trigger: el, start: "top 88%", once: true },
+          yPercent: 115, duration: 1.1, stagger: 0.016, ease: "power4.out",
+          scrollTrigger: { trigger: el, start: "top 90%", once: true },
         }),
       });
       return () => split.revert();
@@ -45,30 +45,31 @@ export function Rise({ children, className, as: Tag = "div", id }: Props) {
   useMotion(ref, (mm, el) => {
     mm.add(motion, () => {
       gsap.from(el.children, {
-        y: 36, opacity: 0, stagger: 0.09,
-        scrollTrigger: { trigger: el, start: "top 86%", once: true },
+        y: 36, opacity: 0, stagger: 0.08,
+        scrollTrigger: { trigger: el, start: "top 88%", once: true },
       });
     });
   });
   return <Tag ref={ref} id={id} className={className}>{children}</Tag>;
 }
 
-/** An image frame that opens from a slit, while the picture settles and drifts with the scroll. */
-export function Shutter({ children, className, from = "left" }: Props & { from?: "left" | "bottom" }) {
+/**
+ * The motif of the site: a slit of light in the dark that widens into a picture.
+ * The picture inside drifts against the scroll, so it reads as a place behind a window.
+ */
+export function Aperture({ children, className = "", drift = 5 }: { children: ReactNode; className?: string; drift?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   useMotion(ref, (mm, el) => {
     mm.add(motion, () => {
       const inner = el.firstElementChild;
-      gsap.from(el, {
-        clipPath: from === "left" ? "inset(0% 100% 0% 0%)" : "inset(100% 0% 0% 0%)",
-        duration: 1.3, ease: "power4.inOut", clearProps: "clipPath",
-        scrollTrigger: { trigger: el, start: "top 82%", once: true },
-      });
-      gsap.fromTo(inner, { yPercent: -1.8, scale: 1.04 }, {
-        yPercent: 1.8, scale: 1.04, ease: "none",
+      gsap.timeline({ scrollTrigger: { trigger: el, start: "top 78%", once: true } })
+        .fromTo(el, { clipPath: "inset(0% 44% 0% 44%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: "expo.inOut", clearProps: "clipPath" })
+        .fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "none", clearProps: "opacity" }, 0);
+      if (drift) gsap.fromTo(inner, { yPercent: -drift, scale: 1 + drift / 45 }, {
+        yPercent: drift, scale: 1 + drift / 45, ease: "none",
         scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
       });
     });
   });
-  return <div ref={ref} className={`overflow-hidden ${className ?? ""}`}><div className="h-full w-full">{children}</div></div>;
+  return <div ref={ref} className={`relative overflow-hidden ${className}`}><div className="relative h-full w-full">{children}</div></div>;
 }

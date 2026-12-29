@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Space_Grotesk, Syncopate } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { Cursor } from "@/components/effects/Cursor";
 import { PageTransition } from "@/components/effects/PageTransition";
 import { SmoothScroll } from "@/components/effects/SmoothScroll";
@@ -13,10 +13,9 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
-const cinema = Syncopate({ subsets: ["latin"], weight: "700", variable: "--font-cinema", display: "swap" });
 
-const title = "Purvajit Patil | Software Developer and AI Enthusiast";
-const description = "Portfolio of Purvajit Suresh Patil, an engineering student from India who builds web applications and intelligent systems: WeatherGPT, TERVI, UE-Trust and more.";
+const title = "Purvajit Patil | Software Developer, AI and Web Technology";
+const description = "Portfolio of Purvajit Suresh Patil, an engineering student from India who builds intelligent digital experiences: WeatherGPT, TERVI, UE-Trust and more.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -30,7 +29,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description },
 };
 
-export const viewport: Viewport = { themeColor: "#07090d", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#08090b", colorScheme: "dark" };
 
 const person = {
   "@context": "https://schema.org",
@@ -46,7 +45,7 @@ const person = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${grotesk.variable} ${mono.variable} ${cinema.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${grotesk.variable} ${mono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
         <noscript><style>{".boot{display:none}"}</style></noscript>

@@ -1,13 +1,18 @@
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ReadAlong, Rise, Shutter, SplitHeading } from "@/components/effects/Motion";
+import { ReadAlong, Rise, Aperture, SplitHeading } from "@/components/effects/Motion";
 import { TransitionLink } from "@/components/effects/PageTransition";
+import { Scene } from "@/components/effects/Scene";
 import { StatusTag } from "@/components/projects/StatusTag";
+import type { SceneName } from "@/data/media";
 import { getProject, projects, type Shot } from "@/data/projects";
 
 type Props = { params: Promise<{ slug: string }> };
+
+/** Projects that open inside their own scene. */
+const scenes: Record<string, SceneName | undefined> = { weathergpt: "weather", tervi: "finance" };
 
 export const dynamicParams = false;
 export const generateStaticParams = () => projects.map(({ slug }) => ({ slug }));
@@ -27,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function Figure({ shot, className = "", sizes }: { shot: Shot; className?: string; sizes: string }) {
   return (
     <figure className={className}>
-      <Shutter from="bottom" className="bg-surface"><Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} quality={82} className="h-auto w-full" /></Shutter>
+      <Aperture drift={0} className="frame"><Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} quality={82} className="h-auto w-full" /></Aperture>
       <figcaption className="mt-4 text-sm text-mute">{shot.caption}</figcaption>
     </figure>
   );
@@ -44,43 +49,46 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <main id="main" tabIndex={-1} className="overflow-clip outline-none">
-      <header className="shell relative pt-32 pb-12 lg:pt-44">
-        <div aria-hidden="true" className={`absolute -top-40 right-0 h-[46rem] w-[60vw] max-lg:-right-1/2 max-lg:w-[160vw] ${p.accent === "cyan" ? "bg-[radial-gradient(closest-side,rgb(76_141_255/0.2),transparent)]" : "bg-[radial-gradient(closest-side,rgb(255_106_54/0.2),transparent)]"}`} />
-        <div className="relative">
-          <TransitionLink href="/#projects" className="label wire text-mute">All projects</TransitionLink>
-          <SplitHeading as="h1" className="mt-8 font-head text-[clamp(2.7rem,11vw,11rem)] leading-[0.9] font-semibold tracking-[-0.05em]">{p.title}</SplitHeading>
-          <div className="mt-10 grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className={`font-head text-2xl leading-tight font-medium tracking-tight lg:text-4xl ${accent}`}>{p.tagline}</p>
-              <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink/85">{p.description}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
+      <header className="relative">
+        <div aria-hidden="true" className={`absolute inset-x-0 top-0 h-[115svh] ${scenes[slug] ? "" : p.accent === "cyan" ? "bg-[radial-gradient(ellipse_at_75%_0%,rgb(108_141_166/0.4),transparent_62%)]" : "bg-[radial-gradient(ellipse_at_75%_0%,rgb(201_109_57/0.5),transparent_62%)]"}`}>
+          {scenes[slug] && <Scene name={scenes[slug]} />}
+          <div className="absolute inset-0 bg-[linear-gradient(rgb(8_9_11/0.7),rgb(8_9_11/0.5)_40%,#08090b)]" />
+        </div>
+        <div className="shell relative pt-32 lg:pt-40">
+          <div className="flex items-center justify-between gap-6"><TransitionLink href="/#projects" className="wire inline-flex items-center gap-2 font-head font-medium"><ArrowLeft size={16} aria-hidden="true" />All projects</TransitionLink><StatusTag status={p.status} /></div>
+          <div className="mt-12 flex items-end justify-between gap-8 lg:mt-20">
+            <SplitHeading as="h1" className="font-head text-[clamp(2.7rem,11.5vw,13.5rem)] leading-[0.84] font-medium tracking-[-0.065em]">{p.title}</SplitHeading>
+            <p aria-hidden="true" className="numeral text-[clamp(4rem,11vw,13rem)] text-ink/45 max-md:hidden">{String(projects.indexOf(p) + 1).padStart(2, "0")}</p>
+          </div>
+          <div className="mt-10 grid gap-x-12 gap-y-8 lg:mt-14 lg:grid-cols-12">
+            <p className="font-head text-[clamp(1.6rem,2.8vw,3rem)] leading-[1.05] font-medium tracking-[-0.035em] text-balance lg:col-span-5">{p.tagline}</p>
+            <div className="lg:col-span-6 lg:col-start-7">
+              <p className="text-lg leading-relaxed">{p.description}</p>
+              {p.statusNote && <p className="mt-4 leading-relaxed text-ink/85">{p.statusNote}</p>}
+              <p className="mt-4 text-ink/85">{p.category}, {p.year}</p>
+              <div className="mt-7 flex flex-wrap gap-3">
                 {p.live && <a href={p.live} target="_blank" rel="noreferrer" className="btn btn-solid">Open live site<ArrowUpRight size={16} aria-hidden="true" /></a>}
                 <a href={p.repo} target="_blank" rel="noreferrer" className="btn btn-line">View source<ArrowUpRight size={16} aria-hidden="true" /></a>
               </div>
             </div>
-            <dl className="space-y-5 lg:col-span-4 lg:col-start-9">
-              <div><dt className="text-sm text-mute">Category</dt><dd className="mt-1">{p.category}</dd></div>
-              <div><dt className="text-sm text-mute">Status</dt><dd className="mt-1"><StatusTag status={p.status} />{p.statusNote && <p className="mt-2 text-sm leading-relaxed text-ink/80">{p.statusNote}</p>}</dd></div>
-            </dl>
           </div>
+          <figure className="mt-16 lg:mt-24">
+            <Aperture drift={0} className="frame"><Image src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} sizes="100vw" quality={82} priority className="h-auto w-full" /></Aperture>
+            <figcaption className="mt-4 text-sm text-mute">{p.cover.caption}</figcaption>
+          </figure>
         </div>
       </header>
 
-      <figure className="shell">
-        <Shutter className="aspect-4/3 bg-surface sm:aspect-16/9"><Image src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} sizes="100vw" quality={82} priority className="h-full w-full object-cover object-top" /></Shutter>
-        <figcaption className="mt-4 text-sm text-mute">{p.cover.caption}</figcaption>
-      </figure>
-
-      <section aria-label="Problem and solution" className="shell grid gap-16 py-28 lg:grid-cols-2 lg:gap-24 lg:py-40">
-        <div><h2 className="text-3xl font-semibold tracking-tight text-mute lg:text-4xl">The problem</h2><ReadAlong className="mt-6 text-xl leading-relaxed lg:text-2xl">{p.problem}</ReadAlong></div>
-        <div><h2 className={`text-3xl font-semibold tracking-tight lg:text-4xl ${accent}`}>The solution</h2><ReadAlong className="mt-6 text-xl leading-relaxed lg:text-2xl">{p.solution}</ReadAlong></div>
+      <section aria-label="Problem and solution" className="shell grid gap-16 py-28 lg:grid-cols-2 lg:gap-24 lg:py-44">
+        <div><h2 className="lead text-mute">The problem</h2><ReadAlong className="mt-6 font-head text-[clamp(1.35rem,2.1vw,2.2rem)] leading-[1.25] tracking-[-0.02em]">{p.problem}</ReadAlong></div>
+        <div><h2 className={`lead ${accent}`}>The solution</h2><ReadAlong className="mt-6 font-head text-[clamp(1.35rem,2.1vw,2.2rem)] leading-[1.25] tracking-[-0.02em]">{p.solution}</ReadAlong></div>
       </section>
 
       <section aria-labelledby="features" className="border-t border-line bg-deep py-24 lg:py-32">
         <div className="shell">
-          <SplitHeading id="features" className="text-4xl font-semibold tracking-tight lg:text-6xl">Key features</SplitHeading>
+          <SplitHeading id="features" className="text-[clamp(2.4rem,5vw,5.5rem)] leading-[0.92] font-medium tracking-[-0.05em]">Key features</SplitHeading>
           <Rise as="ul" className="mt-12 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
-            {p.features.map((f) => <li key={f.title} className="border-t border-line py-7"><h3 className="text-xl font-semibold">{f.title}</h3><p className="mt-2 leading-relaxed text-mute">{f.text}</p></li>)}
+            {p.features.map((f) => <li key={f.title} className="border-t border-line py-7"><h3 className="text-xl font-medium">{f.title}</h3><p className="mt-2 leading-relaxed text-mute">{f.text}</p></li>)}
           </Rise>
         </div>
       </section>
@@ -88,18 +96,18 @@ export default async function ProjectPage({ params }: Props) {
       <section aria-labelledby="architecture" className="shell py-24 lg:py-36">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <SplitHeading id="architecture" className="text-4xl font-semibold tracking-tight lg:text-6xl">How it is built</SplitHeading>
+            <SplitHeading id="architecture" className="text-[clamp(2.4rem,5vw,5.5rem)] leading-[0.92] font-medium tracking-[-0.05em]">How it is built</SplitHeading>
             <p className="mt-6 leading-relaxed text-ink/85">{p.architectureNote}</p>
             <h3 className="mt-10 text-lg font-semibold">Technology</h3>
-            <ul className="mt-4 flex flex-wrap gap-2">{p.stack.map((s) => <li key={s} className="border border-line bg-surface px-3 py-1.5 text-sm">{s}</li>)}</ul>
+            <ul className="mt-4 flex flex-wrap gap-2">{p.stack.map((s) => <li key={s} className="rounded-full border border-line px-3.5 py-1.5 text-sm">{s}</li>)}</ul>
           </div>
           <Rise as="ol" className="lg:col-span-8">
             {p.architecture.map((a, i) => (
               <li key={a.layer}>
                 {i > 0 && <ArrowDown aria-hidden="true" size={18} className={`mx-auto my-3 ${accent}`} />}
-                <div className="grid gap-4 border border-line bg-deep p-5 sm:grid-cols-[9rem_1fr] sm:items-center">
+                <div className="grid gap-4 rounded-2xl border border-line bg-deep p-5 sm:grid-cols-[9rem_1fr] sm:items-center">
                   <h3 className="font-head font-semibold">{a.layer}</h3>
-                  <ul className="flex flex-wrap gap-2">{a.parts.map((x) => <li key={x} className="bg-surface px-3 py-2 text-sm">{x}</li>)}</ul>
+                  <ul className="flex flex-wrap gap-2">{a.parts.map((x) => <li key={x} className="rounded-full bg-surface px-3.5 py-2 text-sm">{x}</li>)}</ul>
                 </div>
               </li>
             ))}
@@ -109,7 +117,7 @@ export default async function ProjectPage({ params }: Props) {
 
       {p.shots.length > 0 && (
         <section aria-labelledby="screens" className="shell pb-24 lg:pb-36">
-          <SplitHeading id="screens" className="text-4xl font-semibold tracking-tight lg:text-6xl">Screens</SplitHeading>
+          <SplitHeading id="screens" className="text-[clamp(2.4rem,5vw,5.5rem)] leading-[0.92] font-medium tracking-[-0.05em]">Screens</SplitHeading>
           <div className="mt-12 grid gap-x-8 gap-y-14 lg:grid-cols-2">
             {wide.map((s, i) => <Figure key={s.src} shot={s} className={i === 0 && wide.length % 2 ? "lg:col-span-2" : ""} sizes={i === 0 && wide.length % 2 ? "92vw" : "(min-width: 1024px) 46vw, 92vw"} />)}
           </div>
@@ -120,8 +128,8 @@ export default async function ProjectPage({ params }: Props) {
       <section aria-labelledby="learned" className="border-t border-line py-24 lg:py-36">
         <div className="shell grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <SplitHeading id="learned" className="text-4xl font-semibold tracking-tight lg:text-6xl">Challenges and learnings</SplitHeading>
-            <Rise as="ul" className="mt-10">{p.challenges.map((c) => <li key={c.title} className="border-t border-line py-7"><h3 className="text-2xl font-semibold tracking-tight">{c.title}</h3><p className="mt-3 max-w-2xl leading-relaxed text-ink/80">{c.text}</p></li>)}</Rise>
+            <SplitHeading id="learned" className="text-[clamp(2.4rem,5vw,5.5rem)] leading-[0.92] font-medium tracking-[-0.05em]">Challenges and learnings</SplitHeading>
+            <Rise as="ul" className="mt-10">{p.challenges.map((c) => <li key={c.title} className="border-t border-line py-7"><h3 className="text-2xl font-medium tracking-tight">{c.title}</h3><p className="mt-3 max-w-2xl leading-relaxed text-ink/80">{c.text}</p></li>)}</Rise>
           </div>
           <div className="lg:col-span-4 lg:col-start-9 lg:pt-3">
             <h2 className="text-lg font-semibold text-amber">Known limits</h2>
@@ -134,7 +142,7 @@ export default async function ProjectPage({ params }: Props) {
         <Image src={next.cover.src} alt="" width={next.cover.width} height={next.cover.height} sizes="100vw" className="absolute inset-0 h-full w-full object-cover object-top opacity-20 transition-[opacity,scale] duration-1000 group-hover:scale-105 group-hover:opacity-35" />
         <div className="shell relative py-24 lg:py-36">
           <p className="text-mute">Next project</p>
-          <p className="mt-3 flex items-center justify-between gap-6 font-head text-[clamp(2.4rem,8vw,8rem)] leading-none font-semibold tracking-[-0.045em]">{next.title}<ArrowRight aria-hidden="true" className="size-[0.7em] shrink-0 text-amber transition-transform duration-700 group-hover:translate-x-4" strokeWidth={1.25} /></p>
+          <p className="mt-3 flex items-center justify-between gap-6 font-head text-[clamp(2.4rem,8vw,8rem)] leading-none font-medium tracking-[-0.06em]">{next.title}<ArrowRight aria-hidden="true" className="size-[0.7em] shrink-0 text-amber transition-transform duration-700 group-hover:translate-x-4" strokeWidth={1.25} /></p>
         </div>
       </TransitionLink>
     </main>

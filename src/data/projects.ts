@@ -4,6 +4,8 @@ export type Project = {
   slug: string;
   title: string;
   category: string;
+  /** Year of the first public commit. */
+  year: string;
   tagline: string;
   description: string;
   featured: boolean;
@@ -34,9 +36,10 @@ export const projects: Project[] = [
     slug: "weathergpt",
     title: "WeatherGPT",
     category: "AI / Weather intelligence",
+    year: "2026",
     tagline: "Ask the sky a question. Get an answer with its sources.",
     description:
-      "An AI-powered weather intelligence platform designed to make weather information accessible through natural-language interaction, forecasts, location awareness and environmental insights.",
+      "An AI-powered weather intelligence platform: forecasts, maps, air quality and official warnings for places worldwide, with an assistant that answers in natural language and looks its numbers up in 27 tools.",
     featured: true,
     status: "Live",
     accent: "cyan",
@@ -47,7 +50,7 @@ export const projects: Project[] = [
     problem:
       "Weather is spread over apps, maps, warning feeds and charts that rarely say where a number came from or how old it is. Asking a chatbot is easier, but a language model will happily make a temperature up.",
     solution:
-      "One place for forecasts, maps, air quality and official warnings, with an assistant that must look every number up. If a sentence contains a number that no tool returned, it is removed, and the answer says so.",
+      "One place for forecasts, maps, air quality and official warnings, with an assistant that must look every number up. A sentence with a weather figure that no tool returned is removed, and the answer says so.",
     features: [
       { title: "Assistant with 27 weather tools", text: "Ask in eight languages, typed or spoken. Sources are listed under each answer." },
       { title: "Three models side by side", text: "ECMWF, GFS and ICON forecasts, with how far they disagree." },
@@ -73,7 +76,7 @@ export const projects: Project[] = [
       shot("weathergpt", "mobile-hindi-dark", "WeatherGPT on a phone in Hindi with the dark theme", "Phone view in Hindi", 720, 1558),
     ],
     challenges: [
-      { title: "Keeping the model honest", text: "Prompts alone do not stop invented numbers. The fix was a check outside the model: every figure in a sentence must match a tool result." },
+      { title: "Keeping the model honest", text: "Prompts alone do not stop invented numbers. The fix was a check outside the model: every weather figure with a unit must match a tool result." },
       { title: "Saying what is missing", text: "A missing value is shown as missing, never as zero, and every answer carries a state: live, stale, partial, unavailable or demo." },
       { title: "Testing models fairly", text: "The trained models are scored at stations they never saw. Mean temperature error is 1.77 °C, against 2.01 °C for the height-adjusted GFS forecast." },
     ],
@@ -87,13 +90,14 @@ export const projects: Project[] = [
     slug: "tervi",
     title: "TERVI",
     category: "Global financial intelligence",
+    year: "2026",
     tagline: "Intelligence, in every market.",
     description:
-      "TERVI Global Intelligence: a unified intelligence layer for global financial markets, exploring AI-powered financial insights across forex, commodities and cryptocurrency markets.",
+      "A research and paper-trading platform for equities and indices: backtests, option pricing, portfolio and risk analysis, with an AI copilot that explains the results. The idea behind it is one intelligence layer for every market, with forex, commodities and crypto next.",
     featured: true,
     status: "In development",
     statusNote:
-      "The research and paper-trading engine works and is tested. It runs on demo prices for equities and indices. Forex, commodities and crypto are where it is heading, not what it covers today.",
+      "The engine works and is tested, on demo prices for equities and indices. Forex, commodities and crypto are planned, not built.",
     accent: "amber",
     stack: ["Python", "FastAPI", "NumPy", "SciPy", "Node.js", "Express", "TypeScript", "React", "MongoDB", "Redis", "Docker"],
     repo: "https://github.com/purvajitpatil/TERVI-Ai_Basedtradingbot",
@@ -101,7 +105,7 @@ export const projects: Project[] = [
     problem:
       "Market tools either hide their maths or let a language model talk confidently about numbers nobody calculated. Neither is a safe place to learn how a strategy behaves.",
     solution:
-      "A research platform where a Python engine does all the calculation and the AI copilot may only reword the result. A reply that contains a number the engine did not produce is rejected.",
+      "A research platform where a Python engine does all the calculation and the AI copilot may only reword the result. Its decimals, percentages and large numbers are checked against the engine, and a reply that does not match is rejected.",
     features: [
       { title: "Backtests without look-ahead", text: "A signal from today's close is traded at tomorrow's open, with fees and slippage on both sides." },
       { title: "Option pricing", text: "Black-Scholes with Greeks and implied volatility, checked against a textbook example." },
@@ -125,9 +129,9 @@ export const projects: Project[] = [
       shot("tervi", "copilot", "TERVI copilot answering with figures from the engine", "Copilot, limited to engine results"),
     ],
     challenges: [
-      { title: "Proving there is no look-ahead", text: "The engine is run on 200 random price paths where no strategy can earn anything. The average results stay around zero, as they should." },
+      { title: "Proving there is no look-ahead", text: "The engine is run on 200 random price paths where no strategy should earn anything. Before costs, every strategy’s 95% interval includes zero, as it should." },
       { title: "Trusting the options code", text: "For the textbook case the engine prices the call at 4.7594 against 4.76 in print, and Monte Carlo converges to the same value." },
-      { title: "Letting AI talk, not calculate", text: "The copilot's reply is checked against the calculated output and rejected if any number is not in it." },
+      { title: "Letting AI talk, not calculate", text: "The copilot's reply is checked against the calculated output. Values of 10 or less are not covered by the check yet, which is the next gap to close." },
     ],
     limits: [
       "Educational research only. Not investment advice, and all trading is simulated.",
@@ -139,6 +143,7 @@ export const projects: Project[] = [
     slug: "ue-trust",
     title: "UE-Trust",
     category: "5G security / Machine learning",
+    year: "2026",
     tagline: "A trust score for every device on a 5G network.",
     description:
       "Watches how devices behave towards the 5G core network, scores each subscriber from 0 to 100, recognises five attacks and explains every score.",
@@ -152,7 +157,7 @@ export const projects: Project[] = [
     problem:
       "A 5G network authenticates a device once and then mostly believes it. A cloned SIM or a flood of registrations looks like normal signalling unless somebody watches the behaviour.",
     solution:
-      "An analytics function that listens to core events, turns them into features, and lets three models agree on a score. Each score comes with the reasons behind it and a recommended action.",
+      "An analytics function that listens to core events, turns them into features, and scores them. XGBoost recognises the known attacks, an Isolation Forest catches unknown behaviour, and the higher risk decides. Each score comes with the reasons behind it and a recommended action.",
     features: [
       { title: "Five known attacks", text: "Registration floods, brute-force authentication, impossible travel, ping-pong handovers and SIM spoofing." },
       { title: "Unknown behaviour too", text: "An Isolation Forest flags signalling that fits no known pattern." },
@@ -162,7 +167,7 @@ export const projects: Project[] = [
     architecture: [
       { layer: "5G core", parts: ["AMF and SMF events (free5GC)", "Telemetry CSV", "Core logs"] },
       { layer: "Analytics", parts: ["NWDAF in Go (Gin)", "Python collector"] },
-      { layer: "Scoring", parts: ["XGBoost", "Random Forest", "Isolation Forest", "SHAP"] },
+      { layer: "Scoring", parts: ["XGBoost", "Random Forest (alternative)", "Isolation Forest", "SHAP"] },
       { layer: "Monitoring", parts: ["Streamlit dashboard", "C++ exporter", "Prometheus"] },
       { layer: "Storage", parts: ["MongoDB (optional)", "TimescaleDB (optional)"] },
     ],
@@ -172,9 +177,9 @@ export const projects: Project[] = [
       shot("ue-trust", "inspector", "Inspector page explaining the trust score of one subscriber", "Why one subscriber lost trust", 1440, 1150),
     ],
     challenges: [
-      { title: "Beating simple rules", text: "On synthetic data the ensemble reaches a macro F1 of 0.95, against 0.76 for hand-written rules and 0.87 for logistic regression." },
+      { title: "Beating simple rules", text: "On synthetic data XGBoost reaches a macro F1 of 0.95, against 0.76 for hand-written rules and 0.87 for logistic regression." },
       { title: "Two attacks that look alike", text: "Without handover reports, ping-pong looks like cloning and recall drops from 0.94 to 0.57. The trust level still fell to Malicious in all three such test attacks." },
-      { title: "Privacy in the metrics", text: "Subscriber identifiers are never used as Prometheus labels, because they identify people." },
+      { title: "Privacy in the metrics", text: "The Go analytics service keeps subscriber identifiers out of its Prometheus labels. The separate C++ lab exporter still uses them, which has to change before real use." },
     ],
     limits: ["All results are on synthetic data.", "Only control-plane events are scored.", "Automatic mitigation is future work."],
   },
@@ -182,6 +187,7 @@ export const projects: Project[] = [
     slug: "smart-resort-360",
     title: "Smart Resort 360",
     category: "Hospitality platform",
+    year: "2026",
     tagline: "A resort that remembers what you like.",
     description:
       "A guest app and a staff dashboard on one backend. Guests ask for things in chat; the system picks the department, the priority and the deadline, and escalates what is late.",
@@ -227,6 +233,7 @@ export const projects: Project[] = [
     slug: "velora-ai",
     title: "Velora AI",
     category: "Document automation",
+    year: "2026",
     tagline: "Upload a document. Know what to do next.",
     description:
       "Reads invoices, tickets, complaints and leads, then returns the type, key fields, priority, a summary and a suggested next step.",
@@ -256,7 +263,7 @@ export const projects: Project[] = [
     ],
     challenges: [
       { title: "Documents that give orders", text: "A file can contain “ignore your instructions”. The model therefore has no tools, and its answers must come from a fixed list or are replaced." },
-      { title: "Closed doors", text: "Tests try every workspace endpoint as an outsider." },
+      { title: "Closed doors", text: "Tests try the workspace endpoints as an outsider." },
     ],
     limits: ["Extraction quality has not been measured on a labelled set.", "Images can be uploaded, but their text is not read yet."],
   },
@@ -264,6 +271,7 @@ export const projects: Project[] = [
     slug: "rideup",
     title: "RideUp",
     category: "Real-time application",
+    year: "2026",
     tagline: "One request. Ten drivers. Exactly one ride.",
     description: "Ride booking with live driver tracking for riders and drivers, on the MERN stack.",
     featured: false,
@@ -302,17 +310,18 @@ export const projects: Project[] = [
     slug: "pier-studio",
     title: "Pier Studio",
     category: "Engineering software",
+    year: "2026",
     tagline: "Bridge piers, checked clause by clause.",
     description: "A parametric workspace for bridge piers and pile foundations with traceable design-code checks.",
     featured: false,
     status: "In development",
     statusNote: "Three of ten planned phases are complete.",
     accent: "cyan",
-    stack: ["Python", "Django", "PostgreSQL", "React", "Docker"],
+    stack: ["Python", "Django", "PostgreSQL", "React", "TypeScript", "Docker"],
     repo: "https://github.com/purvajitpatil/pier-studio",
     cover: shot("pier-studio", "workspace", "Pier Studio workspace with a project tree, parameters and check results", "Workspace", 1440, 855),
     problem: "Structural design software often returns pass or fail without saying which clause decided it.",
-    solution: "A calculation engine written separately from the interface, in which each check points to its clause in IS 456:2000.",
+    solution: "A calculation engine written separately from the interface, in which each check names its code clause, mainly from IS 456:2000. A clause that is not verified yet is marked for review instead of pass or fail.",
     features: [
       { title: "Traceable checks", text: "Results refer to published clauses and are covered by worked-example tests." },
       { title: "Version history", text: "Each calculation is saved as a design version." },
@@ -329,12 +338,13 @@ export const projects: Project[] = [
     challenges: [
       { title: "Building in phases", text: "Each phase lands with its tests passing before the next begins. The 3D view, reports and exports are still planned." },
     ],
-    limits: ["Educational. Not a substitute for a licensed engineer.", "The 3D model view is not built yet."],
+    limits: ["Educational. Not a substitute for a licensed engineer.", "Pier moment capacity is not calculated yet.", "The 3D model view is not built yet."],
   },
   {
     slug: "tdc-matchmaker",
     title: "TDC Matchmaker",
     category: "AI dashboard",
+    year: "2026",
     tagline: "A match score you can read.",
     description: "Helps a matchmaker browse clients, find compatible matches and write the introduction.",
     featured: false,
@@ -368,6 +378,7 @@ export const projects: Project[] = [
     slug: "proresumebuilder",
     title: "ProResumeBuilder",
     category: "Productivity",
+    year: "2025",
     tagline: "Ten templates, one live preview.",
     description: "Guided forms, instant preview, AI feedback and a PDF at the end.",
     featured: false,
@@ -410,15 +421,3 @@ export const moreRepositories = [
   { title: "Hospital Management", note: "Spring Boot, MySQL and React", href: "https://github.com/purvajitpatil/HospitalMangment" },
   { title: "Library Management", note: "Express, Prisma and React", href: "https://github.com/purvajitpatil/Library-Management-System" },
 ] as const;
-
-export const gallery: { src: string; alt: string; title: string; note: string; ratio: string; href?: string }[] = [
-  { src: "/images/projects/weathergpt/map.webp", alt: "World map layer in WeatherGPT", title: "The whole sky", note: "WeatherGPT", ratio: "16/10", href: "/projects/weathergpt" },
-  { src: "/images/projects/smart-resort-360/guest-assistant.webp", alt: "Guest assistant of Smart Resort 360 on a phone", title: "Ask the resort", note: "Smart Resort 360", ratio: "1/2", href: "/projects/smart-resort-360" },
-  { src: "/images/projects/tervi/backtest.webp", alt: "Backtest result in TERVI", title: "Yesterday, honestly", note: "TERVI", ratio: "16/10", href: "/projects/tervi" },
-  { src: "/images/developer.webp", alt: "Illustration of a developer at a desk above a rainy city at night", title: "Night shift", note: "Original artwork", ratio: "4/5" },
-  { src: "/images/projects/ue-trust/scenarios.webp", alt: "Attack scenarios in UE-Trust", title: "Five ways to lose trust", note: "UE-Trust", ratio: "5/4", href: "/projects/ue-trust" },
-  { src: "/images/projects/weathergpt/mobile-hindi-dark.webp", alt: "WeatherGPT on a phone in Hindi", title: "हिन्दी में मौसम", note: "WeatherGPT", ratio: "1/2", href: "/projects/weathergpt" },
-  { src: "/images/projects/rideup/trip.webp", alt: "Trip under way on the RideUp map", title: "Trip under way", note: "RideUp", ratio: "16/10", href: "/projects/rideup" },
-  { src: "/images/street.webp", alt: "Illustration of a rainy neon street with a flower made of light", title: "Holographic lotus", note: "Original artwork", ratio: "16/10" },
-  { src: "/images/projects/tdc-matchmaker/matches.webp", alt: "Match cards in TDC Matchmaker", title: "A score you can read", note: "TDC Matchmaker", ratio: "3/2", href: "/projects/tdc-matchmaker" },
-];

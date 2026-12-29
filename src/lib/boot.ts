@@ -23,5 +23,5 @@ export function onBoot(run: () => void) {
   return () => window.removeEventListener(EVENT, run);
 }
 
-/** Runs in <head> before first paint. Skips the boot screen for returning visitors, deep links and reduced motion. */
-export const bootScript = `(function(d){try{if(sessionStorage.getItem("booted")||location.hash||matchMedia("(prefers-reduced-motion: reduce)").matches)d.dataset.boot="done"}catch(e){d.dataset.boot="done"}})(document.documentElement)`;
+/** Runs in <head> before first paint. Skips the boot screen for returning visitors, deep links, project pages and reduced motion. */
+export const bootScript = String.raw`(function(d){try{if(sessionStorage.getItem("booted")||location.hash||/\/projects\//.test(location.pathname)||matchMedia("(prefers-reduced-motion: reduce)").matches)d.dataset.boot="done"}catch(e){d.dataset.boot="done"}})(document.documentElement)`;
