@@ -1,70 +1,38 @@
-# Purvajit Patil - Portfolio
+# Purvajit Patil: portfolio
 
-A modern, visually stunning portfolio website built with React, featuring custom animations, Aurora background effects, and a dark theme aesthetic.
+**Source of my personal website.** A single page with my projects, skills and coding profiles, and animations written without a UI library.
 
-## 🛠️ Tech Stack
+`React 18` `Vite` `Three.js` `CSS`
 
-- **Frontend**: React 18, Vite
-- **Styling**: CSS Variables, Custom CSS
-- **Animations**: Three.js (Aurora), Framer Motion concepts
-- **Build**: Vite
+## Features
 
-## 🚀 Features
+- Moving aurora background drawn with Three.js.
+- Magnetic buttons, tilting cards, and text that reveals or unscrambles, each as a small reusable component.
+- Content kept apart from the layout, in `src/data`.
 
-- 🎨 Custom Aurora background effect
-- 🖱️ Magnetic button interactions
-- ✨ Text scramble & reveal animations
-- 📱 Fully responsive design
-- 🌙 Dark theme with teal/blue accents
-- 💫 Tilt card effects
+## Run it
 
-## 📦 Installation
+You need Node.js 18 or later.
 
 ```bash
-# Install dependencies
+git clone https://github.com/purvajitpatil/Purvajitpatil-portfolio.git
+cd Purvajitpatil-portfolio
 npm install
-
-# Start development server
 npm run dev
-
-# Build for production
-npm run build
+npm run build     # production version in dist/
 ```
 
-## 📁 Project Structure
+## Change the content
 
-```
-portfolio/
-├── src/
-│   ├── components/     # React components
-│   │   ├── Aurora.jsx       # Three.js background
-│   │   ├── MagneticBtn.jsx   # Magnetic button effect
-│   │   ├── TiltCard.jsx     # 3D tilt effect
-│   │   └── ...
-│   ├── data/           # Static data files
-│   │   ├── projects.jsx
-│   │   ├── skills.js
-│   │   └── stats.js
-│   ├── App.jsx         # Main app component
-│   └── main.jsx        # Entry point
-├── public/             # Static assets
-├── index.html          # HTML template
-└── package.json
-```
+| File in `src/data` | Shows |
+|---|---|
+| `projects.jsx` | Project cards and links |
+| `skills.js` | Skills by group |
+| `profiles.jsx` | GitHub, LinkedIn and coding profiles |
+| `stats.js`, `ticker.js`, `nav.js` | Numbers, moving text, menu |
 
-## 🎯 Key Sections
+The resume button opens `/resume.pdf`, so put the file at `public/resume.pdf`.
 
-- **Hero**: Impactful headline with animated text reveal
-- **Projects**: 3 showcase projects with live links
-- **Skills**: Tech stack visualization
-- **Profiles**: Coding platform profiles (GFG, LeetCode, GitHub, LinkedIn)
-- **Contact**: Email & location with CTA buttons
+## Contact
 
-## 🔗 Live Demo
-
-View the portfolio at: [purvajit-portfolio.vercel.app](https://purvajit-portfolio.vercel.app)
-
-## 📄 License
-
-MIT License - Feel free to use this code for learning purposes.
-
+[GitHub](https://github.com/purvajitpatil) · [LinkedIn](https://www.linkedin.com/in/purvajit-patil-2100b3241/) · poorvjeet01@gmail.com
