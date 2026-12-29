@@ -1,0 +1,424 @@
+export type Shot = { src: string; alt: string; caption: string; width: number; height: number };
+export type Status = "Live" | "In development" | "Prototype" | "Open source";
+export type Project = {
+  slug: string;
+  title: string;
+  category: string;
+  tagline: string;
+  description: string;
+  featured: boolean;
+  status: Status;
+  statusNote?: string;
+  accent: "cyan" | "amber";
+  stack: string[];
+  live?: string;
+  repo: string;
+  cover: Shot;
+  problem: string;
+  solution: string;
+  features: { title: string; text: string }[];
+  /** Layers of the system, from what people see to what stores the data. */
+  architecture: { layer: string; parts: string[] }[];
+  architectureNote: string;
+  shots: Shot[];
+  challenges: { title: string; text: string }[];
+  limits: string[];
+};
+
+const shot = (slug: string, file: string, alt: string, caption: string, width = 1440, height = 900): Shot => ({
+  src: `/images/projects/${slug}/${file}.webp`, alt, caption, width, height,
+});
+
+export const projects: Project[] = [
+  {
+    slug: "weathergpt",
+    title: "WeatherGPT",
+    category: "AI / Weather intelligence",
+    tagline: "Ask the sky a question. Get an answer with its sources.",
+    description:
+      "An AI-powered weather intelligence platform designed to make weather information accessible through natural-language interaction, forecasts, location awareness and environmental insights.",
+    featured: true,
+    status: "Live",
+    accent: "cyan",
+    stack: ["React 19", "TypeScript", "Tailwind CSS", "MapLibre", "Node.js", "Express", "PostgreSQL", "Redis", "FastAPI", "LangGraph", "XGBoost"],
+    live: "https://weathergpt-azure-mu.vercel.app/",
+    repo: "https://github.com/purvajitpatil/weathergpt",
+    cover: shot("weathergpt", "overview", "WeatherGPT dashboard with current weather, the hourly forecast and air quality for a chosen place", "Overview: now, the next hours and seven days"),
+    problem:
+      "Weather is spread over apps, maps, warning feeds and charts that rarely say where a number came from or how old it is. Asking a chatbot is easier, but a language model will happily make a temperature up.",
+    solution:
+      "One place for forecasts, maps, air quality and official warnings, with an assistant that must look every number up. If a sentence contains a number that no tool returned, it is removed, and the answer says so.",
+    features: [
+      { title: "Assistant with 27 weather tools", text: "Ask in eight languages, typed or spoken. Sources are listed under each answer." },
+      { title: "Three models side by side", text: "ECMWF, GFS and ICON forecasts, with how far they disagree." },
+      { title: "World map and globe", text: "Temperature, rain, clouds, wind and air quality, plus radar and NASA satellite pictures." },
+      { title: "Air quality", text: "US AQI and six pollutants, clearly labelled as model estimates or measurements." },
+      { title: "Agents that keep watch", text: "“Tell me if rain is likely in Pune tomorrow evening.” You approve the terms, it checks in the background." },
+      { title: "Decisions, not only data", text: "Weather along a trip at the time you pass, and field advice for eight crops." },
+    ],
+    architecture: [
+      { layer: "Interface", parts: ["React 19", "MapLibre GL", "Service worker"] },
+      { layer: "Application", parts: ["Node.js + Express", "Zod validation", "WebSocket"] },
+      { layer: "Intelligence", parts: ["FastAPI + LangGraph assistant", "FastAPI + XGBoost models"] },
+      { layer: "Storage", parts: ["PostgreSQL", "Redis cache"] },
+      { layer: "Sources", parts: ["Open-Meteo", "MET Norway", "NDMA SACHET", "GDACS", "NASA GIBS"] },
+    ],
+    architectureNote:
+      "Each outside service has its own adapter. If one fails, the app retries, rests it for a while and uses the next. If nothing is left, it says “Unavailable”.",
+    shots: [
+      shot("weathergpt", "map", "World map in WeatherGPT with a coloured weather layer", "World map with weather layers"),
+      shot("weathergpt", "assistant", "WeatherGPT assistant answering a weather question with sources", "Assistant with its sources"),
+      shot("weathergpt", "alerts", "List of official weather warnings with issuer and times", "Official warnings, with issuer and area"),
+      shot("weathergpt", "intelligence", "Intelligence page comparing forecast models and confidence", "Model comparison and confidence"),
+      shot("weathergpt", "mobile-hindi-dark", "WeatherGPT on a phone in Hindi with the dark theme", "Phone view in Hindi", 720, 1558),
+    ],
+    challenges: [
+      { title: "Keeping the model honest", text: "Prompts alone do not stop invented numbers. The fix was a check outside the model: every figure in a sentence must match a tool result." },
+      { title: "Saying what is missing", text: "A missing value is shown as missing, never as zero, and every answer carries a state: live, stale, partial, unavailable or demo." },
+      { title: "Testing models fairly", text: "The trained models are scored at stations they never saw. Mean temperature error is 1.77 °C, against 2.01 °C for the height-adjusted GFS forecast." },
+    ],
+    limits: [
+      "Official warnings cover India only.",
+      "It is not an official warning service.",
+      "Measured air quality needs a free station key; without it, values come from a model.",
+    ],
+  },
+  {
+    slug: "tervi",
+    title: "TERVI",
+    category: "Global financial intelligence",
+    tagline: "Intelligence, in every market.",
+    description:
+      "TERVI Global Intelligence: a unified intelligence layer for global financial markets, exploring AI-powered financial insights across forex, commodities and cryptocurrency markets.",
+    featured: true,
+    status: "In development",
+    statusNote:
+      "The research and paper-trading engine works and is tested. It runs on demo prices for equities and indices. Forex, commodities and crypto are where it is heading, not what it covers today.",
+    accent: "amber",
+    stack: ["Python", "FastAPI", "NumPy", "SciPy", "Node.js", "Express", "TypeScript", "React", "MongoDB", "Redis", "Docker"],
+    repo: "https://github.com/purvajitpatil/TERVI-Ai_Basedtradingbot",
+    cover: shot("tervi", "dashboard", "TERVI terminal dashboard with market panels on demo data", "Market terminal on demo data"),
+    problem:
+      "Market tools either hide their maths or let a language model talk confidently about numbers nobody calculated. Neither is a safe place to learn how a strategy behaves.",
+    solution:
+      "A research platform where a Python engine does all the calculation and the AI copilot may only reword the result. A reply that contains a number the engine did not produce is rejected.",
+    features: [
+      { title: "Backtests without look-ahead", text: "A signal from today's close is traded at tomorrow's open, with fees and slippage on both sides." },
+      { title: "Option pricing", text: "Black-Scholes with Greeks and implied volatility, checked against a textbook example." },
+      { title: "Portfolio and risk", text: "Markowitz optimisation, VaR and CVaR, and Monte Carlo simulation." },
+      { title: "Guarded copilot", text: "It picks the right tool, writes the report, and never computes a figure itself." },
+      { title: "Paper trading", text: "Virtual money, live quotes over sockets and an audit trail." },
+      { title: "Runs without keys", text: "Labelled demo data and an in-memory store by default; MongoDB and Redis when configured." },
+    ],
+    architecture: [
+      { layer: "Interface", parts: ["React + TypeScript", "Live quotes over Socket.IO"] },
+      { layer: "Gateway", parts: ["Express API", "JWT", "Rate limits", "Audit trail"] },
+      { layer: "Copilot", parts: ["Tool router", "Language model (optional)", "Number check"] },
+      { layer: "Engine", parts: ["FastAPI", "NumPy / SciPy", "Backtests", "Options", "Risk"] },
+      { layer: "Storage", parts: ["MongoDB", "Redis"] },
+    ],
+    architectureNote:
+      "Three services with one rule between them: the language model never touches the maths.",
+    shots: [
+      shot("tervi", "backtest", "Backtest of a trading strategy with an equity curve on demo data", "Strategy backtest"),
+      shot("tervi", "portfolio", "Portfolio optimisation screen with the efficient frontier", "Portfolio optimisation"),
+      shot("tervi", "copilot", "TERVI copilot answering with figures from the engine", "Copilot, limited to engine results"),
+    ],
+    challenges: [
+      { title: "Proving there is no look-ahead", text: "The engine is run on 200 random price paths where no strategy can earn anything. The average results stay around zero, as they should." },
+      { title: "Trusting the options code", text: "For the textbook case the engine prices the call at 4.7594 against 4.76 in print, and Monte Carlo converges to the same value." },
+      { title: "Letting AI talk, not calculate", text: "The copilot's reply is checked against the calculated output and rejected if any number is not in it." },
+    ],
+    limits: [
+      "Educational research only. Not investment advice, and all trading is simulated.",
+      "Prices are built-in demo data unless a market data key is set.",
+      "There is no public deployment yet.",
+    ],
+  },
+  {
+    slug: "ue-trust",
+    title: "UE-Trust",
+    category: "5G security / Machine learning",
+    tagline: "A trust score for every device on a 5G network.",
+    description:
+      "Watches how devices behave towards the 5G core network, scores each subscriber from 0 to 100, recognises five attacks and explains every score.",
+    featured: true,
+    status: "Open source",
+    statusNote: "Trained and tested on synthetic signalling data. It has not run against a live 5G core.",
+    accent: "cyan",
+    stack: ["Python", "scikit-learn", "XGBoost", "SHAP", "FastAPI", "Go", "Gin", "C++17", "Prometheus", "Streamlit"],
+    repo: "https://github.com/purvajitpatil/UE-Trust",
+    cover: shot("ue-trust", "overview", "5G Trust Monitor dashboard with subscriber trust levels", "5G Trust Monitor", 1440, 1150),
+    problem:
+      "A 5G network authenticates a device once and then mostly believes it. A cloned SIM or a flood of registrations looks like normal signalling unless somebody watches the behaviour.",
+    solution:
+      "An analytics function that listens to core events, turns them into features, and lets three models agree on a score. Each score comes with the reasons behind it and a recommended action.",
+    features: [
+      { title: "Five known attacks", text: "Registration floods, brute-force authentication, impossible travel, ping-pong handovers and SIM spoofing." },
+      { title: "Unknown behaviour too", text: "An Isolation Forest flags signalling that fits no known pattern." },
+      { title: "Explained scores", text: "SHAP values show which behaviour pulled a subscriber's trust down." },
+      { title: "Clear actions", text: "Trusted, Uncertain or Malicious, with no action, re-authentication or denial recommended." },
+    ],
+    architecture: [
+      { layer: "5G core", parts: ["AMF and SMF events (free5GC)", "Telemetry CSV", "Core logs"] },
+      { layer: "Analytics", parts: ["NWDAF in Go (Gin)", "Python collector"] },
+      { layer: "Scoring", parts: ["XGBoost", "Random Forest", "Isolation Forest", "SHAP"] },
+      { layer: "Monitoring", parts: ["Streamlit dashboard", "C++ exporter", "Prometheus"] },
+      { layer: "Storage", parts: ["MongoDB (optional)", "TimescaleDB (optional)"] },
+    ],
+    architectureNote: "The analytics function recommends actions. It does not carry them out.",
+    shots: [
+      shot("ue-trust", "scenarios", "Attack scenarios and how the trust score reacts to each", "Attack scenarios", 1440, 1150),
+      shot("ue-trust", "inspector", "Inspector page explaining the trust score of one subscriber", "Why one subscriber lost trust", 1440, 1150),
+    ],
+    challenges: [
+      { title: "Beating simple rules", text: "On synthetic data the ensemble reaches a macro F1 of 0.95, against 0.76 for hand-written rules and 0.87 for logistic regression." },
+      { title: "Two attacks that look alike", text: "Without handover reports, ping-pong looks like cloning and recall drops from 0.94 to 0.57. The trust level still fell to Malicious in all three such test attacks." },
+      { title: "Privacy in the metrics", text: "Subscriber identifiers are never used as Prometheus labels, because they identify people." },
+    ],
+    limits: ["All results are on synthetic data.", "Only control-plane events are scored.", "Automatic mitigation is future work."],
+  },
+  {
+    slug: "smart-resort-360",
+    title: "Smart Resort 360",
+    category: "Hospitality platform",
+    tagline: "A resort that remembers what you like.",
+    description:
+      "A guest app and a staff dashboard on one backend. Guests ask for things in chat; the system picks the department, the priority and the deadline, and escalates what is late.",
+    featured: true,
+    status: "Open source",
+    statusNote: "Built for a Smart India Hackathon problem statement on hospitality and guest experience.",
+    accent: "amber",
+    stack: ["Python", "FastAPI", "SQLAlchemy", "React 19", "TypeScript", "Tailwind CSS", "Docker"],
+    repo: "https://github.com/purvajitpatil/smart-resort-360",
+    cover: shot("smart-resort-360", "staff-dashboard", "Smart Resort 360 staff dashboard with open requests and occupancy", "Staff dashboard"),
+    problem:
+      "A guest asks for something at reception, and it travels by phone and paper. Nobody sees that it is late until the guest complains, and next year nobody remembers the preference.",
+    solution:
+      "Every request gets an owner, a priority and a deadline the moment it is sent. If the deadline passes, it climbs from department to supervisor to duty manager on its own.",
+    features: [
+      { title: "Routing by type and hour", text: "At night everything goes to the duty desk. A complaint that stops a guest sleeping gets 15 minutes." },
+      { title: "Escalation ladder", text: "Late requests move up step by step, and faster at night." },
+      { title: "Guest memory", text: "Preferences are learned from repeated requests. Guests can see, correct and delete them." },
+      { title: "Explained recommendations", text: "Places are ranked on six weighted factors, and the reasons are stored with the result." },
+    ],
+    architecture: [
+      { layer: "Apps", parts: ["Guest app (React)", "Staff dashboard (React)"] },
+      { layer: "API", parts: ["FastAPI", "JWT", "63 endpoints"] },
+      { layer: "Services", parts: ["Concierge", "Routing and escalation", "Guest memory", "Trip planner"] },
+      { layer: "Storage", parts: ["SQLite or PostgreSQL"] },
+    ],
+    architectureNote:
+      "The concierge works on rules by default. With a language model key it phrases replies better, from the same results.",
+    shots: [
+      shot("smart-resort-360", "staff-requests", "Request board with departments and deadlines", "Request board"),
+      shot("smart-resort-360", "staff-escalations", "Escalations page with overdue requests", "Escalations"),
+      shot("smart-resort-360", "staff-revenue", "Revenue page of the staff dashboard", "Revenue"),
+      shot("smart-resort-360", "guest-assistant", "Guest app assistant turning a chat message into a request", "Guest assistant", 720, 1440),
+      shot("smart-resort-360", "guest-preferences", "Guest app page listing learned preferences with confidence", "Learned preferences", 720, 1440),
+    ],
+    challenges: [
+      { title: "Two people, one request", text: "Two staff members cannot complete the same request twice, and simultaneous requests all get their own number. Tests start up to ten at the same moment." },
+      { title: "Remembering without creeping", text: "A learned preference carries a confidence that grows with each repeat, and the guest can delete it." },
+    ],
+    limits: ["Shows one fictional hotel with sample data.", "Payments and WhatsApp are not connected."],
+  },
+  {
+    slug: "velora-ai",
+    title: "Velora AI",
+    category: "Document automation",
+    tagline: "Upload a document. Know what to do next.",
+    description:
+      "Reads invoices, tickets, complaints and leads, then returns the type, key fields, priority, a summary and a suggested next step.",
+    featured: false,
+    status: "Open source",
+    accent: "cyan",
+    stack: ["Python", "FastAPI", "LangGraph", "PostgreSQL", "Next.js", "TypeScript"],
+    repo: "https://github.com/purvajitpatil/Velora-AI",
+    cover: shot("velora-ai", "result", "Velora AI result page with document type, fields, priority and summary", "Result of one document", 1320, 860),
+    problem: "Teams sort incoming business documents by hand: read, label, prioritise, pass on.",
+    solution: "A five-step workflow does the first reading and leaves the decision to a person, with every action in an audit log.",
+    features: [
+      { title: "Five separate steps", text: "Extract, classify, summarise, prioritise, suggest. If one fails, the document still finishes with safe defaults." },
+      { title: "Shared workspaces", text: "Members and roles, so people only see their own team's documents." },
+      { title: "Audit log", text: "Processing and other actions are recorded, with reports by date range." },
+    ],
+    architecture: [
+      { layer: "Interface", parts: ["Next.js dashboard"] },
+      { layer: "API", parts: ["FastAPI", "JWT + bcrypt", "Rate limits"] },
+      { layer: "Workflow", parts: ["Extract", "Classify", "Summarise", "Prioritise", "Suggest"] },
+      { layer: "Storage", parts: ["PostgreSQL", "Audit log"] },
+    ],
+    architectureNote: "Processing runs in the background after the upload returns.",
+    shots: [
+      shot("velora-ai", "documents", "List of uploaded documents with type and priority", "Documents", 1320, 860),
+      shot("velora-ai", "audit-log", "Audit log of processing and user actions", "Audit log", 1320, 860),
+    ],
+    challenges: [
+      { title: "Documents that give orders", text: "A file can contain “ignore your instructions”. The model therefore has no tools, and its answers must come from a fixed list or are replaced." },
+      { title: "Closed doors", text: "Tests try every workspace endpoint as an outsider." },
+    ],
+    limits: ["Extraction quality has not been measured on a labelled set.", "Images can be uploaded, but their text is not read yet."],
+  },
+  {
+    slug: "rideup",
+    title: "RideUp",
+    category: "Real-time application",
+    tagline: "One request. Ten drivers. Exactly one ride.",
+    description: "Ride booking with live driver tracking for riders and drivers, on the MERN stack.",
+    featured: false,
+    status: "Open source",
+    accent: "amber",
+    stack: ["React 19", "Node.js", "Express 5", "MongoDB", "Socket.IO", "Leaflet", "JWT"],
+    repo: "https://github.com/purvajitpatil/rideup",
+    cover: shot("rideup", "driver-on-the-way", "RideUp rider view with the driver approaching on a map", "The driver is on the way", 1360, 820),
+    problem: "In a ride app, many people act on the same thing at the same second. The hard part is not the map, it is the race.",
+    solution: "Accepting a ride is one atomic database update, so only the first driver can win. Everything else follows over authenticated sockets.",
+    features: [
+      { title: "Live position", text: "The driver's position goes only to the rider of the active trip." },
+      { title: "PIN to start", text: "The rider holds a 6-digit PIN. The server never sends it to the driver, and guessing stops after five tries." },
+      { title: "Survives a lost connection", text: "A driver who drops out gets the trip back." },
+      { title: "No paid map keys", text: "OpenStreetMap, Nominatim and OSRM, with a straight line if routing is down." },
+    ],
+    architecture: [
+      { layer: "Interface", parts: ["React 19", "Leaflet"] },
+      { layer: "Server", parts: ["Express 5", "Socket.IO", "JWT"] },
+      { layer: "Storage", parts: ["MongoDB"] },
+      { layer: "Maps", parts: ["OpenStreetMap", "Nominatim", "OSRM"] },
+    ],
+    architectureNote: "Drivers within 20 km and with the right vehicle are notified.",
+    shots: [
+      shot("rideup", "choose-ride", "Choosing between auto, car and moto with fares", "Choosing a ride", 1360, 820),
+      shot("rideup", "driver-request", "Driver view receiving a ride request", "The driver receives the request", 1360, 820),
+      shot("rideup", "trip", "Trip under way on the map", "Trip under way", 1360, 820),
+    ],
+    challenges: [
+      { title: "The race", text: "A test lets ten drivers accept at the same moment and checks that exactly one gets the ride." },
+      { title: "One process", text: "Sockets live in a single server process. Scaling out would need a shared adapter such as Redis." },
+    ],
+    limits: ["No payments; the fare is only shown.", "The public map servers are for light use."],
+  },
+  {
+    slug: "pier-studio",
+    title: "Pier Studio",
+    category: "Engineering software",
+    tagline: "Bridge piers, checked clause by clause.",
+    description: "A parametric workspace for bridge piers and pile foundations with traceable design-code checks.",
+    featured: false,
+    status: "In development",
+    statusNote: "Three of ten planned phases are complete.",
+    accent: "cyan",
+    stack: ["Python", "Django", "PostgreSQL", "React", "Docker"],
+    repo: "https://github.com/purvajitpatil/pier-studio",
+    cover: shot("pier-studio", "workspace", "Pier Studio workspace with a project tree, parameters and check results", "Workspace", 1440, 855),
+    problem: "Structural design software often returns pass or fail without saying which clause decided it.",
+    solution: "A calculation engine written separately from the interface, in which each check points to its clause in IS 456:2000.",
+    features: [
+      { title: "Traceable checks", text: "Results refer to published clauses and are covered by worked-example tests." },
+      { title: "Version history", text: "Each calculation is saved as a design version." },
+      { title: "Private by design", text: "Someone else's project returns “not found”, so its existence is not leaked." },
+    ],
+    architecture: [
+      { layer: "Interface", parts: ["React workspace", "Parameter panel"] },
+      { layer: "API", parts: ["Django", "JWT", "OpenAPI docs"] },
+      { layer: "Engine", parts: ["Pure Python", "IS 456:2000 checks"] },
+      { layer: "Storage", parts: ["PostgreSQL"] },
+    ],
+    architectureNote: "The engine knows nothing about the web, so it can be tested alone.",
+    shots: [],
+    challenges: [
+      { title: "Building in phases", text: "Each phase lands with its tests passing before the next begins. The 3D view, reports and exports are still planned." },
+    ],
+    limits: ["Educational. Not a substitute for a licensed engineer.", "The 3D model view is not built yet."],
+  },
+  {
+    slug: "tdc-matchmaker",
+    title: "TDC Matchmaker",
+    category: "AI dashboard",
+    tagline: "A match score you can read.",
+    description: "Helps a matchmaker browse clients, find compatible matches and write the introduction.",
+    featured: false,
+    status: "Live",
+    statusNote: "A prototype that runs in the browser on made-up profiles.",
+    accent: "amber",
+    stack: ["React 18", "Vite", "Tailwind CSS", "React Router", "Gemini API"],
+    live: "https://tdc-matchmaker-dashboard-wine.vercel.app",
+    repo: "https://github.com/purvajitpatil/tdc-matchmaker-dashboard",
+    cover: shot("tdc-matchmaker", "matches", "Match cards with a score out of 100 and points per group", "Matches with their scores", 1360, 900),
+    problem: "Compatibility scores are usually a single number that nobody can question.",
+    solution: "Each match gets up to 100 points in five groups, and the card shows the points per group.",
+    features: [
+      { title: "Transparent scoring", text: "Core, values, lifestyle, culture and profession, in one readable file of rules." },
+      { title: "AI on request", text: "Gemini explains a match and drafts an introduction. Without a key, prepared texts are used." },
+      { title: "Client directory", text: "Search, filters, detailed profiles and notes." },
+    ],
+    architecture: [
+      { layer: "Interface", parts: ["React 18", "React Router"] },
+      { layer: "Logic", parts: ["Scoring rules", "Gemini calls"] },
+      { layer: "Storage", parts: ["localStorage"] },
+    ],
+    architectureNote: "It has no server. Everything happens in the browser.",
+    shots: [shot("tdc-matchmaker", "clients", "Client directory with search and filters", "Client directory", 1360, 900)],
+    challenges: [
+      { title: "Following the brief, visibly", text: "The core rules follow the preferences in the project brief. Keeping them in one file makes them easy to question and change." },
+    ],
+    limits: ["The login is checked in the browser and protects nothing.", "“Send match” does not send a real email."],
+  },
+  {
+    slug: "proresumebuilder",
+    title: "ProResumeBuilder",
+    category: "Productivity",
+    tagline: "Ten templates, one live preview.",
+    description: "Guided forms, instant preview, AI feedback and a PDF at the end.",
+    featured: false,
+    status: "Live",
+    accent: "cyan",
+    stack: ["React 18", "TypeScript", "Vite", "Tailwind CSS", "shadcn/ui", "Gemini API"],
+    live: "https://bramhastra-resume-builder.vercel.app",
+    repo: "https://github.com/purvajitpatil/bramhastra-resume-builder",
+    cover: shot("proresumebuilder", "editor", "Resume editor with a form on the left and a live preview on the right", "Editor with live preview", 1440, 810),
+    problem: "Writing a resume means fighting a layout before the content is right.",
+    solution: "The form holds the content and ten templates hold the design, so either can change without the other.",
+    features: [
+      { title: "Ten templates", text: "From academic to startup, switched instantly." },
+      { title: "AI review", text: "An estimated score by section, with suggestions." },
+      { title: "PDF download", text: "A4, made in the browser." },
+    ],
+    architecture: [
+      { layer: "Interface", parts: ["Guided forms", "Live preview"] },
+      { layer: "Logic", parts: ["Ten templates", "Gemini review", "PDF export"] },
+    ],
+    architectureNote: "The first version was generated with Lovable and then extended.",
+    shots: [
+      shot("proresumebuilder", "templates", "Choice of ten resume templates", "Templates", 1440, 810),
+      shot("proresumebuilder", "skills", "Skills form in the resume builder", "Skills", 1440, 810),
+    ],
+    challenges: [
+      { title: "An honest score", text: "The ATS score is a language model's estimate, not the result of a real applicant tracking system, and the project says so." },
+    ],
+    limits: ["The PDF is made from an image of the page, so its text cannot be selected."],
+  },
+];
+
+export const featured = projects.filter((p) => p.featured);
+export const others = projects.filter((p) => !p.featured);
+export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+
+/* Repositories without screenshots, linked directly. */
+export const moreRepositories = [
+  { title: "Document Copilot", note: "Answers questions about SEC filings with a checked citation for every claim", href: "https://github.com/purvajitpatil/document-copilot" },
+  { title: "Hospital Management", note: "Spring Boot, MySQL and React", href: "https://github.com/purvajitpatil/HospitalMangment" },
+  { title: "Library Management", note: "Express, Prisma and React", href: "https://github.com/purvajitpatil/Library-Management-System" },
+] as const;
+
+export const gallery: { src: string; alt: string; title: string; note: string; ratio: string; href?: string }[] = [
+  { src: "/images/projects/weathergpt/map.webp", alt: "World map layer in WeatherGPT", title: "The whole sky", note: "WeatherGPT", ratio: "16/10", href: "/projects/weathergpt" },
+  { src: "/images/projects/smart-resort-360/guest-assistant.webp", alt: "Guest assistant of Smart Resort 360 on a phone", title: "Ask the resort", note: "Smart Resort 360", ratio: "1/2", href: "/projects/smart-resort-360" },
+  { src: "/images/projects/tervi/backtest.webp", alt: "Backtest result in TERVI", title: "Yesterday, honestly", note: "TERVI", ratio: "16/10", href: "/projects/tervi" },
+  { src: "/images/developer.webp", alt: "Illustration of a developer at a desk above a rainy city at night", title: "Night shift", note: "Original artwork", ratio: "4/5" },
+  { src: "/images/projects/ue-trust/scenarios.webp", alt: "Attack scenarios in UE-Trust", title: "Five ways to lose trust", note: "UE-Trust", ratio: "5/4", href: "/projects/ue-trust" },
+  { src: "/images/projects/weathergpt/mobile-hindi-dark.webp", alt: "WeatherGPT on a phone in Hindi", title: "हिन्दी में मौसम", note: "WeatherGPT", ratio: "1/2", href: "/projects/weathergpt" },
+  { src: "/images/projects/rideup/trip.webp", alt: "Trip under way on the RideUp map", title: "Trip under way", note: "RideUp", ratio: "16/10", href: "/projects/rideup" },
+  { src: "/images/street.webp", alt: "Illustration of a rainy neon street with a flower made of light", title: "Holographic lotus", note: "Original artwork", ratio: "16/10" },
+  { src: "/images/projects/tdc-matchmaker/matches.webp", alt: "Match cards in TDC Matchmaker", title: "A score you can read", note: "TDC Matchmaker", ratio: "3/2", href: "/projects/tdc-matchmaker" },
+];

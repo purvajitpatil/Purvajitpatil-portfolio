@@ -1,46 +1,80 @@
 # Purvajit Patil: portfolio
 
-**Source of my personal website.** A single page with my projects, skills and coding profiles, and animations written without a UI library.
+A cinematic portfolio with a rendered city film, a scroll-driven story and nine project pages.
 
-`React 18` `Vite` `Three.js` `CSS`
+`Next.js 16` `React 19` `TypeScript` `Tailwind CSS 4` `GSAP` `Lenis` `Lucide`
 
-## Screenshots
-
-![Home section](screenshots/home.png)
-
-| Projects | Skills |
+| Hero | Projects |
 |---|---|
-| ![Projects](screenshots/projects.png) | ![Skills](screenshots/skills.png) |
+| ![Hero with the name over a rainy night city](screenshots/hero.jpg) | ![Large project showcase](screenshots/projects.jpg) |
 
-## Features
-
-- Moving aurora background drawn with Three.js.
-- Magnetic buttons, tilting cards, and text that reveals or unscrambles, each as a small reusable component.
-- Content kept apart from the layout, in `src/data`.
+| Project page | Phone |
+|---|---|
+| ![Project page of WeatherGPT](screenshots/project.jpg) | <img src="screenshots/mobile.jpg" alt="Hero on a phone" width="240"> |
 
 ## Run it
 
-You need Node.js 18 or later.
+You need Node.js 20.9 or later.
 
 ```bash
-git clone https://github.com/purvajitpatil/Purvajitpatil-portfolio.git
-cd Purvajitpatil-portfolio
-npm install
-npm run dev
-npm run build     # production version in dist/
+npm ci
+npm run dev        # http://localhost:3000
 ```
+
+| Command | Does |
+|---|---|
+| `npm run build`, `npm start` | Production build, and a server for it |
+| `npm run lint`, `npm run typecheck` | Code checks |
+| `npm test` | 26 browser checks against a running production build, see [TESTING.md](TESTING.md) |
+| `node scripts/render-assets.mjs` | Makes `public/resume.pdf` and the social preview again |
+
+`npm test` and the asset script need a browser: run `npx playwright install chromium` once, or set `CHROMIUM_PATH`.
+
+## Settings
+
+Copy `.env.example` to `.env.local`. On a host, set the same names in its dashboard.
+
+| Name | Purpose | Without it |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Address in canonical links, sitemap and previews | The Vercel production domain, or localhost |
+| `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Contact form delivery through [Resend](https://resend.com). The sender needs a domain verified there | The form says that nothing was sent and offers a ready-written email |
 
 ## Change the content
 
-| File in `src/data` | Shows |
+| To change | Edit |
 |---|---|
-| `projects.jsx` | Project cards and links |
-| `skills.js` | Skills by group |
-| `profiles.jsx` | GitHub, LinkedIn and coding profiles |
-| `stats.js`, `ticker.js`, `nav.js` | Numbers, moving text, menu |
+| Name, texts, links, email | `src/data/profile.ts` |
+| Projects, their pages and the gallery | `src/data/projects.ts`, pictures in `public/images/projects/` |
+| Skills and their positions on the map | `src/data/skills.ts` |
+| Journey | `src/data/timeline.ts` |
+| Resume | `resume/resume.html`, then the asset script. Or replace `public/resume.pdf` |
 
-Project pictures are in `public/projects`. To show the resume button, put the file at `public/resume.pdf` and set `SHOW_RESUME` to `true` in `src/App.jsx`.
+A new entry in `projects.ts` gets its own page, sitemap entry and preview.
 
-## Contact
+## Structure
 
-[GitHub](https://github.com/purvajitpatil) · [LinkedIn](https://www.linkedin.com/in/purvajit-patil-2100b3241/) · poorvjeet01@gmail.com
+```
+src/app            pages, contact endpoint, sitemap, robots, global styles
+src/components     one folder per section, plus effects/ for motion, cursor, rain, page transitions
+src/data           all content, typed
+src/hooks          useMotion (scoped, reverted GSAP), useSound
+src/lib            GSAP setup, boot state, scrolling, contact rules, synthesised sound
+tests/run.mjs      browser checks
+```
+
+## How the motion works
+
+- **GSAP** does everything: ScrollTrigger, SplitText, and Draggable with inertia, which loads only for the gallery. **Lenis** smooths the scroll on devices with a mouse; touch keeps its own.
+- `useMotion` builds an animation when its section is near the screen and removes it on unmount. Content is visible without JavaScript.
+- **Reduced motion** turns off the boot screen, the film, rain, parallax and text effects.
+- The **boot counter** follows real work: page, fonts and the first picture. It ends after 3.5 seconds at the latest, can be skipped, and shows once per visit.
+- The **hero film** loads after the page is ready, in a smaller cut for phones. The still picture stays if it cannot load or data saver is on.
+- **Sound** is rain and a low hum made by the Web Audio API. It is off until someone turns it on.
+
+## Artwork
+
+The city, the desk, the hall, the street and the desert were generated for this site with AI image tools (Figma and Canva). The film was rendered from the city picture: traffic, signs, fog and camera were added in code. No film footage, posters or music are used. Project screenshots come from the project repositories.
+
+## Deploy
+
+On Vercel, import the repository. `vercel.json` sets the framework to Next.js. Add the settings above and deploy. Any host that runs Node.js works with `npm run build` and `npm start`.

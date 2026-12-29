@@ -1,8 +1,7 @@
 {
-  "buildCommand": "rm -rf node_modules && npm install && npm run build",
-  "devCommand": "npm run dev",
-  "installCommand": "npm install --force",
-  "framework": "vite",
-  "outputDirectory": "dist"
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next"
 }
-
