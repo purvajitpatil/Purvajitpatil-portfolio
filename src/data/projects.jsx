@@ -1,35 +1,57 @@
-import { GoFoodieBanner, ChatNowBanner, SmartAgroBanner } from "../components/Banners";
-
 export const PROJECTS = [
-  { 
-    title: "Smart Agro", 
-    cat: "AgriTech · IoT",
-    desc: "Built end-to-end IoT monitoring system — sensor data flows to cloud and renders on React dashboard in under 2 seconds. Real-time insights for farmers with automated alerts.",
-    tags: ["MERN", "IoT", "MongoDB", "React", "Node.js"],
-    Banner: SmartAgroBanner,
-    color: "#4ade80", 
-    github: "https://github.com/poorvjeet/smart-agro",
-    live: "https://smart-agro.vercel.app"
+  {
+    title: "WeatherGPT",
+    cat: "AI · Weather",
+    desc: "Weather, air quality and official warnings for any place, with an assistant that shows its sources. Six models trained on NOAA forecasts cut the mean temperature error from 2.01 °C to 1.77 °C on unseen stations.",
+    tags: ["TypeScript", "React", "Node.js", "Python", "PostgreSQL"],
+    image: "/projects/weathergpt.jpg",
+    color: "#60a5fa",
+    github: "https://github.com/purvajitpatil/weathergpt",
+    live: "https://weathergpt-azure-mu.vercel.app",
   },
-  { 
-    title: "GoFoodie", 
-    cat: "Food Tech",
-    desc: "Built from scratch — handles auth, real-time cart, and order flow without any UI library dependencies. Full-stack food ordering experience.",
-    tags: ["React", "Node.js", "Express", "MongoDB", "JWT"],
-    Banner: GoFoodieBanner,
-    color: "#fb923c", 
-    github: "https://github.com/poorvjeet/gofoodie",
-    live: "https://gofoodie.vercel.app"
+  {
+    title: "Smart Resort 360",
+    cat: "AI · Operations",
+    desc: "Guest and staff apps for resort operations on one FastAPI backend. Routes each request by type and time of day, sets a deadline and escalates the overdue ones.",
+    tags: ["Python", "FastAPI", "React", "SQLAlchemy", "Docker"],
+    image: "/projects/smart-resort-360.jpg",
+    color: "#4ade80",
+    github: "https://github.com/purvajitpatil/smart-resort-360",
   },
-  { 
-    title: "Chat-Now", 
+  {
+    title: "TERVI",
+    cat: "Quant Research",
+    desc: "Paper-trading and research platform with a Python engine for backtests, options pricing and portfolio risk. The AI copilot only rewords results the engine has calculated. Educational only.",
+    tags: ["FastAPI", "NumPy", "React", "MongoDB", "Redis"],
+    image: "/projects/tervi.jpg",
+    color: "#a78bfa",
+    github: "https://github.com/purvajitpatil/TERVI-Ai_Basedtradingbot",
+  },
+  {
+    title: "Velora AI",
+    cat: "AI · Documents",
+    desc: "Upload a business document and a LangGraph workflow classifies it, extracts the fields, checks them and suggests the next action, with an audit log of every step.",
+    tags: ["Python", "LangGraph", "FastAPI", "Next.js"],
+    image: "/projects/velora.jpg",
+    color: "#f472b6",
+    github: "https://github.com/purvajitpatil/Velora-AI",
+  },
+  {
+    title: "RideUp",
     cat: "Real-time App",
-    desc: "Real-time messaging with private rooms, group conversations, and instant delivery via WebSockets. Handles concurrent users with message persistence.",
-    tags: ["React", "Socket.io", "Node.js", "MongoDB", "JWT"],
-    Banner: ChatNowBanner,
-    color: "#60a5fa", 
-    github: "https://github.com/poorvjeet/chat-now",
-    live: "https://chat-now.vercel.app"
+    desc: "Ride booking with a rider app and a driver app. Live driver location over WebSockets, routes on OpenStreetMap, fares by distance and time, and a PIN to start the trip.",
+    tags: ["React", "Node.js", "Socket.io", "MongoDB"],
+    image: "/projects/rideup.jpg",
+    color: "#fb923c",
+    github: "https://github.com/purvajitpatil/rideup",
+  },
+  {
+    title: "Pier Studio",
+    cat: "Engineering Tool",
+    desc: "Design workspace for bridge piers and pile foundations. A Python engine checks each design against IS 456:2000 clauses and shows its reasoning. For learning, not for real structures.",
+    tags: ["Python", "Django", "React", "TypeScript", "PostgreSQL"],
+    image: "/projects/pier-studio.jpg",
+    color: "#2dd4bf",
+    github: "https://github.com/purvajitpatil/pier-studio",
   },
 ];
-

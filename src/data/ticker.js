@@ -1,5 +1,5 @@
 export const TICKER_ITEMS = [
-  "React", "Node.js", "Express.js", "MongoDB", "MySQL", "Socket.io",
-  "JavaScript", "C++", "Git", "Tailwind CSS", "JWT", "REST APIs",
-  "IoT", "MERN Stack", "HTML5", "CSS3"
+  "Python", "FastAPI", "LangGraph", "RAG", "scikit-learn", "XGBoost",
+  "TypeScript", "React", "Next.js", "Node.js", "Socket.io", "PostgreSQL",
+  "MongoDB", "Redis", "Docker", "C++"
 ];

@@ -23,6 +23,8 @@ import { SKILLS } from "./data/skills";
 import { TICKER_ITEMS } from "./data/ticker";
 import { PROFILES } from "./data/profiles.jsx";
 
+const SHOW_RESUME = false;
+
 /* ═══════════════════════════════════════════════════════════
    APP
 ═══════════════════════════════════════════════════════════ */
@@ -108,15 +110,15 @@ export default function App() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            {/* Resume button - links to PDF */}
-            <MagneticBtn href="/resume.pdf" target="_blank"
+            {/* Resume button: shown once public/resume.pdf exists and SHOW_RESUME is true */}
+            {SHOW_RESUME && <MagneticBtn href="/resume.pdf" target="_blank"
               style={{
                 padding: "8px 18px", borderRadius: 8, fontSize: 13, textDecoration: "none",
                 background: "var(--gls)", border: "1px solid var(--bdr)", color: "var(--fg)",
                 fontFamily: "'Geist',sans-serif", display: "inline-flex", alignItems: "center"
               }}>
               Resume
-            </MagneticBtn>
+            </MagneticBtn>}
             <button className="ham" onClick={() => setOpen(o => !o)}
               style={{
                 display: "none", padding: 8, borderRadius: 8, cursor: "none", border: "1px solid var(--bdr)",
@@ -178,10 +180,10 @@ export default function App() {
                 fontFamily: "'Geist',sans-serif", fontWeight: 300, lineHeight: 1.08,
                 fontSize: "clamp(38px,8vw,80px)", letterSpacing: "-0.03em"
               }}>
-                <WordReveal text="I build full-stack" delay={100} />
+                <WordReveal text="I build AI and" delay={100} />
                 <br />
-                <span className="grad-text" style={{ fontWeight: 300, fontSize: "clamp(38px,8vw,80px)" }}>
-                  <WordReveal text="products — fast & clean" delay={300} />
+                <span style={{ fontWeight: 300, fontSize: "clamp(38px,8vw,80px)" }}>
+                  <WordReveal text="full-stack products" wordClassName="grad-text" delay={300} />
                 </span>
               </h1>
             </div>
@@ -191,8 +193,8 @@ export default function App() {
               fontSize: "clamp(15px,2.2vw,19px)", color: "var(--muted)", lineHeight: 1.75,
               maxWidth: 600, margin: "0 auto 40px"
             }}>
-              Full Stack Developer specializing in MERN Stack. Building production-ready 
-              applications from scratch with clean architecture.
+              Third-year IT student at Bharati Vidyapeeth College of Engineering. I work on
+              AI pipelines, backend services and the interfaces on top of them.
             </p>
 
             {/* Magnetic CTAs */}
@@ -253,7 +255,7 @@ export default function App() {
                 Things I've <span className="grad-text">built</span>
               </h2>
               <p style={{ color: "var(--muted)", fontSize: 15, fontWeight: 300, marginBottom: 52, maxWidth: 480, lineHeight: 1.65 }}>
-                Full-stack applications built from scratch — real problems, real solutions.
+                Screenshots are from the running apps. The code for each one is on GitHub.
               </p>
             </ScrollReveal>
 
@@ -266,7 +268,8 @@ export default function App() {
                       position: "relative", height: 200, overflow: "hidden", flexShrink: 0,
                       background: "#060609", borderBottom: `1px solid ${p.color}18`
                     }}>
-                      <p.Banner />
+                      <img src={p.image} alt={`${p.title} screenshot`} loading="lazy"
+                        style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top left", display: "block" }} />
                       {/* subtle bottom fade */}
                       <div style={{
                         position: "absolute", inset: 0,
@@ -305,7 +308,7 @@ export default function App() {
                           }}>
                           <GH s={13} /> GitHub
                         </MagneticBtn>
-                        <MagneticBtn href={p.live} target="_blank"
+                        {p.live && <MagneticBtn href={p.live} target="_blank"
                           style={{
                             flex: 1.4, gap: 5, padding: "9px 10px", borderRadius: 8, fontSize: 12, textDecoration: "none",
                             background: `linear-gradient(135deg,${p.color}20,${p.color}10)`,
@@ -313,8 +316,8 @@ export default function App() {
                             fontFamily: "'Geist',sans-serif", fontWeight: 500,
                             display: "inline-flex", alignItems: "center", justifyContent: "center"
                           }}>
-                          Visit Project <ARR s={11} />
-                        </MagneticBtn>
+                          Live app <ARR s={11} />
+                        </MagneticBtn>}
                       </div>
                     </div>
                   </TiltCard>
@@ -383,7 +386,7 @@ export default function App() {
                     color: "var(--muted)", textTransform: "uppercase", marginBottom: 8
                   }}>Education</p>
                   <p style={{ fontFamily: "'Geist',sans-serif", fontWeight: 500, fontSize: 16, color: "var(--fg)", marginBottom: 4 }}>
-                    Bharti Vidyapeeth College of Engineering
+                    Bharati Vidyapeeth College of Engineering
                   </p>
                   <p style={{ color: "var(--muted)", fontSize: 13, fontWeight: 300 }}>
                     B.E. Information Technology · Mumbai University · 2024–2028
@@ -402,7 +405,7 @@ export default function App() {
           <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 80, background: "linear-gradient(to right,var(--bg),transparent)", zIndex: 2, pointerEvents: "none" }} />
           <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: 80, background: "linear-gradient(to left,var(--bg),transparent)", zIndex: 2, pointerEvents: "none" }} />
           <div style={{ display: "flex", width: "max-content", animation: "marquee 22s linear infinite reverse" }}>
-            {[...["GoFoodie", "Chat-Now", "Smart Agro", "MERN Stack", "Full Stack", "Problem Solver", "Open to Work", "Mumbai · India"], ...["GoFoodie", "Chat-Now", "Smart Agro", "MERN Stack", "Full Stack", "Problem Solver", "Open to Work", "Mumbai · India"]].map((item, i) => (
+            {[...["WeatherGPT", "Smart Resort 360", "TERVI", "Velora AI", "RideUp", "Pier Studio", "Open to Work", "Mumbai · India"], ...["WeatherGPT", "Smart Resort 360", "TERVI", "Velora AI", "RideUp", "Pier Studio", "Open to Work", "Mumbai · India"]].map((item, i) => (
               <span key={i} style={{
                 display: "inline-flex", alignItems: "center", gap: 10, padding: "0 28px",
                 whiteSpace: "nowrap", fontFamily: "'Geist',sans-serif", fontWeight: 300,
@@ -510,7 +513,7 @@ export default function App() {
                   }}>
                   <ML s={14} /> Email Me
                 </MagneticBtn>
-                <MagneticBtn href="https://github.com/poorvjeet" target="_blank"
+                <MagneticBtn href="https://github.com/purvajitpatil" target="_blank"
                   style={{
                     padding: "13px 26px", borderRadius: 10, fontSize: 14, textDecoration: "none",
                     background: "var(--gls)", border: "1px solid var(--bdr)", color: "var(--fg)",
@@ -518,7 +521,7 @@ export default function App() {
                   }}>
                   <GH s={14} /> GitHub
                 </MagneticBtn>
-                <MagneticBtn href="http://www.linkedin.com/in/purvajit-patil-2100b3241" target="_blank"
+                <MagneticBtn href="https://www.linkedin.com/in/purvajit-patil-2100b3241" target="_blank"
                   style={{
                     padding: "13px 26px", borderRadius: 10, fontSize: 14, textDecoration: "none",
                     background: "var(--gls)", border: "1px solid var(--bdr)", color: "var(--fg)",
@@ -531,13 +534,13 @@ export default function App() {
           </div>
         </section>
 
-        {/* ════ FOOTER - Year updated to 2025 ════ */}
+        {/* ════ FOOTER - year ════ */}
         <footer style={{
           borderTop: "1px solid var(--bdr)", padding: "24px clamp(16px,3vw,28px)",
           display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12
         }}>
           <p style={{ fontFamily: "'Geist Mono',monospace", fontSize: 12, color: "var(--muted)" }}>
-            © 2025 <span style={{ color: "var(--fg)" }}>Purvajit Patil</span>
+            © 2026 <span style={{ color: "var(--fg)" }}>Purvajit Patil</span>
           </p>
           <div style={{ display: "flex", gap: 20 }}>
             {NAV.map(n => (

@@ -15,9 +15,9 @@ const LeetCodeIcon = () => (
 export const PROFILES = [
   { 
     name: "GitHub", 
-    handle: "@poorvjeet", 
+    handle: "@purvajitpatil", 
     sub: "Portfolio & personal projects", 
-    url: "https://github.com/poorvjeet", 
+    url: "https://github.com/purvajitpatil", 
     accent: "rgba(255,255,255,.85)", 
     icon: <GH s={20}/> 
   },
@@ -25,7 +25,7 @@ export const PROFILES = [
     name: "LinkedIn", 
     handle: "Purvajit Patil", 
     sub: "Work history & recommendations", 
-    url: "http://www.linkedin.com/in/purvajit-patil-2100b3241", 
+    url: "https://www.linkedin.com/in/purvajit-patil-2100b3241", 
     accent: "#60a5fa", 
     icon: <LN s={20}/> 
   },

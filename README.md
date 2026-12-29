@@ -4,6 +4,14 @@
 
 `React 18` `Vite` `Three.js` `CSS`
 
+## Screenshots
+
+![Home section](screenshots/home.png)
+
+| Projects | Skills |
+|---|---|
+| ![Projects](screenshots/projects.png) | ![Skills](screenshots/skills.png) |
+
 ## Features
 
 - Moving aurora background drawn with Three.js.
@@ -31,7 +39,7 @@ npm run build     # production version in dist/
 | `profiles.jsx` | GitHub, LinkedIn and coding profiles |
 | `stats.js`, `ticker.js`, `nav.js` | Numbers, moving text, menu |
 
-The resume button opens `/resume.pdf`, so put the file at `public/resume.pdf`.
+Project pictures are in `public/projects`. To show the resume button, put the file at `public/resume.pdf` and set `SHOW_RESUME` to `true` in `src/App.jsx`.
 
 ## Contact
 

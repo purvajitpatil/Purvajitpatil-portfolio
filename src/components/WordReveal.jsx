@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 /* ═══════════════════════════════════════════════════════════
    WORD-BY-WORD REVEAL  (21st.dev text reveal style)
 ═══════════════════════════════════════════════════════════ */
-const WordReveal = ({ text, className = "", style = {}, delay = 0 }) => {
+const WordReveal = ({ text, className = "", wordClassName = "", style = {}, delay = 0 }) => {
   const ref  = useRef(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -19,7 +19,7 @@ const WordReveal = ({ text, className = "", style = {}, delay = 0 }) => {
           display:"inline-block", overflow:"hidden",
           verticalAlign:"bottom", marginRight:"0.28em",
         }}>
-          <span style={{
+          <span className={wordClassName} style={{
             display:"inline-block",
             transform: visible ? "translateY(0)" : "translateY(110%)",
             opacity: visible ? 1 : 0,
