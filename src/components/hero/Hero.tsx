@@ -5,6 +5,7 @@ import { Act } from "@/components/effects/Act";
 import { FilmToggle } from "@/components/effects/FilmToggle";
 import { TransitionLink } from "@/components/effects/PageTransition";
 import { Camera, Front, Scene } from "@/components/effects/Scene";
+import { WatchButton } from "@/components/effects/Watch";
 import { PHONE, scene } from "@/data/media";
 import { profile } from "@/data/profile";
 import { chooseMotion, onBoot } from "@/lib/boot";
@@ -107,7 +108,11 @@ export function Hero() {
             <p>{profile.location}</p>
             {reduced
               ? <button type="button" onClick={() => chooseMotion(true)} className="wire">Your device asks for less motion. Play the film version</button>
-              : <span aria-hidden="true" className="flex items-center gap-3">Scroll to play<span className="block h-8 w-px overflow-hidden bg-ink/35"><span className="drip block h-full bg-ink" /></span></span>}
+              : <div className="flex items-center gap-2">
+                  <span aria-hidden="true" className="max-sm:hidden film:hidden">Scroll to play</span><span aria-hidden="true" className="max-sm:hidden not-film:hidden">Scroll, or</span>
+                  <WatchButton />
+                  <span aria-hidden="true" className="ml-2 block h-8 w-px overflow-hidden bg-ink/35"><span className="drip block h-full bg-ink" /></span>
+                </div>}
           </div>
         </div>
       </div>

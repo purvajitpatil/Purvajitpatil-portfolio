@@ -11,6 +11,8 @@ export type SceneName =
   | "corridor" | "ride";
 export type Point = readonly [x: number, y: number];
 export type Centre = string | readonly [wide: string, phone: string];
+/** A part of a frame, in pixels of 2560 x 1440, or of 1080 x 2160 for phones held upright. */
+export type Part = readonly [left: number, top: number, width: number, height: number];
 type Scene = {
   /** Another scene whose files are used, framed differently. */
   file?: SceneName;
@@ -18,16 +20,16 @@ type Scene = {
   video?: boolean;
   /** The film comes to rest on its last frame instead of looping. */
   once?: boolean;
-  /** There is a second, larger loop for large screens: 3840 x 2160, or 2560 x 1440 for the artwork. */
-  uhd?: "4k" | "1440p";
+  /** Larger loops next to the one in 1920 x 1080. */
+  sizes?: readonly ("1440p" | "4k")[];
   /** Its colours from top to bottom. They fill the scene until the picture has arrived. */
   tone: readonly [string, string, string];
   /** object-position when the picture is cropped */
   focus: string;
   /** what the camera moves towards, as a share of the picture */
   aim: Point;
-  /** A second layer with only the figure: a still on a transparent ground and a loop on white. It lets type stand behind the figure. */
-  front?: boolean;
+  /** A second layer with only the figure: a still on a transparent ground and a loop on white. It lets type stand behind the figure. The files show only this part of the frame. */
+  figure?: { wide: Part; phone: Part };
   /** Size and offset of the picture, as shares of the screen, when the frame is wider than the shot needs. */
   box?: { size: number; x: number; y: number };
   /** There are files with "-m" for phones held upright. Their own aim and match, because the frame is another one. */
@@ -51,11 +53,12 @@ export const mediaSet: MediaSet = chosen === "preview" || chosen === "original" 
 export const PHONE = "(max-width: 640px) and (orientation: portrait)";
 
 const loop = { video: true } as const;
-const film = { video: true, uhd: "4k" } as const;
+const film = { video: true, sizes: ["1440p", "4k"] } as const;
+const clip = { video: true, sizes: ["4k"] } as const;
 const sets: Record<MediaSet, Record<SceneName, Scene>> = {
   original: {
-    hero: { ...loop, uhd: "1440p", tone: ["#c26113", "#a64e0d", "#8c3706"], focus: "50% 50%", aim: [0.617, 0.58], box: { size: 1.16, x: -0.09, y: -0.12 }, front: true, phone: { aim: [0.68, 0.37] } },
-    gate: { ...loop, uhd: "1440p", tone: ["#9b360d", "#b5410c", "#733316"], focus: "62% 50%", aim: [0.62, 0.81], match: 4.7, aside: true, phone: { aim: [0.5, 0.5], match: 5.3 } },
+    hero: { ...loop, sizes: ["1440p"], tone: ["#c26113", "#a64e0d", "#8c3706"], focus: "50% 50%", aim: [0.617, 0.58], box: { size: 1.16, x: -0.09, y: -0.12 }, figure: { wide: [1472, 576, 288, 512], phone: [592, 416, 400, 816] }, phone: { aim: [0.68, 0.37] } },
+    gate: { ...loop, sizes: ["1440p"], tone: ["#9b360d", "#b5410c", "#733316"], focus: "62% 50%", aim: [0.62, 0.81], match: 4.7, aside: true, phone: { aim: [0.5, 0.5], match: 5.3 } },
     about: { ...loop, tone: ["#583c1b", "#5a3716", "#4f2e13"], focus: "6% 50%", aim: [0.12, 0.35] },
     city: { ...loop, tone: ["#3e4146", "#504745", "#312e34"], focus: "72% 50%", aim: [0.722, 0.46] },
     weather: { ...loop, tone: ["#1b211f", "#5a4930", "#2b271c"], focus: "62% 40%", aim: [0.5, 0.52], iris: "72% 46%" },
@@ -67,12 +70,12 @@ const sets: Record<MediaSet, Record<SceneName, Scene>> = {
     tech: { ...loop, tone: ["#262019", "#513722", "#18130f"], focus: "50% 50%", aim: [0.5, 0.44], iris: "50% 44%" },
     cockpit: { ...loop, tone: ["#040d13", "#18252b", "#121112"], focus: "88% 50%", aim: [0.78, 0.6], box: { size: 1.4, x: -0.4, y: -0.4 } },
     contact: { ...loop, tone: ["#112733", "#513754", "#4c3952"], focus: "65% 50%", aim: [0.648, 0.5], box: { size: 1.4, x: -0.4, y: -0.21 } },
-    footer: { ...loop, tone: ["#c16113", "#9a490d", "#6e2a05"], focus: "14% 50%", aim: [0.2, 0.55], front: true, phone: { aim: [0.385, 0.3] } },
+    footer: { ...loop, tone: ["#c16113", "#9a490d", "#6e2a05"], focus: "14% 50%", aim: [0.2, 0.55], figure: { wide: [0, 352, 1024, 1088], phone: [0, 416, 1040, 1744] }, phone: { aim: [0.385, 0.3] } },
     corridor: { ...loop, tone: ["#342312", "#442f17", "#312210"], file: "records", focus: "12% 50%", aim: [0.17, 0.4], box: { size: 1.5, x: 0, y: -0.2 } },
     ride: { ...loop, tone: ["#262019", "#513722", "#18130f"], file: "tech", focus: "50% 50%", aim: [0.5, 0.44] },
   },
   footage: {
-    hero: { ...film, tone: ["#e17101", "#ca4b01", "#921901"], focus: "50% 50%", aim: [0.61, 0.517], box: { size: 1.16, x: -0.09, y: -0.12 }, front: true, twin: "gate", phone: { aim: [0.7, 0.387] } },
+    hero: { ...film, tone: ["#e17101", "#ca4b01", "#921901"], focus: "50% 50%", aim: [0.61, 0.517], box: { size: 1.16, x: -0.09, y: -0.12 }, figure: { wide: [1432, 368, 256, 752], phone: [616, 416, 288, 832] }, twin: "gate", phone: { aim: [0.7, 0.387] } },
     gate: { ...film, tone: ["#d25101", "#be3d01", "#7d1701"], focus: "60% 50%", aim: [0.594, 0.832], match: 4.47, twin: "hero", aside: true, phone: { aim: [0.5, 0.548], match: 4.76 } },
     about: { ...film, tone: ["#191c1a", "#212522", "#333630"], focus: "40% 50%", aim: [0.4, 0.4], box: { size: 1.15, x: -0.12, y: -0.1 } },
     city: { ...film, tone: ["#ca761a", "#ac550d", "#a74e08"], once: true, focus: "45% 50%", aim: [0.45, 0.4] },
@@ -82,41 +85,43 @@ const sets: Record<MediaSet, Record<SceneName, Scene>> = {
     resort: { ...film, tone: ["#72470e", "#5e3709", "#4f2b04"], once: true, focus: "54% 50%", aim: [0.545, 0.55], lift: [0.25, 0.14] },
     records: { ...film, tone: ["#5c350d", "#6b3909", "#643409"], once: true, focus: "55% 50%", aim: [0.58, 0.45] },
     resume: { ...film, tone: ["#693b0c", "#5e3209", "#341a05"], focus: "50% 50%", aim: [0.495, 0.42], iris: "50% 42%" },
-    tech: { video: true, uhd: "1440p", tone: ["#48656a", "#597273", "#4f6563"], once: true, focus: "17% 50%", aim: [0.232, 0.32], iris: ["24% 32%", "41% 32%"] },
+    tech: { video: true, sizes: ["1440p"], tone: ["#48656a", "#597273", "#4f6563"], once: true, focus: "17% 50%", aim: [0.232, 0.32], iris: ["24% 32%", "41% 32%"] },
     cockpit: { ...film, tone: ["#3d5659", "#30444a", "#1c2b28"], once: true, focus: "50% 50%", aim: [0.44, 0.42] },
     contact: { ...film, tone: ["#182d31", "#143237", "#041215"], once: true, focus: "62% 50%", aim: [0.565, 0.52] },
-    footer: { ...film, tone: ["#dd6501", "#c94301", "#931201"], focus: "14% 50%", aim: [0.172, 0.56], front: true, phone: { aim: [0.34, 0.49] } },
+    footer: { ...film, tone: ["#dd6501", "#c94301", "#931201"], focus: "14% 50%", aim: [0.172, 0.56], figure: { wide: [136, 192, 576, 1232], phone: [112, 480, 560, 1168] }, phone: { aim: [0.34, 0.49] } },
     corridor: { ...film, tone: ["#5c3b12", "#513817", "#120c04"], once: true, focus: "47% 50%", aim: [0.46, 0.45] },
     ride: { ...film, tone: ["#4e2814", "#794825", "#351c0e"], once: true, focus: "50% 50%", aim: [0.42, 0.6] },
   },
   preview: {
-    hero: { ...film, tone: ["#e88200", "#d55a00", "#8a0b01"], focus: "50% 50%", aim: [0.504, 0.52], box: { size: 1.36, x: -0.058, y: -0.17 }, front: true, phone: { aim: [0.66, 0.373] } },
-    gate: { ...film, tone: ["#c55000", "#9a2c01", "#912001"], focus: "53% 50%", aim: [0.533, 0.66], match: 4.2, box: { size: 1.13, x: -0.07, y: 0 }, phone: { aim: [0.496, 0.51], match: 5.5 } },
-    about: { ...film, tone: ["#464a41", "#42483d", "#1a1e19"], focus: "44% 50%", aim: [0.42, 0.4] },
-    city: { ...film, tone: ["#bb6614", "#904001", "#592101"], focus: "40% 50%", aim: [0.3, 0.45] },
-    weather: { ...film, tone: ["#a4b4a3", "#395559", "#1d2d2e"], once: true, focus: "50% 40%", aim: [0.5, 0.35], iris: "50% 46%" },
-    finance: { ...film, tone: ["#1f3537", "#1f3538", "#273f42"], once: true, focus: "70% 40%", aim: [0.76, 0.24], iris: "72% 30%" },
-    trust: { ...film, tone: ["#60756e", "#283f44", "#0f2c3c"], focus: "52% 50%", aim: [0.22, 0.45] },
-    resort: { ...film, tone: ["#6e4308", "#592f02", "#4f2e02"], focus: "42% 50%", aim: [0.4, 0.36], lift: [0.25, 0.14] },
-    resume: { ...film, tone: ["#2a1302", "#9d5606", "#813f01"], once: true, focus: "48% 50%", aim: [0.492, 0.55], iris: "68% 37%", box: { size: 1.4, x: 0, y: -0.4 } },
-    tech: { ...film, tone: ["#546462", "#314e50", "#3b5959"], once: true, focus: "48% 50%", aim: [0.47, 0.25], iris: "48% 25%" },
-    cockpit: { ...film, tone: ["#677e78", "#2b4248", "#142a32"], focus: "70% 50%", aim: [0.78, 0.62] },
-    contact: { ...film, tone: ["#27454a", "#2b4548", "#111f25"], once: true, focus: "66% 50%", aim: [0.8, 0.5], box: { size: 1.3, x: -0.3, y: -0.2 } },
-    footer: { ...film, tone: ["#dd6901", "#9f2900", "#960d01"], focus: "22% 50%", aim: [0.27, 0.6], front: true, phone: { aim: [0.24, 0.37] } },
-    corridor: { ...film, tone: ["#42331f", "#68461f", "#5f360d"], focus: "35% 50%", aim: [0.4, 0.45] },
-    ride: { ...film, tone: ["#d2cab0", "#909585", "#333a34"], once: true, focus: "55% 50%", aim: [0.6, 0.53] },
-    records: { ...film, tone: ["#4a3014", "#4d2a09", "#291302"], focus: "45% 50%", aim: [0.5, 0.6] },
+    hero: { ...clip, tone: ["#e88200", "#d55a00", "#8a0b01"], focus: "50% 50%", aim: [0.504, 0.52], box: { size: 1.36, x: -0.058, y: -0.17 }, figure: { wide: [1184, 512, 208, 448], phone: [536, 416, 336, 816] }, phone: { aim: [0.66, 0.373] } },
+    gate: { ...clip, tone: ["#c55000", "#9a2c01", "#912001"], focus: "53% 50%", aim: [0.533, 0.66], match: 4.2, box: { size: 1.13, x: -0.07, y: 0 }, phone: { aim: [0.496, 0.51], match: 5.5 } },
+    about: { ...clip, tone: ["#464a41", "#42483d", "#1a1e19"], focus: "44% 50%", aim: [0.42, 0.4] },
+    city: { ...clip, tone: ["#bb6614", "#904001", "#592101"], focus: "40% 50%", aim: [0.3, 0.45] },
+    weather: { ...clip, tone: ["#a4b4a3", "#395559", "#1d2d2e"], once: true, focus: "50% 40%", aim: [0.5, 0.35], iris: "50% 46%" },
+    finance: { ...clip, tone: ["#1f3537", "#1f3538", "#273f42"], once: true, focus: "70% 40%", aim: [0.76, 0.24], iris: "72% 30%" },
+    trust: { ...clip, tone: ["#60756e", "#283f44", "#0f2c3c"], focus: "52% 50%", aim: [0.22, 0.45] },
+    resort: { ...clip, tone: ["#6e4308", "#592f02", "#4f2e02"], focus: "42% 50%", aim: [0.4, 0.36], lift: [0.25, 0.14] },
+    resume: { ...clip, tone: ["#2a1302", "#9d5606", "#813f01"], once: true, focus: "48% 50%", aim: [0.492, 0.55], iris: "68% 37%", box: { size: 1.4, x: 0, y: -0.4 } },
+    tech: { ...clip, tone: ["#546462", "#314e50", "#3b5959"], once: true, focus: "48% 50%", aim: [0.47, 0.25], iris: "48% 25%" },
+    cockpit: { ...clip, tone: ["#677e78", "#2b4248", "#142a32"], focus: "70% 50%", aim: [0.78, 0.62] },
+    contact: { ...clip, tone: ["#27454a", "#2b4548", "#111f25"], once: true, focus: "66% 50%", aim: [0.8, 0.5], box: { size: 1.3, x: -0.3, y: -0.2 } },
+    footer: { ...clip, tone: ["#dd6901", "#9f2900", "#960d01"], focus: "22% 50%", aim: [0.27, 0.6], figure: { wide: [432, 288, 512, 1152], phone: [64, 400, 384, 832] }, phone: { aim: [0.24, 0.37] } },
+    corridor: { ...clip, tone: ["#42331f", "#68461f", "#5f360d"], focus: "35% 50%", aim: [0.4, 0.45] },
+    ride: { ...clip, tone: ["#d2cab0", "#909585", "#333a34"], once: true, focus: "55% 50%", aim: [0.6, 0.53] },
+    records: { ...clip, tone: ["#4a3014", "#4d2a09", "#291302"], focus: "45% 50%", aim: [0.5, 0.6] },
   },
 };
 
 export const scene = (name: SceneName) => {
   const s = sets[mediaSet][name];
   const base = `/media/${mediaSet}/${s.file ?? name}`;
+  const light = `${base}.mp4`;
+  const mid = s.sizes?.includes("1440p") ? `${base}-1440p.mp4` : light;
   return {
     ...s,
     still: { wide: `${base}.webp`, phone: s.phone && `${base}-m.webp` },
-    loop: { wide: `${base}.mp4`, uhd: s.uhd && `${base}-${s.uhd}.mp4`, phone: s.phone && `${base}-m.mp4` },
-    figure: { still: `${base}-front.webp`, wide: `${base}-front.mp4`, uhd: s.uhd === "1440p" && `${base}-1440p-front.mp4`, stillPhone: `${base}-m-front.webp`, phone: `${base}-m-front.mp4` },
+    loop: { light, mid, uhd: s.sizes?.includes("4k") ? `${base}-4k.mp4` : mid, phone: s.phone && `${base}-m.mp4` },
+    cutout: { still: `${base}-figure.webp`, loop: `${base}-figure.mp4`, stillPhone: `${base}-m-figure.webp`, loopPhone: `${base}-m-figure.mp4` },
   };
 };
 

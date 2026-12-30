@@ -4,7 +4,7 @@ import { PHONE, type Centre } from "@/data/media";
 import { setLive } from "@/hooks/useFilm";
 import { useMotion } from "@/hooks/useMotion";
 import { CUT, openStage, type Cut } from "@/lib/cut";
-import { film, gsap, ScrollTrigger } from "@/lib/gsap";
+import { film, gsap, scrub, ScrollTrigger } from "@/lib/gsap";
 import { scrollToTarget } from "@/lib/scroll";
 
 /** Moments of a scene, in screens of scrolling from its start. */
@@ -34,6 +34,19 @@ type Props = {
   className?: string; children: ReactNode;
 };
 
+/** The light on the edge of an opening: one line on each side, or a ring. */
+export const CutLight = ({ cut }: { cut?: Cut }) => !cut || cut === "dissolve" ? null : <i aria-hidden="true" className={`cut-light cut-light-${cut}`}><b />{cut !== "iris" && <b />}</i>;
+
+/**
+ * Marks a scene that is about to open, or has just been covered, with data-soon. The browser draws its pictures and letters then, while they are still hidden,
+ * so that the first moments of a cut do not have more to do than the rest. Returns what takes the mark back.
+ */
+export function soon(root: HTMLElement, opens: boolean) {
+  const mark = ScrollTrigger.create({ trigger: root, start: opens ? "top 65%" : "top 130%", end: "bottom 60%", onToggle: (self) => root.toggleAttribute("data-soon", self.isActive) });
+  root.toggleAttribute("data-soon", mark.isActive);
+  return () => root.removeAttribute("data-soon");
+}
+
 /** The text of a scene, marked with data-text: the height it has on the screen, and how many pixels of it lie below the edge. */
 function measureText(root: HTMLElement) {
   const text = root.querySelector<HTMLElement>("[data-text]");
@@ -61,15 +74,20 @@ export function Act({ id, labelledBy, label, as: Tag = "section", cut, next = "c
   useMotion(ref, (mm, root) => {
     const stage = root.querySelector<HTMLElement>(".act-stage")!;
     mm.add(film, () => {
+      let opening: ReturnType<typeof openStage> | undefined;
+      const arrive = () => { const t = tl.time(); stage.toggleAttribute("data-arriving", t > 0 && t < times.rest); };
       const tl = gsap.timeline({
         defaults: { ease: "none", duration: 1 },
-        scrollTrigger: { trigger: root, start: "top top", end: () => `+=${root.offsetHeight - stage.offsetHeight}`, scrub: 0.6 },
+        scrollTrigger: { trigger: root, start: "top top", end: () => `+=${root.offsetHeight - stage.offsetHeight}`, scrub: scrub(), onRefresh: () => { opening?.draw(); arrive(); } },
+        onUpdate: () => { opening?.draw(); arrive(); },
       });
-      if (cut) openStage(tl, cut, typeof from === "string" ? from : from[matchMedia(PHONE).matches ? 1 : 0], stage, root.querySelector<HTMLElement>(".cut-light"));
+      if (cut) opening = openStage(tl, cut, typeof from === "string" ? from : from[matchMedia(PHONE).matches ? 1 : 0], stage, root.querySelector<HTMLElement>(".cut-light"));
       const undo = play?.(tl, stage, times);
       const { text, screen, below } = measureText(root);
       if (below) {
-        const roll = { duration: reading(below, screen) };
+        /* In whole pixels of the screen, or the text would be a little soft wherever it stops. */
+        const roll = { duration: reading(below, screen), modifiers: { y: (y: string) => `${Math.round(parseFloat(y) * devicePixelRatio) / devicePixelRatio}px` } };
+        text!.style.willChange = "transform";
         tl.to(text, { y: -below, ...roll }, times.rest);
         /* What is marked with data-pin stays on the screen while the rest of the text moves, if it stands beside it. */
         const pin = text!.querySelector<HTMLElement>("[data-pin]");
@@ -80,15 +98,18 @@ export function Act({ id, labelledBy, label, as: Tag = "section", cut, next = "c
       /* Runs through once unseen, so that every tween has its starting state before the scene opens. */
       const now = tl.progress();
       tl.progress(1, true).progress(now, true);
+      opening?.draw();
+      arrive();
       const live = ScrollTrigger.create({ trigger: root, start: cut ? "top top" : "top bottom", end: next === "nothing" ? "bottom top" : "bottom bottom", onToggle: (self) => setLive(stage, self.isActive) });
       setLive(stage, live.isActive);
-      return () => { undo?.(); setLive(stage, null); };
+      const far = soon(root, Boolean(cut));
+      return () => { undo?.(); opening?.clear(); if (text) text.style.willChange = ""; setLive(stage, null); far(); };
     });
   }, true);
 
   return (
     <Tag
-      ref={ref as never} id={id} tabIndex={id ? -1 : undefined} aria-labelledby={labelledBy} aria-label={label} data-cut={cut} data-score={score}
+      ref={ref as never} id={id} tabIndex={id ? -1 : undefined} aria-labelledby={labelledBy} aria-label={label} data-cut={cut} data-score={score} data-pace={credits ? 0.45 : undefined}
       style={{ "--in": times.in, "--hold": hold, "--out": times.out, "--rest": rest, "--lap": cut ? 1 : 0 } as CSSProperties}
       className="act outline-none"
       onFocus={(e) => {
@@ -109,8 +130,8 @@ export function Act({ id, labelledBy, label, as: Tag = "section", cut, next = "c
     >
       <span data-rest aria-hidden="true" />
       <div className="act-hold">
-        <div className={`act-stage ${className}`}>{children}</div>
-        {cut && cut !== "dissolve" && <i aria-hidden="true" className={`cut-light cut-light-${cut}`} />}
+        <div className="cut"><div className={`act-stage ${className}`}>{children}</div></div>
+        <CutLight cut={cut} />
       </div>
     </Tag>
   );

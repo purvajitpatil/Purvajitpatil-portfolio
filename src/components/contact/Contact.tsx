@@ -16,7 +16,7 @@ export function Contact() {
               {socials.map((s) => <li key={s.label}><a href={s.href} target="_blank" rel="noreferrer" className="wire">{s.label}</a></li>)}
             </Rise>
           </div>
-          <div className="rounded-(--radius-sheet) border border-ink/20 bg-void/60 p-6 backdrop-blur-2xl sm:p-10 lg:col-span-5"><ContactForm /></div>
+          <div className="rounded-(--radius-sheet) border border-ink/20 bg-void/85 p-6 sm:p-10 lg:col-span-5"><ContactForm /></div>
         </div>
       </Backdrop>
     </section>

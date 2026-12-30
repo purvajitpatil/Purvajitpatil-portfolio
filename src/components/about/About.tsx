@@ -12,7 +12,7 @@ export function About() {
     <Act
       id="about" labelledBy="about-title" score="about" cut="dissolve" hold={1.9} rest={0.72}
       play={(tl, stage, at) => {
-        const title = SplitText.create("#about-title", { type: "lines,chars", mask: "lines", linesClass: "line" });
+        const title = SplitText.create("#about-title", { type: "lines,chars", charsClass: "glyph", mask: "lines", linesClass: "line" });
         tl.fromTo("[data-cam]", { scale: 4.4, transformOrigin: () => origin("about", stage) }, { scale: 1.02, duration: at.in + at.hold * 0.45, ease: "power2.out" }, 0)
           .from("[data-room]", { opacity: 0, duration: 0.5 }, 0.1)
           .from(title.chars, { yPercent: 115, stagger: 0.018, duration: 0.35, ease: "power3.out" }, 0.75)

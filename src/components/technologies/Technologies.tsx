@@ -80,7 +80,7 @@ function TechnologiesOpener() {
     <Act
       as="article" label="Technologies" score="tech" cut="iris" from={scene("tech").iris} next="sheet" hold={0.8}
       play={(tl, stage, at) => {
-        const split = SplitText.create("#technologies-title", { type: "lines,words", mask: "lines", linesClass: "line" });
+        const split = SplitText.create("#technologies-title", { type: "lines,words", wordsClass: "glyph", mask: "lines", linesClass: "line" });
         tl.fromTo("[data-cam]", { scale: 1.02, transformOrigin: () => origin("tech", stage) }, { scale: 1.9, duration: at.end, ease: "power1.in" }, 0)
           .from(split.words, { yPercent: 115, stagger: 0.05, duration: 0.35, ease: "power3.out" }, 0.55);
         return () => split.revert();

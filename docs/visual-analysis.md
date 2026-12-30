@@ -21,8 +21,8 @@ The uploaded compilation (3840 × 2160, HDR, 241 seconds) was analysed on a priv
 4. **Light as a slit or a slab.** Windows, doors and roof openings are hard shapes of light in the dark. This became the way scenes change: a slit, a shutter or an iris with a line of light on its edge. The loader and the page transition use the same slit.
 5. **Strict one-point perspective.** Halls and stairs lead to the centre. The camera moves along that axis, towards one point in each picture. Project screens lie back and stand up as they arrive.
 6. **Empty space is the luxury.** Most frames are two thirds nothing. Each project has the screen for itself first, with only its name. The gallery and the list of tools are plain black.
-7. **Slow camera.** The camera is locked or drifts. Here the scroll drives it with a soft delay, and nothing bounces.
-8. **Weather as texture.** Rain, dust and snow are fine and low in contrast. They live inside the films, not on top of the interface. One thin layer of grain lies over everything.
+7. **Slow camera.** The camera is locked or drifts. Here the scroll drives it, and nothing bounces.
+8. **Weather as texture.** Rain, dust and snow are fine and low in contrast. They live inside the films, not on top of the interface.
 9. **Neon is rare.** It appears small and far away. In the interface, cyan is limited to focus rings, the "Live" mark and the success message of the form. The one pink light belongs to the contact scene.
 
 ## Balance

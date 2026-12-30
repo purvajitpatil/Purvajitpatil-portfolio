@@ -44,8 +44,8 @@ export function Navbar() {
   const mark = <>Purvajit Patil<span className="text-amber">.</span></>;
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,backdrop-filter] duration-500 focus-within:translate-y-0 ${hidden ? "-translate-y-full" : ""} ${solid ? "bg-void/80 backdrop-blur-xl" : ""}`}>
-      <nav aria-label="Main" className="shell flex h-16 items-center justify-between gap-6 lg:h-20">
+    <header className={`fixed inset-x-0 top-0 z-50 transition-transform duration-500 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-[150%] before:bg-[linear-gradient(rgb(8_9_11/0.92),rgb(8_9_11/0.7)_45%,transparent)] before:transition-opacity before:duration-500 focus-within:translate-y-0 ${hidden ? "-translate-y-[150%]" : ""} ${solid ? "" : "before:opacity-0"}`}>
+      <nav aria-label="Main" className="shell relative flex h-16 items-center justify-between gap-6 lg:h-20">
         <TransitionLink href="/" data-nav-item className="font-head text-base font-medium tracking-tight uppercase lg:text-lg">{mark}</TransitionLink>
         <div className="flex items-center gap-5 lg:gap-9">
           <ul className="hidden items-center gap-9 lg:flex">

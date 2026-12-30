@@ -11,7 +11,7 @@ export function Tools() {
       <Backdrop name="cockpit" tail={1.3} shade="bg-[linear-gradient(#08090b,rgb(8_9_11/0.42)_30%,rgb(8_9_11/0.35)_60%,#000)]">
         <div className="shell flex min-h-svh flex-col justify-between gap-16 py-28 lg:py-32">
           <SplitHeading id="tools-title" className="headline max-w-[9em] text-[clamp(2.7rem,8vw,9.5rem)]">Favorite development tools.</SplitHeading>
-          <Rise as="ul" className="grid overflow-clip rounded-(--radius-frame) border border-ink/25 divide-ink/25 bg-void/55 backdrop-blur-xl max-md:divide-y md:grid-cols-3 md:divide-x">
+          <Rise as="ul" className="grid overflow-clip rounded-(--radius-frame) border border-ink/25 divide-ink/25 bg-void/80 max-md:divide-y md:grid-cols-3 md:divide-x">
             {tools.map((t) => {
               const Icon = icons[t.icon];
               return (

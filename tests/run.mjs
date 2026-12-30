@@ -115,7 +115,8 @@ checks["desktop navigation reaches every section"] = async () => {
   await settle(page, 1600);
   for (const [name, id] of [["About", "about"], ["Projects", "projects"], ["Resume", "resume"], ["Let’s connect.", "contact"]]) {
     await page.evaluate(() => window.scrollBy(0, -10));
-    await page.locator("header").evaluate((h) => h.classList.remove("-translate-y-full"));
+    await page.locator("header").evaluate((h) => h.classList.remove("-translate-y-[150%]"));
+    await settle(page, 700);
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click({ force: true });
     await arrive(page, id);
   }
@@ -143,18 +144,20 @@ checks["the film: each scene opens fully, and rests with its heading on the scre
       await act.evaluate((e) => window.scrollTo(0, e.querySelector(":scope > [data-rest]").getBoundingClientRect().top + scrollY));
       await settle(page, 1100);
       const state = await act.evaluate((e) => {
+        /* The frame of a cut covers the screen again when the scene is open. */
+        const isOpen = (s) => { const frame = s.parentElement, box = frame.getBoundingClientRect(); return getComputedStyle(frame).clipPath === "none" && !frame.style.borderRadius && Math.abs(box.width - s.offsetWidth) < 2 && Math.abs(box.height - s.offsetHeight) < 2; };
         const stage = e.querySelector(".act-stage"), text = e.querySelector("h1, h2, h3, p").getBoundingClientRect();
         const middle = document.elementsFromPoint(innerWidth / 2, innerHeight / 2);
-        return { name: e.id || e.getAttribute("aria-label"), clip: getComputedStyle(stage).clipPath, opacity: getComputedStyle(stage).opacity, text: text.top > -2 && text.bottom < innerHeight + 2, on: middle.some((m) => stage.contains(m)) };
+        return { name: e.id || e.getAttribute("aria-label"), open: isOpen(stage), opacity: getComputedStyle(stage).opacity, text: text.top > -2 && text.bottom < innerHeight + 2, on: middle.some((m) => stage.contains(m)) };
       });
-      assert.match(state.clip, /^(none|inset\(0(px|%)?\)|circle\(1[23]\d)/, `${state.name} is open at ${width}px`);
-      assert.deepEqual({ ...state, clip: "" }, { name: state.name, clip: "", opacity: "1", text: true, on: true });
+      assert.deepEqual(state, { name: state.name, open: true, opacity: "1", text: true, on: true }, `${width}px`);
     }
   }
 };
 checks["every link and button can be pressed where it rests"] = async () => {
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const page = await open("/", { width, height });
+    await page.waitForFunction(() => ![...document.querySelectorAll("[data-hero-in]")].some((e) => e.style.clipPath), null, { timeout: 15000 });
     await settle(page, 1200);
     const selector = "main a[href], main button, footer a[href], footer button, main input:not([tabindex='-1']), main textarea";
     /* Numbered once, because the links next to the tools change with the word that passes by. */
@@ -172,7 +175,7 @@ checks["every link and button can be pressed where it rests"] = async () => {
         const find = () => [...a.getClientRects()].find((r) => r.width > 0);
         let box = find();
         /* Further down in a text that rolls up: on until it comes to the middle of the screen. */
-        for (let i = 0; i < 3 && rest && box && box.top > innerHeight - 60; i++) { window.scrollBy(0, box.top - innerHeight / 2); await new Promise((r) => setTimeout(r, 1100)); box = find(); }
+        for (let i = 0; i < 3 && rest && box && box.top > innerHeight - 40; i++) { window.scrollBy(0, box.top - innerHeight / 2); await new Promise((r) => setTimeout(r, 1100)); box = find(); }
         if (!box || !a.checkVisibility() || box.right < 0 || box.left > innerWidth) return null;
         /* The middle of the part that is on the screen: the neighbours in the gallery reach beyond its edge. */
         const hit = document.elementFromPoint((Math.max(0, box.left) + Math.min(innerWidth, box.right)) / 2, box.top + box.height / 2);
@@ -265,8 +268,8 @@ checks["another window size keeps the place in the film"] = async () => {
     await page.setViewportSize({ width, height });
     await settle(page, 1600);
     assert.ok(Math.abs(await away(page, "UE-Trust")) < 0.05, `${width} x ${height}: ${await away(page, "UE-Trust")}`);
-    const clip = await page.locator("article[aria-label=UE-Trust] .act-stage").evaluate((e) => getComputedStyle(e).clipPath);
-    assert.match(clip, /^(none|inset\(0)/, "and the scene is open");
+    const frame = await page.locator("article[aria-label=UE-Trust] .cut").evaluate((e) => [e.offsetWidth, e.offsetHeight, getComputedStyle(e).clipPath]);
+    assert.deepEqual(frame, [await page.locator("article[aria-label=UE-Trust]").evaluate((e) => e.offsetWidth), height, "none"], "and the scene is open");
   }
   assert.deepEqual(page.problems, []);
 };
@@ -305,7 +308,7 @@ checks["the figure stands in front of the name, as a still and as a film"] = asy
   const still = await open("/", { films: "off" });
   await settle(still, 1200);
   const picture = await still.evaluate(async () => {
-    const figure = document.querySelector(".act-stage picture img:not([data-hero-poster])");
+    const figure = document.querySelector(".act-stage .scene-part img");
     await figure.decode();
     const canvas = Object.assign(document.createElement("canvas"), { width: 480, height: 270 });
     const pen = canvas.getContext("2d");
@@ -315,7 +318,7 @@ checks["the figure stands in front of the name, as a still and as a film"] = asy
     for (let i = 3; i < data.length; i += 4) if (data[i] > 200) solid++;
     return { share: solid / (480 * 270), after: Boolean(document.querySelector("#hero-name").compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING), seen: getComputedStyle(figure).opacity };
   });
-  assert.ok(picture.share > 0.005 && picture.share < 0.2, `${(picture.share * 100).toFixed(1)}% of the still is covered`);
+  assert.ok(picture.share > 0.2 && picture.share < 0.9, `${(picture.share * 100).toFixed(1)}% of the still is covered`);
   assert.deepEqual([picture.after, picture.seen], [true, "1"]);
 
   /* The canvas is empty again after each frame, so the look at it has to follow the drawing at once. */
@@ -333,7 +336,7 @@ checks["the figure stands in front of the name, as a still and as a film"] = asy
   } });
   await page.waitForFunction(() => window.figure !== undefined && document.querySelector(".act-stage").dataset.figure === "film", null, { timeout: 9000 });
   const share = await page.evaluate(() => window.figure);
-  assert.ok(share > 0.005 && share < 0.2, `${(share * 100).toFixed(1)}% of the canvas is covered`);
+  assert.ok(share > 0.2 && share < 0.9, `${(share * 100).toFixed(1)}% of the canvas is covered`);
 };
 checks["without a graphics card the stills come first, and play starts the films"] = async () => {
   const page = await open("/", { films: null });
@@ -349,8 +352,8 @@ checks["large screens get the larger films, and the lighter ones when they do no
   const file = (page) => page.evaluate(() => document.querySelector("video").currentSrc.split("/").pop());
   const page = await open("/");
   await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2, null, { timeout: 12000 });
-  assert.match(await file(page), /^hero-(1440p|4k)\.mp4$/);
-  const slow = await open("/", { never: /hero-(1440p|4k)\.mp4/ });
+  assert.match(await file(page), /^hero-1440p\.mp4$/);
+  const slow = await open("/", { never: /hero-1440p\.mp4/ });
   await slow.waitForFunction(() => document.querySelector("video").currentTime > 0.2 && document.querySelector(".act-stage").dataset.figure === "film", null, { timeout: 15000 });
   assert.equal(await file(slow), "hero.mp4");
 };
@@ -361,7 +364,7 @@ checks["large screens get the larger films, and the lighter ones when they do no
 checks["every film starts in the colours of its still"] = async () => {
   const page = await open("/", { films: "off" });
   const set = await mediaSet(page);
-  const films = (await readdir(new URL(`../public/media/${set}/`, import.meta.url))).filter((f) => f.endsWith(".mp4") && !f.includes("front"));
+  const films = (await readdir(new URL(`../public/media/${set}/`, import.meta.url))).filter((f) => f.endsWith(".mp4") && !f.includes("figure"));
   assert.ok(films.length > 14);
   const off = await page.evaluate(async ([names, set]) => {
     const average = (source) => {
@@ -389,6 +392,53 @@ checks["every film starts in the colours of its still"] = async () => {
     return wrong;
   }, [films, set]);
   assert.deepEqual(off, []);
+};
+checks["the figure lies where it is in the whole picture, at every size of the window"] = async () => {
+  for (const [width, height] of [[1440, 900], [1024, 768], [2200, 900], [390, 844]]) {
+    const page = await open("/", { width, height, films: "off" });
+    await settle(page, 4500);
+    const off = await page.evaluate(async () => {
+      const stage = document.querySelector(".act-stage"), whole = stage.querySelector("[data-hero-poster]"), figure = stage.querySelector(".scene-part img");
+      await Promise.all([whole.decode(), figure.decode()]);
+      /* Both pictures as the browser shows them, drawn on one canvas. Where the figure is solid, both must be equally dark. */
+      const box = whole.getBoundingClientRect(), scale = Math.max(box.width / whole.naturalWidth, box.height / whole.naturalHeight);
+      const [px, py] = getComputedStyle(whole).objectPosition.replace(/([+-]) (?=[\d.])/g, "$1").match(/calc\([^)]*\)|\S+/g).map((v) => [/(-?[\d.]+)%/.exec(v)?.[1] / 100 || 0, Number(/(-?[\d.]+)px/.exec(v)?.[1] ?? 0)]);
+      const w = whole.naturalWidth * scale, h = whole.naturalHeight * scale, left = box.left + (box.width - w) * px[0] + px[1], top = box.top + (box.height - h) * py[0] + py[1];
+      const part = figure.getBoundingClientRect();
+      const draw = (paint) => { const c = new OffscreenCanvas(Math.round(part.width), Math.round(part.height)).getContext("2d"); paint(c); return c.getImageData(0, 0, c.canvas.width, c.canvas.height).data; };
+      const a = draw((c) => c.drawImage(whole, left - part.left, top - part.top, w, h)), b = draw((c) => c.drawImage(figure, 0, 0, part.width, part.height));
+      let sum = 0, count = 0;
+      for (let i = 0; i < a.length; i += 4) if (b[i + 3] > 250) { sum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]); count++; }
+      return count ? sum / count : 999;
+    });
+    assert.ok(off < 14, `${width} x ${height}: ${off.toFixed(1)} apart`);
+    await page.context().close();
+  }
+};
+checks["the page runs as a film by itself, and stops when somebody takes over"] = async () => {
+  const page = await open("/", { films: "off" });
+  await settle(page, 2500);
+  const y = () => page.evaluate(() => scrollY);
+  await page.getByRole("button", { name: "Watch it as a film" }).click();
+  await settle(page, 3000);
+  const first = await y();
+  await settle(page, 1500);
+  assert.ok(first > 200 && (await y()) > first + 80, "it runs");
+  await page.keyboard.press("Space");
+  const again = page.getByRole("button", { name: "Continue the film" });
+  await again.waitFor();
+  await settle(page, 300);
+  const stop = await y();
+  await settle(page, 900);
+  assert.ok(Math.abs((await y()) - stop) < 3, "it stands");
+  await again.click();
+  await settle(page, 5000);
+  assert.ok((await y()) > stop + 900, "it goes on, also past the next screen");
+  await page.mouse.wheel(0, 100);
+  await again.waitFor();
+  await page.evaluate(() => window.scrollBy(0, 2 * innerHeight));
+  await again.waitFor({ state: "detached" });
+  assert.deepEqual(page.problems, []);
 };
 /* Both shots show the same man. The camera of the first one goes back with that of the second, and the films run in step. */
 checks["with film footage, the man stays as he is while the first shot turns into the second"] = async () => {

@@ -87,7 +87,7 @@ export function Gallery() {
     <Act
       id="gallery" labelledBy="gallery-title" score="gallery" cut="shutter" hold={0.9} rest={0.35}
       play={(tl, stage, at) => {
-        const split = SplitText.create("#gallery-title", { type: "lines,chars", mask: "lines", linesClass: "line" });
+        const split = SplitText.create("#gallery-title", { type: "lines,chars", charsClass: "glyph", mask: "lines", linesClass: "line" });
         /* The wall lies flat below the viewer and swings up into place. */
         tl.from("[data-wall]", { rotateX: 62, yPercent: 70, scale: 0.55, transformPerspective: 1700, transformOrigin: "50% 100%", duration: 0.85, ease: "power2.out" }, 0.2)
           .from(split.chars, { yPercent: 115, stagger: 0.015, duration: 0.3, ease: "power3.out" }, 0.55)
@@ -121,7 +121,7 @@ export function Gallery() {
                 href={`/projects/${p.slug}`} tabIndex={-1} draggable={false} aria-label={p.title} aria-current={i === active || undefined} data-cursor={i === active ? "open" : "drag"} className="frame block"
                 onClick={(e) => { if (i !== active) { e.preventDefault(); select.current(i); } }}
               >
-                <Image src={pictures[i]!.src} alt="" width={pictures[i]!.width} height={pictures[i]!.height} draggable={false} sizes="(min-width: 1024px) 58vw, 80vw" className="pointer-events-none aspect-16/10 brightness-90 w-full object-cover object-top" />
+                <Image src={pictures[i]!.src} alt="" width={pictures[i]!.width} height={pictures[i]!.height} draggable={false} sizes="(min-width: 1024px) 58vw, 80vw" className="pointer-events-none aspect-16/10 w-full object-cover object-top" />
               </TransitionLink>
             </li>
           ))}

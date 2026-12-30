@@ -20,6 +20,8 @@ export const motion = has("motion") ? ALWAYS : NEVER;
 /** Scenes that hold the screen while the camera moves. A window that gets too low ends them, see lib/place.ts. */
 export let film = has("film") ? ALWAYS : NEVER;
 export const readFilm = () => { film = has("film") ? ALWAYS : NEVER; };
+/** How a scene follows the scroll. With a mouse Lenis already smooths the wheel, and a second delay behind it would feel heavy. A finger moves the page in steps, which this evens out. */
+export const scrub = () => (matchMedia("(pointer: fine)").matches ? true : 0.35);
 export const motionPointer = `${motion} and (hover: hover) and (pointer: fine)`;
 
 export { gsap, ScrollTrigger, SplitText };

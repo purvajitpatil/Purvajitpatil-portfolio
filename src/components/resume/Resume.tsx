@@ -34,7 +34,7 @@ export function Resume() {
     <Act
       id="resume" labelledBy="resume-title" score="resume" cut="iris" from={scene("resume").iris} hold={3.2} rest={0.32} credits
       play={(tl, stage, at) => {
-        const split = SplitText.create("#resume-title", { type: "chars", aria: "auto" });
+        const split = SplitText.create("#resume-title", { type: "chars", charsClass: "glyph", aria: "auto" });
         tl.fromTo("[data-cam]", { scale: 1, transformOrigin: () => origin("resume", stage) }, { scale: 1.6, duration: at.end, ease: "power1.inOut" }, 0)
           .from(split.chars, { yPercent: 110, stagger: 0.04, duration: 0.35, ease: "power3.out" }, 0.5)
           .from("[data-shade]", { opacity: 0, duration: 0.4 }, 0.8)

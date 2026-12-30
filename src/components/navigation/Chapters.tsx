@@ -17,12 +17,14 @@ export function Chapters() {
     const el = root.current;
     if (!el) return;
     const bars = [...el.querySelectorAll<HTMLElement>("[data-bar]")];
-    let starts: number[] = [], end = 1, frame = 0;
+    let starts: number[] = [], end = 1;
+    const shown = bars.map(() => "");
     const paint = () => {
-      frame = 0;
+      const y = scrollY;
       bars.forEach((bar, i) => {
         const from = starts[i]!, to = starts[i + 1] ?? end;
-        bar.style.transform = `scaleX(${Math.min(1, Math.max(0, (scrollY - from) / Math.max(1, to - from)))})`;
+        const now = `scaleX(${Math.min(1, Math.max(0, (y - from) / Math.max(1, to - from))).toFixed(4)})`;
+        if (shown[i] !== now) bar.style.transform = shown[i] = now;
       });
     };
     const measure = () => {
@@ -31,11 +33,10 @@ export function Chapters() {
       bars.forEach((bar, i) => { bar.closest("li")!.style.flexGrow = String(Math.max(1, (starts[i + 1] ?? end) - starts[i]!)); });
       paint();
     };
-    const onScroll = () => { frame ||= requestAnimationFrame(paint); };
     const ro = new ResizeObserver(measure);
     ro.observe(document.body);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener("scroll", onScroll); };
+    window.addEventListener("scroll", paint, { passive: true });
+    return () => { ro.disconnect(); window.removeEventListener("scroll", paint); };
   }, []);
 
   return (

@@ -34,7 +34,7 @@ export function Work({ slug, number, scene, cut, side = "left", phone }: Props) 
       play={(tl, stage, at) => {
         const title = stage.querySelector<HTMLElement>("[data-title]")!;
         const word = title.querySelector<HTMLElement>("[data-word]")!;
-        const split = SplitText.create(word, { type: "chars", aria: "none" });
+        const split = SplitText.create(word, { type: "chars", charsClass: "glyph", aria: "none" });
         /* The name starts in the middle of the screen, as wide as it can be, and shrinks into its place in the layout. */
         const place = () => {
           let x = 0, y = 0;
@@ -98,7 +98,7 @@ export function Opener() {
     <Act
       as="article" label="Selected works" score="city" cut="slit" hold={0.9} rest={0.3}
       play={(tl, stage, at) => {
-        const split = SplitText.create("#projects-title", { type: "chars" });
+        const split = SplitText.create("#projects-title", { type: "chars", charsClass: "glyph" });
         tl.fromTo("[data-cam]", { scale: 1.5, transformOrigin: () => origin("city", stage) }, { scale: 1.1, duration: at.in + 0.3, ease: "power2.out" }, 0)
           .from(split.chars, { yPercent: 60, opacity: 0, stagger: 0.022, duration: 0.4, ease: "power3.out" }, 0.4)
           .from("[data-line]", { y: 40, opacity: 0, duration: 0.3 }, 0.8)

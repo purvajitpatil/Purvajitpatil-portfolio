@@ -1,7 +1,7 @@
 "use client";
 import { useRef, type ElementType, type ReactNode } from "react";
 import { useMotion } from "@/hooks/useMotion";
-import { gsap, motion, SplitText } from "@/lib/gsap";
+import { gsap, motion, scrub, SplitText } from "@/lib/gsap";
 
 type Props = { children: ReactNode; className?: string; as?: ElementType; id?: string; silent?: boolean };
 
@@ -31,7 +31,7 @@ export function ReadAlong({ children, className }: Props) {
       const split = SplitText.create(el, { type: "words", aria: "none" });
       gsap.from(split.words, {
         opacity: 0.52, stagger: 0.05, ease: "none",
-        scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 60%", scrub: 0.4 },
+        scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 60%", scrub: scrub() },
       });
       return () => split.revert();
     });
@@ -71,7 +71,7 @@ export function StandUp({ children, className = "" }: { children: ReactNode; cla
   const ref = useRef<HTMLDivElement>(null);
   useMotion(ref, (mm, el) => {
     mm.add(motion, () => {
-      gsap.from(el.firstElementChild, { rotateX: 42, scale: 0.86, y: 80, transformPerspective: 1400, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 25%", scrub: 0.6 } });
+      gsap.from(el.firstElementChild, { rotateX: 42, scale: 0.86, y: 80, transformPerspective: 1400, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 25%", scrub: scrub() } });
     });
   });
   return <div ref={ref} className={className}>{children}</div>;

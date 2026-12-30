@@ -24,6 +24,9 @@ export function takesScreen(section: HTMLElement) {
   return Math.max(0, top + window.scrollY + innerHeight * (opens ? CUT / 2 : -0.5));
 }
 
+/** One step of a movement that somebody else plans. */
+export const moveTo = (y: number) => { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); };
+
 export function scrollToTarget(where: string | number, immediate = false) {
   const target = typeof where === "string" ? restingPoint(where) ?? where : where;
   if (lenis) {

@@ -17,7 +17,7 @@ export function Gate() {
         const box = () => ({ width: stage.offsetWidth, height: stage.offsetHeight });
         const cam = stage.querySelector("[data-cam]");
         const { from, start, length } = pullBack("gate");
-        const split = SplitText.create("[data-gate-line]", { type: "lines,words", mask: "lines", linesClass: "line", aria: "none" });
+        const split = SplitText.create("[data-gate-line]", { type: "lines,words", wordsClass: "glyph", mask: "lines", linesClass: "line", aria: "none" });
         tl.fromTo(cam, {
           scale: from, transformOrigin: () => origin("gate", stage),
           x: () => aimOf("hero", box()).x - aimOf("gate", box()).x,

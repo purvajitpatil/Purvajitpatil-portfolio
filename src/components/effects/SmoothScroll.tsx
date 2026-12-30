@@ -1,7 +1,9 @@
 "use client";
 import { useEffect } from "react";
 import Lenis from "lenis";
+import { slower } from "@/hooks/useFilm";
 import { gsap, motion, ScrollTrigger } from "@/lib/gsap";
+import { watchPace } from "@/lib/pace";
 import { keepPlace } from "@/lib/place";
 import { scrollToTarget, setLenis } from "@/lib/scroll";
 
@@ -23,6 +25,8 @@ export function SmoothScroll() {
         lenis.destroy();
       };
     });
+    /* A smooth page matters more than large films. */
+    mm.add(motion, () => watchPace(slower));
     const stay = keepPlace();
     return () => { stay(); mm.revert(); };
   }, []);

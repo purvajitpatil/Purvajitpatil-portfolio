@@ -4,7 +4,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 
 ## Automated checks
 
-53 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass, with the real footage that the site shows. The checks also know the artwork set.
+55 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass, with the real footage that the site shows. The checks also know the artwork set.
 
 | Area | Checked |
 |---|---|
@@ -12,7 +12,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 | Scenes | On a desktop and a phone, every scene opens fully and rests with its heading on the screen, and every link, button and field can be pressed there. In small windows (1366 × 625, 1024 × 600, 360 × 564) all text of a scene can be read |
 | Place | Another window size, a phone that is turned and a reload keep the place in the film. Coming back to the tab does not move the page. Unknown addresses open at the top |
 | Boot screen | Runs, hands over to the opening, can be skipped |
-| Films | Play, pause, and leave the still when the file is blocked. Only the scene on the screen plays. Phones get their own cut, large screens the larger file, and the lighter one when it does not arrive. The figure stands in front of the name, as a still and as a film. Every film starts in the colours of its still. The man of the opening stays as he is while the place around him changes. Without a graphics card, on a slow line and with a data saver the stills come first |
+| Films | Play, pause, and leave the still when the file is blocked. Only the scene on the screen plays. Phones get their own cut, computers the larger file, and the lighter one when it does not arrive. The figure stands in front of the name, as a still and as a film, and exactly where it is in the picture behind it. The page runs as a film by itself, stops at a key or the wheel, and goes on. Every film starts in the colours of its still. The man of the opening stays as he is while the place around him changes. Without a graphics card, on a slow line and with a data saver the stills come first |
 | Sound | Silent until somebody presses the button, then on and off |
 | Navigation | All links, the chapter bar, the menu on a phone and in a narrow window, Escape, return to top, page transition, browser back |
 | Projects | All ten pages answer with every section; an unknown address gives 404 |
@@ -42,7 +42,19 @@ Once a picture stayed black in WebKitGTK, while Firefox and it played 4K films a
 
 Measured on localhost with simulated phone speed, with the footage. A hosted site will differ. Largest contentful paint: 0.9 s on the simulated phone, 0.2 s on desktop. Layout shift: 0.006 or less. A first visit loads about 0.5 MB before the films. The very first visit after a build is slower, because the server converts the pictures then: 85 for the project page on a phone.
 
-The test machine has no graphics card, so the home page showed its stills there, as it does on every such machine. On a computer with one, the first film loads after the page: 1.1 MB on phones, 5.8 MB on large screens. A visit that goes through every scene loads about 120 MB of film on a large screen and 31 MB on a phone.
+The test machine has no graphics card, so the home page showed its stills there, as it does on every such machine. On a computer with one, the first film loads after the page: about 1 MB on phones, 2.4 MB on computers. A visit that goes through every scene loads about 65 MB of film on a computer, about 130 MB where 4K is played, and 31 MB on a phone.
+
+## Smoothness
+
+Measured by scrolling through the whole home page in steps of 60 px, films playing, 1536 × 864 at 125%. The graphics card is emulated by the processor (4 cores), which makes every number many times larger than on a real computer. Only the comparison counts.
+
+| Mean for one frame | Before | Now |
+|---|:-:|:-:|
+| Work of the graphics card | 361 ms | 104 ms |
+| Work of the page | 190 ms | 32 ms |
+| Time | 184 ms | 52 ms |
+
+On a processor slowed down four times, the longest pause while scrolling fell from 183 ms to about 130 ms, and those that remain happen once. The rest of the time a new frame came every 17 to 33 ms.
 
 ## Reviews
 
