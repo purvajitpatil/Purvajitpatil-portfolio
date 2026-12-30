@@ -57,7 +57,7 @@ How it is built: [how the site works](docs/how-it-works.md). How it was designed
 You need Node.js 20.9 or later.
 
 ```bash
-git clone -b cinematic-portfolio --depth 1 https://github.com/purvajitpatil/Purvajitpatil-portfolio.git
+git clone --depth 1 https://github.com/purvajitpatil/Purvajitpatil-portfolio.git
 cd Purvajitpatil-portfolio
 npm ci
 npm run dev        # http://localhost:3000

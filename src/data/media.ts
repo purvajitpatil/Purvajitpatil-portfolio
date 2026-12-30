@@ -126,7 +126,7 @@ export const scene = (name: SceneName) => {
 };
 
 /** Where the authors of the footage are named. */
-export const credits = mediaSet === "footage" ? "https://github.com/purvajitpatil/Purvajitpatil-portfolio/blob/cinematic-portfolio/FOOTAGE.md" : undefined;
+export const credits = mediaSet === "footage" ? "https://github.com/purvajitpatil/Purvajitpatil-portfolio/blob/main/FOOTAGE.md" : undefined;
 
 export const portraitCaption = {
   original: "Original artwork, not a photo of me",
