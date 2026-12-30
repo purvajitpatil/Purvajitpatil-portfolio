@@ -27,18 +27,20 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 
 ## Other browsers
 
-The home page also ran in Firefox 162 and in WebKitGTK 2.52, which shares its engine with Safari. All 14 main scenes, the films, resizing, reloading, and dragging the gallery were checked, without errors.
+The home page also ran in Firefox 162 and in WebKitGTK 2.52, which shares its engine with Safari. All main scenes were looked at with the footage, the films played from the first shot into the second, and nothing reported an error. Resizing, reloading and dragging the gallery were checked with the artwork, which runs on the same code.
+
+Once a picture stayed black in WebKitGTK, while Firefox and it played 4K films at the same time on a machine without a graphics card. It did not happen again in about 100 further pictures.
 
 ## Lighthouse 13
 
 | Page | Performance | Accessibility | Best practices | SEO |
 |---|:-:|:-:|:-:|:-:|
-| Home, phone | 93 to 98 | 100 | 100 | 100 |
+| Home, phone | 90 to 97 | 100 | 100 | 100 |
 | Home, desktop | 100 | 100 | 100 | 100 |
-| Project page, phone | 98 to 99 | 100 | 100 | 100 |
+| Project page, phone | 99 | 100 | 100 | 100 |
 | Project page, desktop | 100 | 100 | 100 | 100 |
 
-Measured on localhost with simulated phone speed, several runs each. A hosted site will differ. Largest contentful paint: 0.9 s on the simulated phone, 0.2 s on desktop. Layout shift: 0.006 or less. A first visit loads about 0.5 MB before the films. The very first visit after a build is slower, because the server converts the pictures then: 85 for the project page on a phone.
+Measured on localhost with simulated phone speed, with the footage. A hosted site will differ. Largest contentful paint: 0.9 s on the simulated phone, 0.2 s on desktop. Layout shift: 0.006 or less. A first visit loads about 0.5 MB before the films. The very first visit after a build is slower, because the server converts the pictures then: 85 for the project page on a phone.
 
 The test machine has no graphics card, so the home page showed its stills there, as it does on every such machine. On a computer with one, the first film loads after the page: 1.1 MB on phones, 5.8 MB on large screens. A visit that goes through every scene loads about 120 MB of film on a large screen and 31 MB on a phone.
 
