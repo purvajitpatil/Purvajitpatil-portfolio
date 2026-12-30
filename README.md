@@ -8,11 +8,11 @@ How it was designed: [reference analysis](docs/reference-analysis.md) and [visua
 
 | Opening | Second shot: the camera pulls back |
 |---|---|
-| ![The name Purvajit Patil in an orange desert, a figure in a long coat standing in front of it](screenshots/hero.jpg) | ![Building intelligent digital experiences, the same figure small under huge ruins](screenshots/introduction.jpg) |
+| ![The name Purvajit Patil in orange fog, a man in a long coat standing in front of it](screenshots/hero.jpg) | ![Building intelligent digital experiences, the same man small under tall towers](screenshots/introduction.jpg) |
 
 | A project in its scene | Closing |
 |---|---|
-| ![WeatherGPT, large and phone-sized, over a city in a storm](screenshots/projects.jpg) | ![The name again, behind a figure seen from close up](screenshots/closing.jpg) |
+| ![WeatherGPT, large and phone-sized, over hills in low clouds](screenshots/projects.jpg) | ![The name again, behind the man seen from close up](screenshots/closing.jpg) |
 
 | Project page | Phone |
 |---|---|
@@ -45,7 +45,7 @@ Copy `.env.example` to `.env.local`. On a host, set the same names in its dashbo
 | Name | Purpose | Without it |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | Address in canonical links, sitemap and previews | The Vercel production domain, or localhost |
-| `NEXT_PUBLIC_MEDIA_SET` | `original`, `footage` or `preview`, see Pictures and films | `original` |
+| `NEXT_PUBLIC_MEDIA_SET` | `footage`, `original` or `preview`, see Pictures and films | `footage` |
 | `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Contact form delivery through [Resend](https://resend.com). The sender needs a domain verified there | The form says that nothing was sent and offers a ready-written email |
 
 ## Change the content
@@ -97,8 +97,8 @@ Lenis smooths the scroll on devices with a mouse. Touch keeps its own.
 
 There are three sets with the same file names. `NEXT_PUBLIC_MEDIA_SET` chooses one when the site is built.
 
-- **`original`** was made for this site. The scenes began as pictures from an AI image tool. Code then extended and combined them and set them in motion: dust, rain, water, lights, a coat in the wind. The films are loops of 7 to 10 seconds.
-- **`footage`** is real film footage from Pexels in 4K, free to use on a public site. [FOOTAGE.md](FOOTAGE.md) names every video, its author and the license. All shots share one look. In the opening, the second shot and the closing, a man was cut out of one film and put into another. The first two shots show him at the same moment, so that he stays exactly as he is while the place around him changes.
+- **`footage`** is what the site shows: real film footage from Pexels in 4K, free to use on a public site. [FOOTAGE.md](FOOTAGE.md) names every video, its author and the license. All shots share one look. In the opening and the second shot, a man was cut out of one film and put into another. Both show him at the same moment, so that he stays exactly as he is while the place around him changes.
+- **`original`** is the first public version, made for this site. The scenes began as pictures from an AI image tool. Code then extended and combined them and set them in motion: dust, rain, water, lights, a coat in the wind. To go back to it, set `NEXT_PUBLIC_MEDIA_SET=original` on the host and deploy again.
 - **`preview`** is git-ignored and meant for private mock-ups with other footage. Do not deploy it, unless you own the rights to what is in it.
 
 | File | Holds |
@@ -115,3 +115,5 @@ Pictures of WeatherGPT, TERVI, UE-Trust, Smart Resort 360, TDC Matchmaker and Pr
 ## Deploy
 
 On Vercel, import the repository. `vercel.json` sets the framework to Next.js. Add the settings above and deploy. Any host that runs Node.js works with `npm run build` and `npm start`.
+
+The films are in 4K, so mind the traffic: a visit that goes through every scene loads about 120 MB on a large screen and 31 MB on a phone. The free plan of Vercel includes 100 GB a month (December 2026), which is about 800 such visits on large screens.

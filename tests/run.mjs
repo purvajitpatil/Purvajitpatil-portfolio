@@ -157,12 +157,14 @@ checks["every link and button can be pressed where it rests"] = async () => {
     const page = await open("/", { width, height });
     await settle(page, 1200);
     const selector = "main a[href], main button, footer a[href], footer button, main input:not([tabindex='-1']), main textarea";
-    const count = await page.locator(selector).count();
+    /* Numbered once, because the links next to the tools change with the word that passes by. */
+    const count = await page.evaluate((css) => { const all = document.querySelectorAll(css); all.forEach((e, n) => e.setAttribute("data-nth", n)); return all.length; }, selector);
     assert.ok(count > 70);
     const covered = [];
     for (let i = 0; i < count; i++) {
-      const problem = await page.evaluate(async ([css, n]) => {
-        const a = document.querySelectorAll(css)[n];
+      const problem = await page.evaluate(async (n) => {
+        const a = document.querySelector(`[data-nth="${n}"]`);
+        if (!a) return "gone";
         const rest = a.closest(".act")?.querySelector(":scope > [data-rest]");
         const y = Math.max(0, (rest ? rest.getBoundingClientRect().top : a.getBoundingClientRect().top - innerHeight / 2) + scrollY);
         if (Math.abs(scrollY - y) > 2) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 1100)); }
@@ -175,10 +177,11 @@ checks["every link and button can be pressed where it rests"] = async () => {
         /* The middle of the part that is on the screen: the neighbours in the gallery reach beyond its edge. */
         const hit = document.elementFromPoint((Math.max(0, box.left) + Math.min(innerWidth, box.right)) / 2, box.top + box.height / 2);
         return a.contains(hit) ? null : `${a.textContent.trim().slice(0, 40) || a.ariaLabel} is under ${hit?.tagName}.${hit?.className}`;
-      }, [selector, i]);
+      }, i);
       if (problem) covered.push(problem);
     }
-    assert.deepEqual(covered, [], `${width}px`);
+    assert.ok(covered.filter((p) => p === "gone").length <= 4, "only links next to the tools may change");
+    assert.deepEqual(covered.filter((p) => p !== "gone"), [], `${width}px`);
   }
 };
 checks["the chapter bar shows where the film is, and jumps"] = async () => {

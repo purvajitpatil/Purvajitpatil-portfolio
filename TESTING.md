@@ -4,7 +4,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 
 ## Automated checks
 
-52 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass.
+53 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass, with the real footage that the site shows. The checks also know the artwork set.
 
 | Area | Checked |
 |---|---|
@@ -12,7 +12,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 | Scenes | On a desktop and a phone, every scene opens fully and rests with its heading on the screen, and every link, button and field can be pressed there. In small windows (1366 × 625, 1024 × 600, 360 × 564) all text of a scene can be read |
 | Place | Another window size, a phone that is turned and a reload keep the place in the film. Coming back to the tab does not move the page. Unknown addresses open at the top |
 | Boot screen | Runs, hands over to the opening, can be skipped |
-| Films | Play, pause, and leave the still when the file is blocked. Only the scene on the screen plays. Phones get their own cut, large screens the larger file, and the lighter one when it does not arrive. The figure stands in front of the name, as a still and as a film. Every film starts in the colours of its still. Without a graphics card, on a slow line and with a data saver the stills come first |
+| Films | Play, pause, and leave the still when the file is blocked. Only the scene on the screen plays. Phones get their own cut, large screens the larger file, and the lighter one when it does not arrive. The figure stands in front of the name, as a still and as a film. Every film starts in the colours of its still. The man of the opening stays as he is while the place around him changes. Without a graphics card, on a slow line and with a data saver the stills come first |
 | Sound | Silent until somebody presses the button, then on and off |
 | Navigation | All links, the chapter bar, the menu on a phone and in a narrow window, Escape, return to top, page transition, browser back |
 | Projects | All ten pages answer with every section; an unknown address gives 404 |
@@ -40,7 +40,7 @@ The home page also ran in Firefox 162 and in WebKitGTK 2.52, which shares its en
 
 Measured on localhost with simulated phone speed, several runs each. A hosted site will differ. Largest contentful paint: 0.9 s on the simulated phone, 0.2 s on desktop. Layout shift: 0.006 or less. A first visit loads about 0.5 MB before the films. The very first visit after a build is slower, because the server converts the pictures then: 85 for the project page on a phone.
 
-The test machine has no graphics card, so the home page showed its stills there, as it does on every such machine. On a computer with one, the first film loads after the page: 1.5 MB on phones, 2.8 MB on large screens.
+The test machine has no graphics card, so the home page showed its stills there, as it does on every such machine. On a computer with one, the first film loads after the page: 1.1 MB on phones, 5.8 MB on large screens. A visit that goes through every scene loads about 120 MB of film on a large screen and 31 MB on a phone.
 
 ## Reviews
 
@@ -56,7 +56,7 @@ Found afterwards while measuring: drawing the figure's film without a graphics c
 
 ## Colour balance
 
-Eleven desktop screens from the opening to the closing, measured: 62% black and charcoal (brightness below a quarter), 26% amber and orange, 7% neutral, 4% cyan and blue, 1% pink.
+Thirteen desktop screens from the opening to the closing, measured: 56% black and charcoal (brightness below a quarter), 28% amber and orange, 8% neutral, 7% cyan and blue, less than 1% pink.
 
 ## Known limit
 

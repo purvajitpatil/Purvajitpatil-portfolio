@@ -27,11 +27,12 @@ The uploaded compilation (3840 × 2160, HDR, 241 seconds) was analysed on a priv
 
 ## Balance
 
-Target: 65% black and charcoal, 20% amber and orange, 10% white and grey, 5% cyan and blue. Measured on the eleven main screens at desktop size: 62%, 26%, 7% and 4%, plus 1% pink. How it was measured is in TESTING.md.
+Target: 65% black and charcoal, 20% amber and orange, 10% white and grey, 5% cyan and blue. Measured on thirteen screens at desktop size: 56%, 28%, 8% and 7%, plus a trace of pink. How it was measured is in TESTING.md.
 
 ## Media sets
 
 All pictures and films of the scenes are named in `src/data/media.ts`, with the point the camera moves towards.
 
-- `original`: artwork made for this site with an image model, extended and combined, and set in motion in code (dust, rain, water, lights, a coat in the wind). Committed and used for every deployment.
+- `footage`: real film footage from Pexels in 4K, under a license that allows use on a public site. Chosen for the colours, the fog and the scale of the look described above, then cut and graded to one common look. What the site shows. The sources are in [FOOTAGE.md](../FOOTAGE.md).
+- `original`: artwork made for this site with an image model, extended and combined, and set in motion in code (dust, rain, water, lights, a coat in the wind). The first public version, kept to go back to.
 - `preview`: a git-ignored folder with the same file names. It lets the owner look at the design with other footage in private. It must not be committed or deployed, because the rights to such footage belong to its studio.

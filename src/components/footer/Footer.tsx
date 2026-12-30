@@ -4,6 +4,7 @@ import { Act } from "@/components/effects/Act";
 import { FilmToggle } from "@/components/effects/FilmToggle";
 import { TransitionLink } from "@/components/effects/PageTransition";
 import { Camera, Front, Scene } from "@/components/effects/Scene";
+import { credits } from "@/data/media";
 import { profile, socials } from "@/data/profile";
 import { origin } from "@/lib/camera";
 import type { Cut } from "@/lib/cut";
@@ -38,7 +39,7 @@ export function Footer({ cut }: { cut?: Cut }) {
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-ink/30 pt-5">
           <nav aria-label="Footer"><ul className="flex flex-wrap gap-x-7 gap-y-2">{links.map(([label, href]) => <li key={href}><TransitionLink href={href} className="wire font-head text-sm font-medium uppercase">{label}</TransitionLink></li>)}</ul></nav>
           <ul className="flex gap-x-7">{socials.slice(0, 2).map((s) => <li key={s.label}><a href={s.href} target="_blank" rel="noreferrer" className="wire text-sm">{s.label}</a></li>)}</ul>
-          <p className="text-sm text-ink/85">© 2026 {profile.shortName}</p>
+          <p className="flex flex-wrap items-baseline gap-x-5 text-sm text-ink/85">© 2026 {profile.shortName}{credits && <a href={credits} target="_blank" rel="noreferrer" className="wire">Film credits</a>}</p>
           <FilmToggle />
           <button type="button" onClick={() => { scrollToTarget(0); document.getElementById("main")?.focus({ preventScroll: true }); }} className="btn btn-line min-h-11 px-5">Return to top<ArrowUp size={16} aria-hidden="true" /></button>
         </div>

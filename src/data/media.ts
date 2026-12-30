@@ -1,10 +1,10 @@
 /**
  * Every atmosphere picture and film on the site, in one place.
  *
- * "original" is artwork made for this portfolio. It is committed and is what gets deployed.
- * "footage" is real film footage under the Pexels license, put together and graded for this portfolio. FOOTAGE.md names every source.
+ * "footage" is real film footage under the Pexels license, put together and graded for this portfolio. FOOTAGE.md names every source. The site shows this set.
+ * "original" is artwork made for this portfolio. NEXT_PUBLIC_MEDIA_SET=original brings it back.
  * "preview" is a git-ignored folder with the same file names, for private mock-ups with other footage.
- * Switch with NEXT_PUBLIC_MEDIA_SET=footage or =preview. Nothing else in the code changes.
+ * Nothing else in the code changes with the set.
  */
 export type SceneName =
   | "hero" | "gate" | "about" | "city" | "weather" | "finance" | "trust" | "resort" | "records" | "resume" | "tech" | "cockpit" | "contact" | "footer"
@@ -44,9 +44,9 @@ type Scene = {
   aside?: boolean;
 };
 
-type MediaSet = "original" | "footage" | "preview";
+type MediaSet = "footage" | "original" | "preview";
 const chosen = process.env.NEXT_PUBLIC_MEDIA_SET;
-export const mediaSet: MediaSet = chosen === "preview" || chosen === "footage" ? chosen : "original";
+export const mediaSet: MediaSet = chosen === "preview" || chosen === "original" ? chosen : "footage";
 /** Screens that get the "-m" files. */
 export const PHONE = "(max-width: 640px) and (orientation: portrait)";
 
@@ -119,6 +119,9 @@ export const scene = (name: SceneName) => {
     figure: { still: `${base}-front.webp`, wide: `${base}-front.mp4`, uhd: s.uhd === "1440p" && `${base}-1440p-front.mp4`, stillPhone: `${base}-m-front.webp`, phone: `${base}-m-front.mp4` },
   };
 };
+
+/** Where the authors of the footage are named. */
+export const credits = mediaSet === "footage" ? "https://github.com/purvajitpatil/Purvajitpatil-portfolio/blob/cinematic-portfolio/FOOTAGE.md" : undefined;
 
 export const portraitCaption = {
   original: "Original artwork, not a photo of me",
