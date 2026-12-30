@@ -4,7 +4,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 
 ## Automated checks
 
-51 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass.
+52 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass.
 
 | Area | Checked |
 |---|---|
@@ -19,7 +19,8 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 | Gallery | Mouse drag with inertia, finger drag, pressing a neighbour, buttons and quick arrow keys. The selected picture rests in the middle and opens its project. A drag is not a click |
 | Technologies | Hover previews, a press keeps the choice, and the keyboard reaches the project links |
 | Contact form | Validation, honest failure text with an email link, success text only after a success answer. The endpoint refuses bad JSON, bad fields, oversized bodies, bots, other content types and requests from other sites |
-| Resume, cursor | Download as PDF, changes over project pictures |
+| Resume | The PDF downloads and holds no phone number. The text rolls up to its last line while the buttons keep their place |
+| Cursor | Changes over project pictures |
 | Accessibility | Skip link, visible focus, a focused link brings its scene on the screen, reduced motion, low windows, content without JavaScript and without the stylesheet |
 | Memory | Repeated trips between pages leave no elements or listeners behind |
 | Search | Title, description, canonical link, preview image, structured data, sitemap, robots |

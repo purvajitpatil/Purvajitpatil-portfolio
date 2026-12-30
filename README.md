@@ -34,7 +34,7 @@ npm run dev        # http://localhost:3000
 | `npm run build`, `npm start` | Production build, and a server for it |
 | `npm run lint`, `npm run typecheck` | Code checks |
 | `npm test` | 51 browser checks against a running production build, see [TESTING.md](TESTING.md) |
-| `node scripts/render-assets.mjs` | Makes `public/Purvajit-Patil-Resume.pdf` and the social preview again |
+| `node scripts/render-assets.mjs` | Makes the social preview again |
 
 `npm test` and the asset script need a browser: run `npx playwright install chromium` once, or set `CHROMIUM_PATH`.
 
@@ -58,7 +58,7 @@ Copy `.env.example` to `.env.local`. On a host, set the same names in its dashbo
 | Menu and chapters | `src/data/navigation.ts` |
 | Pictures and films, and what the camera moves towards | `src/data/media.ts` and `public/media/original/` |
 | Which projects have a scene, and how it opens | `src/components/projects/Projects.tsx` |
-| Resume | `resume/resume.html`, then the asset script. Or replace `public/Purvajit-Patil-Resume.pdf` |
+| Resume | `public/Purvajit-Patil-Resume.pdf`, and the same facts for the page under `resume` in `src/data/profile.ts`. The public file leaves out the phone number |
 
 A new entry in `projects.ts` gets its own page, sitemap entry and preview.
 

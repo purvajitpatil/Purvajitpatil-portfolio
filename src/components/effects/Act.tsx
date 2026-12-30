@@ -22,6 +22,8 @@ type Props = {
   hold?: number;
   /** Where in the hold everything can be read. Menu links and the keyboard go here. */
   rest?: number;
+  /** Its text is much taller than the screen and rolls up like the credits of a film, with a moment of rest at the end. */
+  credits?: boolean;
   /** The chord of this scene, see lib/sound.ts. */
   score?: string;
   /** Centre of the iris. */
@@ -45,12 +47,15 @@ let focused: EventTarget | null = null;
  * A scene that holds the screen while the camera moves. The next one opens on top of it,
  * so the cut is part of the scroll. Without script, on very low windows and with reduced motion it is an ordinary section.
  */
-export function Act({ id, labelledBy, label, as: Tag = "section", cut, next = "cut", hold = 1.2, rest = 0.6, from = "50% 50%", score, play, className = "", children }: Props) {
+export function Act({ id, labelledBy, label, as: Tag = "section", cut, next = "cut", hold = 1.2, rest = 0.6, credits, from = "50% 50%", score, play, className = "", children }: Props) {
   const ref = useRef<HTMLElement>(null);
   const start = cut ? CUT : 0;
   const times: Times = { in: start, hold, out: OUT[next], rest: start + hold * rest, end: start + hold + OUT[next] };
   /** Text that is taller than the window moves up after the resting point, at the speed of the scroll if there is time for it. */
-  const reading = (below: number, screen: number) => Math.min(below / screen, start + hold - times.rest);
+  const reading = (below: number, screen: number) => {
+    const room = start + hold - times.rest;
+    return credits ? gsap.utils.clamp(0.75 * (room - 0.3), room - 0.3, below / screen) : Math.min(below / screen, room);
+  };
 
   useMotion(ref, (mm, root) => {
     const stage = root.querySelector<HTMLElement>(".act-stage")!;
@@ -62,7 +67,13 @@ export function Act({ id, labelledBy, label, as: Tag = "section", cut, next = "c
       if (cut) openStage(tl, cut, from, stage, root.querySelector<HTMLElement>(".cut-light"));
       const undo = play?.(tl, stage, times);
       const { text, screen, below } = measureText(root);
-      if (below) tl.to(text, { y: -below, duration: reading(below, screen) }, times.rest);
+      if (below) {
+        const roll = { duration: reading(below, screen) };
+        tl.to(text, { y: -below, ...roll }, times.rest);
+        /* What is marked with data-pin stays on the screen while the rest of the text moves, if it stands beside it. */
+        const pin = text!.querySelector<HTMLElement>("[data-pin]");
+        if (pin && getComputedStyle(pin).position === "absolute") tl.to(pin, { y: below, ...roll }, times.rest);
+      }
       if (next === "sheet") tl.to(stage, { opacity: 0.35 }, times.end - 1);
       tl.to({}, { duration: 0.001 }, times.end - 0.001);
       /* Runs through once unseen, so that every tween has its starting state before the scene opens. */
