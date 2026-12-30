@@ -28,7 +28,6 @@ export const facts = [
   { label: "Studying", text: "Information Technology, University of Mumbai, 2024 to 2028" },
   { label: "Built", text: "Four main projects, six smaller ones, all with public code" },
   { label: "Merged", text: "A documentation fix in MNE-Python, December 2026" },
-  { label: "Practice", text: "480+ problems on LeetCode, 650+ on GeeksforGeeks" },
 ] as const;
 
 export type Entry = {

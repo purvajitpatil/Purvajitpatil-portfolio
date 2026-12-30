@@ -688,8 +688,16 @@ checks["contact form: validation, honest failure, delivery"] = async () => {
   await page.getByText("nothing was sent").waitFor();
   assert.match(await page.getByRole("link", { name: "Send it from your own email app" }).getAttribute("href"), /^mailto:.+A%20message/);
   assert.equal(await page.getByText("Message delivered").count(), 0);
+  /* The live site hands the message on to FormSubmit, which says when the mailbox is not confirmed yet. */
   await page.unroute("**/api/contact");
-  await page.route("**/api/contact", (r) => r.fulfill({ json: { ok: true } }));
+  await page.route("**/api/contact", (r) => r.fulfill({ json: { ok: true, forward: "https://formsubmit.co/ajax/someone@example.com" } }));
+  let answer = { success: "false", message: "This form needs Activation." }, sent;
+  await page.route("https://formsubmit.co/**", (r) => { sent = r.request().postDataJSON(); return r.fulfill({ json: answer, headers: { "Access-Control-Allow-Origin": "*" } }); });
+  await page.getByRole("button", { name: "Send message" }).click();
+  await page.getByText("not confirmed yet").waitFor();
+  assert.equal(await page.getByText("Message delivered").count(), 0);
+  assert.ok(sent.name && sent.email && sent.message && sent._replyto === sent.email);
+  answer = { success: "true" };
   await page.getByRole("button", { name: "Send message" }).click();
   await page.getByText("Message delivered").waitFor();
 };

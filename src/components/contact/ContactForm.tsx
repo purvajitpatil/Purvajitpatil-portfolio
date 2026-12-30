@@ -2,7 +2,7 @@
 import { ArrowRight } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { profile } from "@/data/profile";
-import { limits, validateContact, type ContactErrors, type ContactFields } from "@/lib/contact";
+import { forward, limits, validateContact, type ContactAnswer, type ContactErrors, type ContactFields } from "@/lib/contact";
 
 type State = { kind: "idle" | "sending" | "sent" } | { kind: "error"; text: string; mail: string };
 
@@ -39,7 +39,8 @@ export function ContactForm() {
     try {
       const website = String(new FormData(form.current!).get("website") ?? "");
       const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...fields, website }) });
-      const result = (await response.json().catch(() => null)) as { ok?: boolean; code?: string; errors?: ContactErrors } | null;
+      let result = (await response.json().catch(() => null)) as ContactAnswer;
+      if (response.ok && result?.forward) result = await forward(result.forward, fields);
       if (response.ok && result?.ok) {
         form.current?.reset();
         setState({ kind: "sent" });

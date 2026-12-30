@@ -1,6 +1,5 @@
 import { profile } from "@/data/profile";
 import { limits, validateContact, type ContactFields } from "@/lib/contact";
-import { siteUrl } from "@/lib/site";
 
 const WINDOW = 10 * 60 * 1000;
 const PER_WINDOW = 5;
@@ -20,32 +19,16 @@ function tooMany(ip: string) {
 const fail = (status: number, code: string, extra: object = {}) => Response.json({ ok: false, code, ...extra }, { status });
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
-type Answer = "sent" | "not_activated" | "delivery_failed";
-
-/** Resend when its three settings are there, otherwise FormSubmit on the live site. Elsewhere, such as in tests, nothing is sent. */
-function delivery({ name, email, message }: ContactFields): (() => Promise<Answer>) | null {
-  const { RESEND_API_KEY: key, CONTACT_TO_EMAIL: to, CONTACT_FROM_EMAIL: from, VERCEL_ENV } = process.env;
-  const subject = `Portfolio message from ${name}`;
-  const post = (url: string, headers: object, body: object) =>
-    fetch(url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(15_000) });
-
-  if (key && to && from) return async () => {
-    const response = await post("https://api.resend.com/emails", { Authorization: `Bearer ${key}` }, { from, to, reply_to: email, subject, text: `${message}\n\n${name}\n${email}` });
-    if (response.ok) return "sent";
-    console.error("Contact form: Resend answered", response.status);
-    return "delivery_failed";
-  };
-
-  if (VERCEL_ENV === "production") return async () => {
-    /* FormSubmit ties a mailbox to the page that sends. Its owner confirms the pair once, with a link in an email. */
-    const response = await post(`https://formsubmit.co/ajax/${to || profile.email}`, { Origin: siteUrl, Referer: `${siteUrl}/` }, { name, email, message, _subject: subject, _replyto: email, _template: "box", _captcha: "false" });
-    const result = (await response.json().catch(() => null)) as { success?: unknown; message?: unknown } | null;
-    if (response.ok && String(result?.success) === "true") return "sent";
-    const why = String(result?.message ?? "");
-    console.error("Contact form: FormSubmit answered", response.status, why.slice(0, 200));
-    return /activat/i.test(why) ? "not_activated" : "delivery_failed";
-  };
-  return null;
+/** Sends with Resend. Needs a key and a sender on a domain of one's own. */
+async function resend(key: string, from: string, to: string, { name, email, message }: ContactFields) {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from, to, reply_to: email, subject: `Portfolio message from ${name}`, text: `${message}\n\n${name}\n${email}` }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) console.error("Contact form: Resend answered", response.status);
+  return response.ok;
 }
 
 export async function POST(request: Request) {
@@ -71,16 +54,19 @@ export async function POST(request: Request) {
   /* A hidden field that only bots fill in. */
   if (text(body.website)) return fail(400, "invalid");
 
-  const send = delivery(fields);
-  if (!send) return fail(503, "not_configured");
+  const { RESEND_API_KEY: key, CONTACT_TO_EMAIL: to, CONTACT_FROM_EMAIL: from, VERCEL_ENV } = process.env;
+  const direct = Boolean(key && to && from);
+  /* Only the live site hands messages to FormSubmit, so that tests and previews do not fill the mailbox. */
+  if (!direct && VERCEL_ENV !== "production") return fail(503, "not_configured");
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (tooMany(ip)) return fail(429, "rate_limited");
 
+  /* FormSubmit takes messages from the page only, not from a server. The page sends on what has been checked here. */
+  if (!direct) return Response.json({ ok: true, forward: `https://formsubmit.co/ajax/${to || profile.email}` });
+
   try {
-    const answer = await send();
-    if (answer !== "sent") return fail(answer === "not_activated" ? 503 : 502, answer);
-    return Response.json({ ok: true });
+    return (await resend(key!, from!, to!, fields)) ? Response.json({ ok: true }) : fail(502, "delivery_failed");
   } catch (error) {
     console.error("Contact form: delivery failed", error instanceof Error ? error.name : "unknown");
     return fail(502, "delivery_failed");

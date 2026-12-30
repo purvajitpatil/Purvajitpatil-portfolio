@@ -13,3 +13,17 @@ export function validateContact(input: ContactFields): ContactErrors {
   else if (input.message.length > limits.message) errors.message = `Use at most ${limits.message} characters.`;
   return errors;
 }
+
+export type ContactAnswer = { ok?: boolean; code?: string; errors?: ContactErrors; forward?: string } | null;
+
+/** Hands a checked message to FormSubmit. It accepts nothing for good until the owner of the mailbox has pressed the link in its first email. */
+export async function forward(url: string, { name, email, message }: ContactFields): Promise<ContactAnswer> {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ name, email, message, _subject: `Portfolio message from ${name}`, _replyto: email, _template: "box", _captcha: "false" }),
+  });
+  const result = (await response.json().catch(() => null)) as { success?: unknown; message?: unknown } | null;
+  if (response.ok && String(result?.success) === "true") return { ok: true };
+  return { ok: false, code: /activat/i.test(String(result?.message)) ? "not_activated" : "delivery_failed" };
+}
