@@ -8,6 +8,7 @@ type State = { kind: "idle" | "sending" | "sent" } | { kind: "error"; text: stri
 
 const REASONS: Record<string, string> = {
   not_configured: "The form is not connected to a mailbox yet, so nothing was sent.",
+  not_activated: "The mailbox behind this form is not confirmed yet, so nothing was delivered.",
   rate_limited: "Too many messages in a short time. Nothing was sent.",
 };
 
