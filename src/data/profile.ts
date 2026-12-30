@@ -9,7 +9,7 @@ export const profile = {
   focus: "Software / AI / Product engineering",
   status: "Engineering student, open to internships",
   email: "poorvjeet01@gmail.com",
-  resume: "/resume.pdf",
+  resume: "/Purvajit-Patil-Resume.pdf",
 } as const;
 
 export const socials = [

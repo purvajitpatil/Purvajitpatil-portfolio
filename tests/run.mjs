@@ -586,7 +586,7 @@ checks["resume downloads as a PDF"] = async () => {
   await settle(page, 2200);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download resume" }).first().click()]);
   assert.equal(download.suggestedFilename(), "Purvajit-Patil-Resume.pdf");
-  assert.match(await (await fetch(`${BASE}/resume.pdf`)).text(), /^%PDF-/);
+  assert.match(await (await fetch(`${BASE}/Purvajit-Patil-Resume.pdf`)).text(), /^%PDF-/);
 };
 checks["back to top"] = async () => {
   const page = await open("/");
