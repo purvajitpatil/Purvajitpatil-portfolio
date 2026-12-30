@@ -6,6 +6,7 @@
  *   npm test gallery phone            runs the checks with one of these words in their name
  *   WORKERS=1 npm test                one check at a time, for slow machines: the films are decoded without a graphics card
  */
+import { inflateSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readdir } from "node:fs/promises";
@@ -56,7 +57,7 @@ const arrive = (page, id) => page.waitForFunction((i) => {
   return Math.abs(place.getBoundingClientRect().top) < 130;
 }, id, { timeout: 6000 });
 
-const slugs = ["weathergpt", "tervi", "ue-trust", "smart-resort-360", "velora-ai", "rideup", "pier-studio", "tdc-matchmaker", "proresumebuilder"];
+const slugs = ["weathergpt", "tervi", "ue-trust", "smart-resort-360", "document-copilot", "velora-ai", "rideup", "pier-studio", "tdc-matchmaker", "proresumebuilder"];
 const checks = {};
 
 for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {
@@ -166,7 +167,10 @@ checks["every link and button can be pressed where it rests"] = async () => {
         const y = Math.max(0, (rest ? rest.getBoundingClientRect().top : a.getBoundingClientRect().top - innerHeight / 2) + scrollY);
         if (Math.abs(scrollY - y) > 2) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 1100)); }
         /* A link that wraps has more than one box. */
-        const box = [...a.getClientRects()].find((r) => r.width > 0);
+        const find = () => [...a.getClientRects()].find((r) => r.width > 0);
+        let box = find();
+        /* Further down in a text that rolls up: on until it comes to the middle of the screen. */
+        for (let i = 0; i < 3 && rest && box && box.top > innerHeight - 60; i++) { window.scrollBy(0, box.top - innerHeight / 2); await new Promise((r) => setTimeout(r, 1100)); box = find(); }
         if (!box || !a.checkVisibility() || box.right < 0 || box.left > innerWidth) return null;
         /* The middle of the part that is on the screen: the neighbours in the gallery reach beyond its edge. */
         const hit = document.elementFromPoint((Math.max(0, box.left) + Math.min(innerWidth, box.right)) / 2, box.top + box.height / 2);
@@ -232,13 +236,13 @@ checks["small windows: everything in a scene can be read"] = async () => {
       const act = page.locator(".act").nth(i);
       const seen = new Set();
       let all = [];
-      /* At the resting point, and at the end of the scene, when long text has moved up. */
-      for (const end of [false, true]) {
-        await act.evaluate((e, last) => {
+      /* At the resting point, and at the end of the scene, when long text has moved up. The credits also on the way. */
+      for (const part of await act.getAttribute("id") === "resume" ? [0, 0.2, 0.4, 0.6, 0.8, 1] : [0, 1]) {
+        await act.evaluate((e, share) => {
           const css = getComputedStyle(e), number = (name) => Number(css.getPropertyValue(name));
           const rest = e.querySelector(":scope > [data-rest]").getBoundingClientRect().top + scrollY;
-          window.scrollTo(0, rest + (last ? number("--hold") * (1 - number("--rest")) * innerHeight - 4 : 0));
-        }, end);
+          window.scrollTo(0, rest + share * (number("--hold") * (1 - number("--rest")) * innerHeight - 4));
+        }, part);
         await settle(page, 1100);
         all = await act.evaluate((e) => [...e.querySelectorAll("h1, h2, h3, p, a, button, dd")].filter((x) => x.checkVisibility() && x.textContent.trim()).map((x) => { const r = x.getBoundingClientRect(); return [x.textContent.trim().slice(0, 40), r.top > -2 && r.bottom < innerHeight + 2]; }));
         for (const [text, visible] of all) if (visible) seen.add(text);
@@ -610,7 +614,30 @@ checks["resume downloads as a PDF"] = async () => {
   await settle(page, 2200);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download resume" }).first().click()]);
   assert.equal(download.suggestedFilename(), "Purvajit-Patil-Resume.pdf");
-  assert.match(await (await fetch(`${BASE}/Purvajit-Patil-Resume.pdf`)).text(), /^%PDF-/);
+  const pdf = Buffer.from(await (await fetch(`${BASE}/Purvajit-Patil-Resume.pdf`)).arrayBuffer());
+  assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+  /* Everybody can read this file, so it must not hold the phone number of the private copy. */
+  const parts = [...pdf.toString("latin1").matchAll(/stream\r?\n/g)].map((m) => { try { return inflateSync(pdf.subarray(m.index + m[0].length)).toString("latin1"); } catch { return ""; } });
+  const page1 = parts.filter((t) => t.includes(" Tf ")).join("\n");
+  assert.ok(page1.includes("Vidy"), "the text of the resume was read");
+  assert.doesNotMatch(page1, /\(\+\d{2}|\d{10}/);
+};
+checks["the resume rolls up like credits, and its buttons stay"] = async () => {
+  for (const [width, height, stays] of [[1440, 900, true], [1366, 650, true], [390, 844, false]]) {
+    const page = await open("/", { width, height });
+    await settle(page, 1500);
+    assert.deepEqual(await page.locator("#resume h3").allTextContents(), ["Education", "Projects", "Open source", "Skills", "Looking for"]);
+    const button = page.locator("#resume").getByRole("link", { name: "Download PDF" }), last = page.locator("#resume").getByText("Research and software internships");
+    const go = async (screens) => { await page.evaluate((s) => window.scrollTo({ top: document.querySelector("#resume > [data-rest]").getBoundingClientRect().top + scrollY + s * innerHeight, behavior: "instant" }), screens); await settle(page, 1400); };
+    await go(0);
+    const before = await button.boundingBox(), low = await last.boundingBox();
+    await go(1.95);
+    const after = await button.boundingBox(), high = await last.boundingBox();
+    assert.ok(low.y > height, `the last line waits below the screen, ${width}`);
+    assert.ok(high.y > 0 && high.y + high.height < height, `the last line comes up, ${width}: ${high.y}`);
+    if (stays) assert.ok(Math.abs(after.y - before.y) < 1, `${width}: ${before.y} and ${after.y}`);
+    await page.context().close();
+  }
 };
 checks["back to top"] = async () => {
   const page = await open("/");

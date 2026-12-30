@@ -1,6 +1,6 @@
 # Purvajit Patil: portfolio
 
-A portfolio as a film you scroll through. Every scene fills the screen, the camera moves with the scroll, and the next scene opens on top of the last one. Four projects have a scene of their own, all nine have a case study, and projects, resume and contact stay one click away.
+A portfolio as a film you scroll through. Every scene fills the screen, the camera moves with the scroll, and the next scene opens on top of the last one. Four projects have a scene of their own, all ten have a case study, and projects, resume and contact stay one click away.
 
 How it was designed: [reference analysis](docs/reference-analysis.md) and [visual analysis](docs/visual-analysis.md). How it was checked: [TESTING.md](TESTING.md).
 
@@ -34,7 +34,7 @@ npm run dev        # http://localhost:3000
 | `npm run build`, `npm start` | Production build, and a server for it |
 | `npm run lint`, `npm run typecheck` | Code checks |
 | `npm test` | 51 browser checks against a running production build, see [TESTING.md](TESTING.md) |
-| `node scripts/render-assets.mjs` | Makes `public/Purvajit-Patil-Resume.pdf` and the social preview again |
+| `node scripts/render-assets.mjs` | Makes the social preview again |
 
 `npm test` and the asset script need a browser: run `npx playwright install chromium` once, or set `CHROMIUM_PATH`.
 
@@ -58,7 +58,7 @@ Copy `.env.example` to `.env.local`. On a host, set the same names in its dashbo
 | Menu and chapters | `src/data/navigation.ts` |
 | Pictures and films, and what the camera moves towards | `src/data/media.ts` and `public/media/` |
 | Which projects have a scene, and how it opens | `src/components/projects/Projects.tsx` |
-| Resume | `resume/resume.html`, then the asset script. Or replace `public/Purvajit-Patil-Resume.pdf` |
+| Resume | `public/Purvajit-Patil-Resume.pdf`, and the same facts for the page under `resume` in `src/data/profile.ts`. The public file leaves out the phone number |
 
 A new entry in `projects.ts` gets its own page, sitemap entry and preview.
 
@@ -110,7 +110,7 @@ There are three sets with the same file names. `NEXT_PUBLIC_MEDIA_SET` chooses o
 
 Convert new films with the colour rules of HD video (BT.709). Otherwise the colours jump when a film takes the place of its still. One of the checks looks for that.
 
-Pictures of WeatherGPT, TERVI, UE-Trust, Smart Resort 360, TDC Matchmaker and ProResumeBuilder were taken from the running projects. Those of Velora AI, RideUp and Pier Studio come from their repositories.
+Pictures of WeatherGPT, TERVI, UE-Trust, Smart Resort 360, TDC Matchmaker and ProResumeBuilder were taken from the running projects. Those of Velora AI, RideUp and Pier Studio come from their repositories. Those of Document Copilot show its real front end with a sample conversation from a stand-in server.
 
 ## Deploy
 

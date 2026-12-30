@@ -8,7 +8,7 @@ export const technologies: TechnologyGroup[] = [
     items: [
       { name: "React", note: "Interfaces that stay clear while the data behind them keeps changing.", usedIn: ["weathergpt", "tervi", "smart-resort-360", "rideup"] },
       { name: "JavaScript", note: "In every web project, with TypeScript added in the larger ones.", usedIn: ["rideup", "tdc-matchmaker"] },
-      { name: "TypeScript", note: "Types for anything that has to survive a second month.", usedIn: ["weathergpt", "tervi", "smart-resort-360", "velora-ai"] },
+      { name: "TypeScript", note: "Types for anything that has to survive a second month.", usedIn: ["weathergpt", "tervi", "smart-resort-360", "document-copilot"] },
       { name: "HTML", note: "Semantic structure first, so pages work with a keyboard and a screen reader.", usedIn: ["weathergpt", "proresumebuilder"] },
       { name: "CSS", note: "Hand-written CSS and Tailwind CSS, this site included.", usedIn: ["weathergpt", "smart-resort-360", "proresumebuilder"] },
     ],
@@ -18,20 +18,20 @@ export const technologies: TechnologyGroup[] = [
     items: [
       { name: "Node.js", note: "Servers that validate what comes in and explain what went wrong.", usedIn: ["weathergpt", "rideup", "tervi"] },
       { name: "Express.js", note: "APIs with JWT, rate limits and live sockets.", usedIn: ["weathergpt", "rideup", "tervi"] },
-      { name: "REST APIs", note: "Smart Resort 360 alone exposes 63 endpoints.", usedIn: ["smart-resort-360", "velora-ai", "weathergpt"] },
+      { name: "REST APIs", note: "Smart Resort 360 alone exposes 63 endpoints.", usedIn: ["smart-resort-360", "weathergpt", "document-copilot"] },
     ],
   },
   {
     name: "Database",
     items: [
       { name: "MongoDB", note: "RideUp accepts a ride in one atomic update, so only one driver can win.", usedIn: ["rideup", "tervi"] },
-      { name: "PostgreSQL", note: "Relational models where history and permissions matter.", usedIn: ["weathergpt", "velora-ai", "pier-studio"] },
+      { name: "PostgreSQL", note: "Relational models where history and permissions matter.", usedIn: ["weathergpt", "document-copilot", "velora-ai", "pier-studio"] },
     ],
   },
   {
     name: "Programming",
     items: [
-      { name: "Python", note: "Scoring engines, quantitative research and document workflows.", usedIn: ["tervi", "ue-trust", "velora-ai", "smart-resort-360"] },
+      { name: "Python", note: "Scoring engines, quantitative research and document workflows.", usedIn: ["tervi", "ue-trust", "smart-resort-360", "document-copilot"] },
       { name: "Java", note: "The Spring Boot backend of a hospital management system on GitHub.", usedIn: [] },
       { name: "C++", note: "The Prometheus traffic exporter in UE-Trust.", usedIn: ["ue-trust"] },
     ],
@@ -39,7 +39,7 @@ export const technologies: TechnologyGroup[] = [
   {
     name: "AI",
     items: [
-      { name: "LLM integrations", note: "Assistants, document workflows and drafting. In WeatherGPT and TERVI, code checks the numbers a model writes.", usedIn: ["weathergpt", "tervi", "velora-ai", "tdc-matchmaker"] },
+      { name: "LLM integrations", note: "Assistants, document workflows and drafting. In WeatherGPT and TERVI, code checks the numbers a model writes.", usedIn: ["weathergpt", "document-copilot", "tervi", "velora-ai"] },
       { name: "AI / ML exploration", note: "XGBoost, Random Forest and Isolation Forest, tested on data the models never saw.", usedIn: ["ue-trust", "weathergpt"] },
     ],
   },
