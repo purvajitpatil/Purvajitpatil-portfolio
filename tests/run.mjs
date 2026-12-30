@@ -55,7 +55,7 @@ const arrive = (page, id) => page.waitForFunction((i) => {
   return Math.abs(place.getBoundingClientRect().top) < 130;
 }, id, { timeout: 6000 });
 
-const slugs = ["weathergpt", "tervi", "ue-trust", "smart-resort-360", "velora-ai", "rideup", "pier-studio", "tdc-matchmaker", "proresumebuilder"];
+const slugs = ["weathergpt", "tervi", "ue-trust", "smart-resort-360", "document-copilot", "velora-ai", "rideup", "pier-studio", "tdc-matchmaker", "proresumebuilder"];
 const checks = {};
 
 for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {

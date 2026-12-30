@@ -1,6 +1,6 @@
 # Purvajit Patil: portfolio
 
-A portfolio as a film you scroll through. Every scene fills the screen, the camera moves with the scroll, and the next scene opens on top of the last one. Four projects have a scene of their own, all nine have a case study, and projects, resume and contact stay one click away.
+A portfolio as a film you scroll through. Every scene fills the screen, the camera moves with the scroll, and the next scene opens on top of the last one. Four projects have a scene of their own, all ten have a case study, and projects, resume and contact stay one click away.
 
 How it was designed: [reference analysis](docs/reference-analysis.md) and [visual analysis](docs/visual-analysis.md). How it was checked: [TESTING.md](TESTING.md).
 
@@ -106,7 +106,7 @@ Everything in `public/media/original/` was made for this site. The scenes began 
 
 Convert new films with the colour rules of HD video (BT.709). Otherwise the colours jump when a film takes the place of its still. One of the checks looks for that.
 
-Pictures of WeatherGPT, TERVI, UE-Trust, Smart Resort 360, TDC Matchmaker and ProResumeBuilder were taken from the running projects. Those of Velora AI, RideUp and Pier Studio come from their repositories.
+Pictures of WeatherGPT, TERVI, UE-Trust, Smart Resort 360, TDC Matchmaker and ProResumeBuilder were taken from the running projects. Those of Velora AI, RideUp and Pier Studio come from their repositories. Those of Document Copilot show its real front end with a sample conversation from a stand-in server.
 
 `NEXT_PUBLIC_MEDIA_SET=preview` reads the same file names from `public/media/preview/` instead. That folder is git-ignored and meant for private mock-ups with other footage. Do not deploy it, unless you own the rights to what is in it.
 

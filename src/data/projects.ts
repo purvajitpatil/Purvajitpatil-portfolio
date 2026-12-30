@@ -243,6 +243,53 @@ export const projects: Project[] = [
     limits: ["Shows one fictional hotel with sample data.", "Payments and WhatsApp are not connected."],
   },
   {
+    slug: "document-copilot",
+    title: "Document Copilot",
+    category: "AI / Document search",
+    year: "2026",
+    tagline: "Every claim opens its source.",
+    description:
+      "Answers questions about SEC filings in plain English and cites the passage behind every claim. If a citation does not hold up, the answer is not shown.",
+    featured: false,
+    status: "Open source",
+    statusNote: "Written for a fictional client, a research firm with about 40 analysts.",
+    accent: "amber",
+    scene: "records",
+    stack: ["Python", "FastAPI", "Pydantic AI", "PostgreSQL", "pgvector", "SQLAlchemy", "React", "TypeScript", "Docker"],
+    repo: "https://github.com/purvajitpatil/document-copilot",
+    cover: shot("document-copilot", "answer", "Document Copilot chat: an answer about Apple's net sales with three numbered citations, and below it a question that the filings cannot answer", "An answer with its citations, and a question the filings cannot answer"),
+    problem: "In the project's brief, analysts lose half of every week to opening filings, looking for the right section and copying passages. A chatbot is quicker, but it can state a figure that is in none of them.",
+    solution: "An agent searches the filings and writes a cited answer. A separate check then reads every cited claim next to its passage. Only an answer that passes is shown.",
+    features: [
+      { title: "Two searches, one ranking", text: "Semantic search with pgvector and PostgreSQL full-text search run side by side. Reciprocal rank fusion merges the results." },
+      { title: "The passage behind a claim", text: "Pressing a citation opens the text it came from, with its neighbours and the table in plain rows." },
+      { title: "Follow-up reading", text: "The agent can open a passage and the ones around it before it answers." },
+      { title: "Status while it works", text: "The page shows each step, up to “Verifying citations…”." },
+      { title: "Works in part", text: "If the embedding service is down, the full-text results still come back." },
+      { title: "Tests without outside services", text: "119 backend tests pass without any of them. CI fails when the tests cover less than 85% of the app package." },
+    ],
+    architecture: [
+      { layer: "Interface", parts: ["React", "Vercel AI SDK"] },
+      { layer: "API", parts: ["FastAPI", "Supabase sign-in", "Rate limits"] },
+      { layer: "Agent", parts: ["Pydantic AI", "Search and read tools", "Typed answers"] },
+      { layer: "Check", parts: ["Citation rules", "Claim against passage"] },
+      { layer: "Storage", parts: ["PostgreSQL", "pgvector", "Full-text search"] },
+    ],
+    architectureNote: "If the check fails, the agent gets one more attempt. After that the reader is told that the answer could not be verified.",
+    shots: [
+      shot("document-copilot", "source", "Panel with the source of a citation: a table of net sales and the passage from Apple's annual report", "The source of a citation"),
+      shot("document-copilot", "start", "Start page of Document Copilot with four example questions about Apple, Amazon, NVIDIA and Microsoft", "Example questions"),
+    ],
+    challenges: [
+      { title: "No answer is an answer", text: "The check fails closed. Partial or unclear support counts as no support, and the quoted words must stand in a passage that was really retrieved for this question." },
+      { title: "Tables made for paper", text: "In a filing, one amount can be spread over several table cells. A parser joins them again, so that a figure keeps its row, year and unit." },
+    ],
+    limits: [
+      "No public demo, because it needs its own database and model keys. The pictures show the real interface with a sample conversation.",
+      "The sample collection holds the annual reports of five companies, 2021 to 2025.",
+    ],
+  },
+  {
     slug: "velora-ai",
     title: "Velora AI",
     category: "Document automation",
@@ -435,7 +482,6 @@ export const getProject = (slug: string) => projects.find((p) => p.slug === slug
 
 /* Repositories without screenshots, linked directly. */
 export const moreRepositories = [
-  { title: "Document Copilot", note: "Answers questions about SEC filings with a checked citation for every claim", href: "https://github.com/purvajitpatil/document-copilot" },
   { title: "Hospital Management", note: "Spring Boot, MySQL and React", href: "https://github.com/purvajitpatil/HospitalMangment" },
   { title: "Library Management", note: "Express, Prisma and React", href: "https://github.com/purvajitpatil/Library-Management-System" },
 ] as const;

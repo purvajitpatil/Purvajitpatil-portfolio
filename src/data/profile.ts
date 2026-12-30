@@ -28,7 +28,7 @@ export const about = [
 /** What a reader can check, next to the words above. */
 export const facts = [
   { label: "Studying", text: "Information Technology, University of Mumbai, 2024 to 2028" },
-  { label: "Built", text: "Nine projects with public code, three of them live" },
+  { label: "Built", text: "Ten projects with public code, three of them live" },
   { label: "Merged", text: "A documentation fix in MNE-Python, December 2026" },
   { label: "Practice", text: "480+ problems on LeetCode, 650+ on GeeksforGeeks" },
 ] as const;
@@ -59,7 +59,7 @@ export const resume: { label: string; entries?: Entry[]; skills?: { name: string
         stack: "Python, LangGraph, FastAPI, TypeScript, PostgreSQL",
       },
       {
-        title: "Document Copilot", href: "https://github.com/purvajitpatil/document-copilot", note: "October 2026",
+        title: "Document Copilot", href: "/projects/document-copilot", note: "October 2026",
         text: "A RAG pipeline over SEC filings: semantic search on pgvector plus full-text search, merged with reciprocal rank fusion. An agent gives structured, cited answers, and a validator checks the citations and fails closed. 100+ backend tests.",
         stack: "Python, FastAPI, pgvector, Pydantic AI, SQLAlchemy, React",
       },

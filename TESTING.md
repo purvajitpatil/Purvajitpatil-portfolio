@@ -15,7 +15,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 | Films | Play, pause, and leave the still when the file is blocked. Only the scene on the screen plays. Phones get their own cut, large screens the larger file, and the lighter one when it does not arrive. The figure stands in front of the name, as a still and as a film. Every film starts in the colours of its still. Without a graphics card, on a slow line and with a data saver the stills come first |
 | Sound | Silent until somebody presses the button, then on and off |
 | Navigation | All links, the chapter bar, the menu on a phone and in a narrow window, Escape, return to top, page transition, browser back |
-| Projects | All nine pages answer with every section; an unknown address gives 404 |
+| Projects | All ten pages answer with every section; an unknown address gives 404 |
 | Gallery | Mouse drag with inertia, finger drag, pressing a neighbour, buttons and quick arrow keys. The selected picture rests in the middle and opens its project. A drag is not a click |
 | Technologies | Hover previews, a press keeps the choice, and the keyboard reaches the project links |
 | Contact form | Validation, honest failure text with an email link, success text only after a success answer. The endpoint refuses bad JSON, bad fields, oversized bodies, bots, other content types and requests from other sites |

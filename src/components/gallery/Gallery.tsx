@@ -99,7 +99,7 @@ export function Gallery() {
       <div data-text className="relative flex min-h-svh flex-col justify-center pt-20 pb-8">
       <div className="shell flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 id="gallery-title" className="font-head text-[clamp(2.2rem,min(5vw,8.5svh),5.5rem)] leading-[0.92] font-medium tracking-[-0.05em]">Drag. Stop. Select.</h2>
-        <p data-line className="text-ink/85">Nine projects, one at a time.</p>
+        <p data-line className="text-ink/85">Ten projects, one at a time.</p>
       </div>
       <div data-wall>
       <div
