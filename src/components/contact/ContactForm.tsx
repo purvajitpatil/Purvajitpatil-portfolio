@@ -4,11 +4,12 @@ import { useRef, useState, type FormEvent } from "react";
 import { profile } from "@/data/profile";
 import { forward, limits, validateContact, type ContactAnswer, type ContactErrors, type ContactFields } from "@/lib/contact";
 
-type State = { kind: "idle" | "sending" | "sent" } | { kind: "error"; text: string; mail: string };
+type State = { kind: "idle" | "sending" | "slow" | "sent" } | { kind: "error"; text: string; mail: string };
 
 const REASONS: Record<string, string> = {
   not_configured: "The form is not connected to a mailbox yet, so nothing was sent.",
   not_activated: "The mailbox behind this form is not confirmed yet, so nothing was delivered.",
+  no_answer: "The mail service did not answer, so the message may not have arrived.",
   rate_limited: "Too many messages in a short time. Nothing was sent.",
 };
 
@@ -35,12 +36,13 @@ export function ContactForm() {
       return;
     }
     setState({ kind: "sending" });
+    setTimeout(() => setState((now) => (now.kind === "sending" ? { kind: "slow" } : now)), 6000);
     const mail = `mailto:${profile.email}?subject=${encodeURIComponent(`Message from ${fields.name}`)}&body=${encodeURIComponent(`${fields.message}\n\n${fields.name}\n${fields.email}`)}`;
     try {
       const website = String(new FormData(form.current!).get("website") ?? "");
       const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...fields, website }) });
       let result = (await response.json().catch(() => null)) as ContactAnswer;
-      if (response.ok && result?.forward) result = await forward(result.forward, fields);
+      if (response.ok && result?.forward) result = await forward(result.forward);
       if (response.ok && result?.ok) {
         form.current?.reset();
         setState({ kind: "sent" });
@@ -64,14 +66,16 @@ export function ContactForm() {
     );
   };
 
+  const busy = state.kind === "sending" || state.kind === "slow";
   return (
     <form ref={form} onSubmit={submit} noValidate className="relative space-y-7">
       {field("name", "Name", { autoComplete: "name" })}
       {field("email", "Email", { type: "email", autoComplete: "email", inputMode: "email" })}
       {field("message", "Message", { className: "field resize-y" })}
       <div aria-hidden="true" className="absolute -left-[9999px]"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-      <button type="submit" disabled={state.kind === "sending"} className="btn btn-solid w-full sm:w-auto">{state.kind === "sending" ? "Sending..." : "Send message"}<ArrowRight size={16} className="right" aria-hidden="true" /></button>
+      <button type="submit" disabled={busy} className="btn btn-solid w-full sm:w-auto">{busy ? "Sending..." : "Send message"}<ArrowRight size={16} className="right" aria-hidden="true" /></button>
       <div role="status" aria-live="polite" className="min-h-6">
+        {state.kind === "slow" && <p className="text-ink/85">Still sending. The mail service can take a minute.</p>}
         {state.kind === "sent" && <p className="text-cyan">Message delivered. Thank you, I will reply by email.</p>}
         {state.kind === "error" && <p className="text-amber">{state.text} <a href={state.mail} className="wire text-ink">Send it from your own email app</a></p>}
       </div>

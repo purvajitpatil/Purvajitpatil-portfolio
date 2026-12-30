@@ -1,8 +1,8 @@
 "use client";
 import { getImageProps } from "next/image";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { PHONE, scene, type Part, type SceneName } from "@/data/media";
-import { behind, filmSize, running, setLive, spareMachine, useFilm } from "@/hooks/useFilm";
+import { mediaSet, PHONE, scene, type Part, type SceneName } from "@/data/media";
+import { behind, filmSize, lighter, running, setLive, spareMachine, useFilm } from "@/hooks/useFilm";
 import { useMotion } from "@/hooks/useMotion";
 import { origin } from "@/lib/camera";
 import { cutout } from "@/lib/cutout";
@@ -49,7 +49,7 @@ export function Scene({ name, alt = "", eager = false }: { name: SceneName; alt?
 function Loop({ name }: { name: SceneName }) {
   const { loop, once, figure, twin } = scene(name);
   const video = useRef<HTMLVideoElement>(null);
-  const playing = useFilm(video, () => (loop.phone && onPhone() ? loop.phone : loop[filmSize()]), twin);
+  const playing = useFilm(video, () => { const file = loop.phone && onPhone() ? loop.phone : loop[filmSize()]; return mediaSet === "footage" ? lighter(file) : file; }, twin);
   /* The second shot of a performance starts nearly at the moment of the first, and closes what is left by speed. */
   useEffect(() => {
     const v = video.current;

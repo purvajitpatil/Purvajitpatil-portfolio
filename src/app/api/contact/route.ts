@@ -1,5 +1,5 @@
 import { profile } from "@/data/profile";
-import { limits, validateContact, type ContactFields } from "@/lib/contact";
+import { limits, validateContact, type ContactFields, type Forward } from "@/lib/contact";
 
 const WINDOW = 10 * 60 * 1000;
 const PER_WINDOW = 5;
@@ -31,6 +31,18 @@ async function resend(key: string, from: string, to: string, { name, email, mess
   return response.ok;
 }
 
+/**
+ * The free mail services take messages from the page only, not from a server. The page sends on what has been checked here.
+ * Web3Forms needs a key, which is no secret. FormSubmit needs none, but it is slow.
+ */
+function handover({ name, email, message }: ContactFields, to: string): Forward {
+  const subject = `Portfolio message from ${name}`;
+  const { WEB3FORMS_KEY } = process.env;
+  return WEB3FORMS_KEY
+    ? { url: "https://api.web3forms.com/submit", body: { access_key: WEB3FORMS_KEY, subject, from_name: name, name, email, message } }
+    : { url: `https://formsubmit.co/ajax/${to}`, body: { name, email, message, _subject: subject, _replyto: email, _template: "box", _captcha: "false" } };
+}
+
 export async function POST(request: Request) {
   /* Browsers send the origin with every POST. Another site may not use a visitor of its own to send mail here. */
   const origin = request.headers.get("origin");
@@ -56,14 +68,13 @@ export async function POST(request: Request) {
 
   const { RESEND_API_KEY: key, CONTACT_TO_EMAIL: to, CONTACT_FROM_EMAIL: from, VERCEL_ENV } = process.env;
   const direct = Boolean(key && to && from);
-  /* Only the live site hands messages to FormSubmit, so that tests and previews do not fill the mailbox. */
+  /* Only the live site hands messages on, so that tests and previews do not fill the mailbox. */
   if (!direct && VERCEL_ENV !== "production") return fail(503, "not_configured");
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (tooMany(ip)) return fail(429, "rate_limited");
 
-  /* FormSubmit takes messages from the page only, not from a server. The page sends on what has been checked here. */
-  if (!direct) return Response.json({ ok: true, forward: `https://formsubmit.co/ajax/${to || profile.email}` });
+  if (!direct) return Response.json({ ok: true, forward: handover(fields, to || profile.email) });
 
   try {
     return (await resend(key!, from!, to!, fields)) ? Response.json({ ok: true }) : fail(502, "delivery_failed");

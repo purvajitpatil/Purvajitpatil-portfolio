@@ -60,14 +60,30 @@ export const slower = () => { if (filmSize() === "light") spareMachine(); else r
 
 /** Seconds that a film on the screen may wait for its data. Then the line is too slow for it. */
 const PATIENCE = 3;
-/** How many times faster than it plays the last film has arrived. */
+/** Speed at which the last film has arrived, in megabits per second. */
 let pace = 0;
+
+type Ability = { smooth: boolean; powerEfficient: boolean } | null;
+const ability = async (codec: string, width: number, height: number, bitrate: number): Promise<Ability> =>
+  (await navigator.mediaCapabilities?.decodingInfo({ type: "file", video: { contentType: `video/mp4; codecs="${codec}"`, width, height, bitrate, framerate: 30 } }).catch(() => null)) ?? null;
+
+/*
+ * The same films as AV1 need about a third of the data. Only machines with a decoder for it in their graphics chip get them.
+ * Others would have to do that work with the processor, and the page would no longer run smoothly.
+ */
+let av1 = false;
+const codecKnown = typeof window === "undefined" ? Promise.resolve() : Promise.race([
+  ability("av01.0.12M.10", 2560, 1440, 4e6).then((a) => { av1 = Boolean(a?.smooth && a.powerEfficient); }),
+  new Promise<void>((done) => { setTimeout(done, 500); }),
+]);
+/** The 4K films have no such copy. */
+export const lighter = (file: string) => (av1 && !file.endsWith("-4k.mp4") ? file.replace(/\.mp4$/, "-av1.mp4") : file);
 
 /** 4K needs a screen that can show it, a strong machine whose graphics card decodes it without effort, and a line with room to spare. */
 async function tryUhd() {
-  const { deviceMemory = 8, hardwareConcurrency = 4, mediaCapabilities } = navigator as Device;
-  if (limit !== "mid" || reduced || pace < 6 || innerWidth * devicePixelRatio < 2800 || deviceMemory < 8 || hardwareConcurrency < 8 || !mediaCapabilities) return;
-  const able = await mediaCapabilities.decodingInfo({ type: "file", video: { contentType: 'video/mp4; codecs="avc1.640033"', width: 3840, height: 2160, bitrate: 13e6, framerate: 30 } }).catch(() => null);
+  const { deviceMemory = 8, hardwareConcurrency = 4 } = navigator as Device;
+  if (limit !== "mid" || reduced || pace < 35 || innerWidth * devicePixelRatio < 2800 || deviceMemory < 8 || hardwareConcurrency < 8) return;
+  const able = await ability("avc1.640033", 3840, 2160, 13e6);
   if (able?.smooth && able.powerEfficient && limit === "mid" && !reduced) limit = "uhd";
 }
 
@@ -140,6 +156,8 @@ export function useFilm(ref: RefObject<HTMLVideoElement | null>, source: () => s
     };
     /* A browser may start a film again by itself, for example at the end of a loop. */
     const onPlay = (e: Event) => { if (!seen || paused) v.pause(); else if (e.type === "playing") { setPlaying(true); step(); } };
+    const onError = () => { if (v.src.endsWith("-av1.mp4")) { av1 = false; load(); update(); } };
+    v.addEventListener("error", onError);
     v.addEventListener("play", onPlay);
     v.addEventListener("playing", onPlay);
     const onWait = (e: Event) => {
@@ -156,7 +174,7 @@ export function useFilm(ref: RefObject<HTMLVideoElement | null>, source: () => s
       if (!asked || !v.buffered.length || v.buffered.end(v.buffered.length - 1) < v.duration - 0.2) return;
       /* A film that was still in the cache says nothing about the line. */
       const [file] = performance.getEntriesByName(v.currentSrc) as PerformanceResourceTiming[];
-      if (!file || file.transferSize > 1e5) pace = (v.duration * 1000) / (performance.now() - asked);
+      if (file && file.transferSize > 1e5) pace = (file.transferSize * 8) / (performance.now() - asked) / 1000;
       asked = 0;
     };
     const data = ["loadstart", "progress", "suspend"];
@@ -173,18 +191,22 @@ export function useFilm(ref: RefObject<HTMLVideoElement | null>, source: () => s
       io.observe(v);
       observers.push(io);
     };
-    const off = onBoot(() => {
+    let gone = false;
+    const off = onBoot(() => void codecKnown.then(() => {
+      if (gone) return;
       within("100% 0px", (inside) => { near = inside; update(); });
       within("0px", (inside) => { onScreen = inside; update(); });
       within("300% 0px", (inside) => { if (!inside && v.src) { v.removeAttribute("src"); v.load(); setPlaying(false); } });
-    });
+    }));
     return () => {
+      gone = true;
       off();
       clearTimeout(timer);
       listeners.delete(update);
       observers.forEach((io) => io.disconnect());
       upright.removeEventListener("change", turn);
       stage?.removeEventListener("live", update);
+      v.removeEventListener("error", onError);
       v.removeEventListener("play", onPlay);
       v.removeEventListener("playing", onPlay);
       waits.forEach((type) => v.removeEventListener(type, onWait));

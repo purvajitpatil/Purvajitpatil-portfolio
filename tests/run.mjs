@@ -357,6 +357,17 @@ checks["large screens get the larger films, and the lighter ones when they do no
   await slow.waitForFunction(() => document.querySelector("video").currentTime > 0.2 && document.querySelector(".act-stage").dataset.figure === "film", null, { timeout: 15000 });
   assert.equal(await file(slow), "hero.mp4");
 };
+checks["machines with a decoder for AV1 get the films with less data, and the others when one fails"] = async () => {
+  for (const broken of [false, true]) {
+    const page = await open("/");
+    if (broken) await page.route(/-av1\.mp4/, (route) => route.fulfill({ status: 404 }));
+    if (await mediaSet(page) !== "footage") return;
+    await page.addInitScript(() => { MediaCapabilities.prototype.decodingInfo = async () => ({ supported: true, smooth: true, powerEfficient: true }); });
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2, null, { timeout: 15000 });
+    assert.equal(await page.evaluate(() => document.querySelector("video").currentSrc.split("/").pop()), broken ? "hero-1440p.mp4" : "hero-1440p-av1.mp4");
+  }
+};
 /*
  * Video that was converted with the colour rules of the wrong standard looks right on its own, and jumps when it takes the place of its still.
  * Blue may be further off: next to strong orange the format cannot hold it exactly, and nobody sees it.
@@ -377,7 +388,7 @@ checks["every film starts in the colours of its still"] = async () => {
     const wrong = [];
     for (const name of names) {
       const still = new Image();
-      still.src = `/media/${set}/${name.replace(/-(1440p|4k)/, "").replace("mp4", "webp")}`;
+      still.src = `/media/${set}/${name.replace(/-(1440p|4k|av1)/g, "").replace("mp4", "webp")}`;
       const film = document.createElement("video");
       film.muted = true;
       film.src = `/media/${set}/${name}`;
@@ -690,13 +701,13 @@ checks["contact form: validation, honest failure, delivery"] = async () => {
   assert.equal(await page.getByText("Message delivered").count(), 0);
   /* The live site hands the message on to FormSubmit, which says when the mailbox is not confirmed yet. */
   await page.unroute("**/api/contact");
-  await page.route("**/api/contact", (r) => r.fulfill({ json: { ok: true, forward: "https://formsubmit.co/ajax/someone@example.com" } }));
+  await page.route("**/api/contact", (r) => r.fulfill({ json: { ok: true, forward: { url: "https://formsubmit.co/ajax/someone@example.com", body: { name: "Test Visitor" } } } }));
   let answer = { success: "false", message: "This form needs Activation." }, sent;
   await page.route("https://formsubmit.co/**", (r) => { sent = r.request().postDataJSON(); return r.fulfill({ json: answer, headers: { "Access-Control-Allow-Origin": "*" } }); });
   await page.getByRole("button", { name: "Send message" }).click();
   await page.getByText("not confirmed yet").waitFor();
   assert.equal(await page.getByText("Message delivered").count(), 0);
-  assert.ok(sent.name && sent.email && sent.message && sent._replyto === sent.email);
+  assert.equal(sent.name, "Test Visitor");
   answer = { success: "true" };
   await page.getByRole("button", { name: "Send message" }).click();
   await page.getByText("Message delivered").waitFor();

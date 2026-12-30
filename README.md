@@ -46,7 +46,8 @@ Copy `.env.example` to `.env.local`. On a host, set the same names in its dashbo
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | Address in canonical links, sitemap and previews | The Vercel production domain, or localhost |
 | `NEXT_PUBLIC_MEDIA_SET` | `footage`, `original` or `preview`, see Pictures and films | `footage` |
-| `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Contact form delivery through [Resend](https://resend.com). The sender needs a domain verified there | The form says that nothing was sent and offers a ready-written email |
+| `WEB3FORMS_KEY` | Contact form delivery through [Web3Forms](https://web3forms.com), free for 250 messages a month. The key belongs to a mailbox and is no secret | The live site uses [FormSubmit](https://formsubmit.co), which needs no key but is slow. It delivers after the owner of the mailbox has pressed the link in its first email. Elsewhere the form says that nothing was sent |
+| `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Contact form delivery through [Resend](https://resend.com). The sender needs a domain verified there | One of the services above |
 
 ## Change the content
 
@@ -111,6 +112,7 @@ Pictures are stored in every width that screens ask for, in `public/pictures/`, 
 |---|---|
 | `name.webp`, `name.mp4` | The still, and the film that takes its place |
 | `name-1440p.mp4` | The film for computers |
+| `name-av1.mp4`, `name-1440p-av1.mp4`, `name-m-av1.mp4` | The same films as AV1, with about a third of the data, for machines whose graphics chip decodes it |
 | `name-4k.mp4` | The film for strong computers with a large screen |
 | `name-m.webp`, `name-m.mp4` | The cut for phones held upright |
 | `name-figure.webp`, `name-figure.mp4` | Only the figure, cut to its size. `media.ts` says where it is in the whole picture |
@@ -123,4 +125,4 @@ Pictures of WeatherGPT, TERVI, UE-Trust, Smart Resort 360, TDC Matchmaker and Pr
 
 On Vercel, import the repository. `vercel.json` sets the framework to Next.js. Add the settings above and deploy. Any host that runs Node.js works with `npm run build` and `npm start`.
 
-Mind the traffic: a visit that goes through every scene loads about 65 MB of film on a computer, twice that where 4K is played, and 31 MB on a phone. The free plan of Vercel includes 100 GB a month (December 2026), which is about 1500 such visits on computers.
+Mind the traffic: a visit that goes through every scene loads up to 21 MB of film on a computer and 16 MB on a phone when the machine decodes AV1. Others load up to 67 MB and 35 MB, and about twice the 67 where 4K is played. The free plan of Vercel includes 100 GB a month (December 2026), which is about 1500 of the heavier visits on computers, or 4700 of the lighter.

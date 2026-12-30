@@ -4,7 +4,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 
 ## Automated checks
 
-59 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass, with the real footage that the site shows. The checks also know the artwork set.
+60 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass, with the real footage that the site shows. The checks also know the artwork set.
 
 | Area | Checked |
 |---|---|
@@ -13,7 +13,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 | Place | Another window size, a phone that is turned and a reload keep the place in the film. Coming back to the tab does not move the page. Unknown addresses open at the top |
 | Boot screen | Runs, hands over to the opening, can be skipped |
 | Pictures | All pictures of the home page arrive without a scroll. A picture that fails gets a second try. Every size that a page can ask for exists |
-| Films | Play, pause, and leave the still when the file is blocked. Only the scene on the screen plays. Phones get their own cut, computers the larger file, and the lighter one when it does not arrive. The figure stands in front of the name, as a still and as a film, and exactly where it is in the picture behind it. The page runs as a film by itself, stops at a key or the wheel, and goes on. Every film starts in the colours of its still. The man of the opening stays as he is while the place around him changes. Without a graphics card, on a slow line and with a data saver the stills come first |
+| Films | Play, pause, and leave the still when the file is blocked. Only the scene on the screen plays. Phones get their own cut, computers the larger file, and the lighter one when it does not arrive. Machines that decode AV1 get those files, and the usual ones when one fails. The figure stands in front of the name, as a still and as a film, and exactly where it is in the picture behind it. The page runs as a film by itself, stops at a key or the wheel, and goes on. Every film starts in the colours of its still. The man of the opening stays as he is while the place around him changes. Without a graphics card, on a slow line and with a data saver the stills come first |
 | Sound | Silent until somebody presses the button, then on and off |
 | Navigation | All links, the chapter bar, the menu on a phone and in a narrow window, Escape, return to top, page transition, browser back |
 | Projects | All ten pages answer with every section; an unknown address gives 404 |
@@ -45,7 +45,7 @@ Once a picture stayed black in WebKitGTK, while Firefox and it played 4K films a
 
 Measured on localhost with simulated phone speed, with the footage. A hosted site will differ. Largest contentful paint: 0.9 s on the simulated phone, 0.2 s on desktop. Layout shift: 0.006 or less. A first visit loads about 0.5 MB before the films. These numbers are from before the pictures were stored in fixed sizes and loaded ahead, right after the page itself.
 
-The test machine has no graphics card, so the home page showed its stills there, as it does on every such machine. On a computer with one, the first film loads after the page: about 1 MB on phones, 2.4 MB on computers. A visit that goes through every scene loads about 65 MB of film on a computer, about 130 MB where 4K is played, and 31 MB on a phone.
+The test machine has no graphics card, so the home page showed its stills there, as it does on every such machine. On a computer with one, the first film loads after the page: about 1 MB on phones, 2.4 MB on computers. A visit that goes through every scene loads up to 67 MB of film on a computer, about 130 MB where 4K is played, and 35 MB on a phone. With AV1 it is 21 MB and 16 MB.
 
 ## Smoothness
 
@@ -81,7 +81,7 @@ Thirteen desktop screens from the opening to the closing, measured: 56% black an
 
 ## Not tested
 
-- Real email delivery. No Resend key was available, so delivery was tested with a stand-in answer.
+- Arrival of a real message in the mailbox. FormSubmit accepted a test from the live form on 30 December 2026 and asked for its confirmation first. The answers of the mail service are played by the tests.
 - Safari itself, and physical phones and tablets.
 - Computers with a graphics card. The films were drawn by software here.
 - Five outside links that the test machine could not reach: LinkedIn, LeetCode, GeeksforGeeks, TDC Matchmaker and ProResumeBuilder. The GitHub and WeatherGPT links answered.
