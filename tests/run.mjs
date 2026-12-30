@@ -3,24 +3,36 @@
  *   npm run build && npm start        (in one terminal)
  *   BASE_URL=http://localhost:3000 npm test
  * CHROMIUM_PATH can point to an installed browser instead of Playwright's own.
+ *   npm test gallery phone            runs the checks with one of these words in their name
+ *   WORKERS=1 npm test                one check at a time, for slow machines: the films are decoded without a graphics card
  */
 import assert from "node:assert/strict";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { chromium } from "playwright";
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const results = [];
+const opened = new AsyncLocalStorage();
 
-async function open(path = "/", { width = 1440, height = 900, booted = true, ...options } = {}) {
+/* Playwright's browser has no graphics card. There the films wait for a press on play, so most checks start as if that had been done. */
+async function open(path = "/", { width = 1440, height = 900, booted = true, films = "on", until = "load", never, init, ...options } = {}) {
   const phone = width < 700;
   const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, ...options });
+  opened.getStore()?.push(context);
   const page = await context.newPage();
   page.problems = [];
   page.on("console", (m) => { if (m.type() === "error") page.problems.push(m.text().slice(0, 200)); });
   page.on("pageerror", (e) => page.problems.push(`uncaught: ${e.message.slice(0, 200)}`));
   page.on("response", (r) => { if (r.status() >= 400) page.problems.push(`${r.status()} ${r.url()}`); });
-  if (booted && options.javaScriptEnabled !== false) await page.addInitScript(() => sessionStorage.setItem("booted", "1"));
-  await page.goto(BASE + path);
+  if (options.javaScriptEnabled !== false) await page.addInitScript(([boot, choice]) => {
+    if (boot) sessionStorage.setItem("booted", "1");
+    if (choice) sessionStorage.setItem("films", choice);
+  }, [booted, films]);
+  if (init) await page.addInitScript(init);
+  /* Files that are asked for and never arrive */
+  if (never) await page.route(never, () => {});
+  await page.goto(BASE + path, { waitUntil: until });
   return page;
 }
 const settle = (page, ms = 700) => page.waitForTimeout(ms);
@@ -28,7 +40,18 @@ async function scrollThrough(page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < height; y += 700) { await page.evaluate((v) => window.scrollTo(0, v), y); await page.waitForTimeout(45); }
 }
-const jump = async (page, selector) => { await page.locator(selector).first().evaluate((e) => e.scrollIntoView({ block: "center" })); await settle(page, 900); };
+/* A scene that holds the screen is looked at where it rests, anything else in the middle of the screen. */
+const jump = async (page, selector) => {
+  await page.locator(selector).first().evaluate((e) => {
+    const rest = document.documentElement.dataset.film === "full" && e.closest(".act")?.querySelector(":scope > [data-rest]");
+    if (rest) window.scrollTo(0, rest.getBoundingClientRect().top + scrollY); else e.scrollIntoView({ block: "center" });
+  });
+  await settle(page, 1300);
+};
+const arrive = (page, id) => page.waitForFunction((i) => {
+  const place = document.querySelector(`#${i} [data-rest]`) ?? document.getElementById(i);
+  return Math.abs(place.getBoundingClientRect().top) < 130;
+}, id, { timeout: 6000 });
 
 const slugs = ["weathergpt", "tervi", "ue-trust", "smart-resort-360", "velora-ai", "rideup", "pier-studio", "tdc-matchmaker", "proresumebuilder"];
 const checks = {};
@@ -55,7 +78,8 @@ for (const width of [360, 390, 430, 768, 1024, 1440, 1920]) {
 }
 
 checks["boot screen runs, then hands over to the hero"] = async () => {
-  const page = await open("/", { booted: false });
+  /* Not after "load": the first line is gone by then when the server still has to convert the pictures. */
+  const page = await open("/", { booted: false, until: "commit" });
   await page.getByText("Initializing environment").waitFor({ state: "visible" });
   await page.waitForFunction(() => document.documentElement.dataset.boot === "done", null, { timeout: 9000 });
   await page.locator(".boot").waitFor({ state: "detached" });
@@ -69,11 +93,12 @@ checks["boot screen can be skipped"] = async () => {
 checks["hero film plays, pauses and falls back to the poster"] = async () => {
   const page = await open("/");
   await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2, null, { timeout: 12000 });
-  await page.locator("#top").getByRole("button", { name: "Pause films" }).click();
+  /* Without a graphics card the film leaves the mouse hardly any time. Another check presses every button with it. */
+  await page.locator("#top").getByRole("button", { name: "Pause films" }).evaluate((button) => button.click());
   assert.equal(await page.evaluate(() => document.querySelector("video").paused), true);
   const context = await browser.newContext();
   await context.route("**/media/**/*.mp4", (r) => r.abort());
-  await context.addInitScript(() => sessionStorage.setItem("booted", "1"));
+  await context.addInitScript(() => { sessionStorage.setItem("booted", "1"); sessionStorage.setItem("films", "on"); });
   const second = await context.newPage();
   await second.goto(BASE);
   await settle(second, 1200);
@@ -88,13 +113,14 @@ checks["desktop navigation reaches every section"] = async () => {
     await page.evaluate(() => window.scrollBy(0, -10));
     await page.locator("header").evaluate((h) => h.classList.remove("-translate-y-full"));
     await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name, exact: true }).click({ force: true });
-    await page.waitForFunction((i) => Math.abs(document.getElementById(i).getBoundingClientRect().top) < 130, id, { timeout: 5000 });
+    await arrive(page, id);
   }
 };
 checks["the About heading never covers its links"] = async () => {
   for (const width of [390, 1024, 1440, 1920]) {
     const page = await open("/", { width, height: 900 });
     await settle(page);
+    await jump(page, "#about-title");
     const covered = await page.evaluate(() => {
       const t = document.querySelector("#about-title").getBoundingClientRect();
       return [...document.querySelectorAll("#about a")].filter((a) => { const r = a.getBoundingClientRect(); return r.left < t.right && r.right > t.left && r.bottom > t.top && r.top < t.bottom; }).length;
@@ -102,13 +128,280 @@ checks["the About heading never covers its links"] = async () => {
     assert.equal(covered, 0, `${width}px`);
   }
 };
+checks["the film: each scene opens fully, and rests with its heading on the screen"] = async () => {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const page = await open("/", { width, height });
+    await settle(page, 1200);
+    const count = await page.locator(".act").count();
+    assert.equal(count, 12);
+    for (let i = 0; i < count; i++) {
+      const act = page.locator(".act").nth(i);
+      await act.evaluate((e) => window.scrollTo(0, e.querySelector(":scope > [data-rest]").getBoundingClientRect().top + scrollY));
+      await settle(page, 1100);
+      const state = await act.evaluate((e) => {
+        const stage = e.querySelector(".act-stage"), text = e.querySelector("h1, h2, h3, p").getBoundingClientRect();
+        const middle = document.elementsFromPoint(innerWidth / 2, innerHeight / 2);
+        return { name: e.id || e.getAttribute("aria-label"), clip: getComputedStyle(stage).clipPath, opacity: getComputedStyle(stage).opacity, text: text.top > -2 && text.bottom < innerHeight + 2, on: middle.some((m) => stage.contains(m)) };
+      });
+      assert.match(state.clip, /^(none|inset\(0(px|%)?\)|circle\(1[23]\d)/, `${state.name} is open at ${width}px`);
+      assert.deepEqual({ ...state, clip: "" }, { name: state.name, clip: "", opacity: "1", text: true, on: true });
+    }
+  }
+};
+checks["every link and button can be pressed where it rests"] = async () => {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const page = await open("/", { width, height });
+    await settle(page, 1200);
+    const selector = "main a[href], main button, footer a[href], footer button, main input:not([tabindex='-1']), main textarea";
+    const count = await page.locator(selector).count();
+    assert.ok(count > 70);
+    const covered = [];
+    for (let i = 0; i < count; i++) {
+      const problem = await page.evaluate(async ([css, n]) => {
+        const a = document.querySelectorAll(css)[n];
+        const rest = a.closest(".act")?.querySelector(":scope > [data-rest]");
+        const y = Math.max(0, (rest ? rest.getBoundingClientRect().top : a.getBoundingClientRect().top - innerHeight / 2) + scrollY);
+        if (Math.abs(scrollY - y) > 2) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 1100)); }
+        /* A link that wraps has more than one box. */
+        const box = [...a.getClientRects()].find((r) => r.width > 0);
+        if (!box || !a.checkVisibility() || box.right < 0 || box.left > innerWidth) return null;
+        /* The middle of the part that is on the screen: the neighbours in the gallery reach beyond its edge. */
+        const hit = document.elementFromPoint((Math.max(0, box.left) + Math.min(innerWidth, box.right)) / 2, box.top + box.height / 2);
+        return a.contains(hit) ? null : `${a.textContent.trim().slice(0, 40) || a.ariaLabel} is under ${hit?.tagName}.${hit?.className}`;
+      }, [selector, i]);
+      if (problem) covered.push(problem);
+    }
+    assert.deepEqual(covered, [], `${width}px`);
+  }
+};
+checks["the chapter bar shows where the film is, and jumps"] = async () => {
+  const page = await open("/");
+  await settle(page, 1200);
+  const bar = page.getByRole("navigation", { name: "Chapters" });
+  assert.equal(await bar.locator("[aria-current]").textContent(), "Intro");
+  for (const [name, id] of [["Gallery", "gallery"], ["Resume", "resume"], ["Tools", "tools"]]) {
+    await page.mouse.move(700, 895);
+    await settle(page, 400);
+    await bar.getByRole("link", { name }).click();
+    await arrive(page, id);
+    await settle(page, 900);
+    assert.equal(await bar.locator("[aria-current]").textContent(), name);
+  }
+};
+checks["sound is off until somebody asks for it"] = async () => {
+  const page = await open("/", { init: () => { window.players = []; const Native = window.AudioContext; window.AudioContext = class extends Native { constructor(...a) { super(...a); window.players.push(this); } }; } });
+  await settle(page, 1200);
+  assert.equal(await page.evaluate(() => window.players.length), 0);
+  const button = page.getByRole("banner").getByRole("button", { name: /sound/i });
+  assert.equal(await button.getAttribute("aria-pressed"), "false");
+  await button.click();
+  await page.waitForFunction(() => window.players[0]?.state === "running", null, { timeout: 4000 });
+  assert.equal(await button.getAttribute("aria-pressed"), "true");
+  await button.click();
+  await page.waitForFunction(() => window.players[0].state !== "running", null, { timeout: 4000 });
+};
+checks["films play only in the scene on the screen"] = async () => {
+  const page = await open("/");
+  await settle(page, 1200);
+  await jump(page, "article[aria-label=TERVI]");
+  await settle(page, 1500);
+  const playing = await page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => !v.paused).map((v) => v.closest(".act")?.getAttribute("aria-label")));
+  assert.deepEqual(playing, ["TERVI"]);
+};
+checks["phones held upright get their own cut of the first shot"] = async () => {
+  const page = await open("/", { width: 390, height: 844 });
+  await page.waitForFunction(() => document.querySelector("video").currentSrc && document.querySelector("[data-hero-poster]").currentSrc, null, { timeout: 9000 });
+  const files = await page.evaluate(() => [document.querySelector("[data-hero-poster]").currentSrc, document.querySelector("video").currentSrc]);
+  for (const file of files) assert.match(decodeURIComponent(file), /hero-m\.(webp|mp4)/);
+};
+checks["low windows show ordinary sections"] = async () => {
+  const page = await open("/", { width: 1024, height: 480 });
+  await settle(page, 900);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.film), "none");
+  const overlaps = await page.evaluate(() => { const all = [...document.querySelectorAll(".act, .backdrop")].map((e) => e.getBoundingClientRect()); return all.filter((r, i) => i && r.top < all[i - 1].bottom - 2).length; });
+  assert.equal(overlaps, 0);
+};
+checks["small windows: everything in a scene can be read"] = async () => {
+  for (const [width, height] of [[1366, 625], [1024, 600], [360, 564]]) {
+    const page = await open("/", { width, height });
+    await settle(page, 1200);
+    for (let i = 0; i < await page.locator(".act").count(); i++) {
+      const act = page.locator(".act").nth(i);
+      const seen = new Set();
+      let all = [];
+      /* At the resting point, and at the end of the scene, when long text has moved up. */
+      for (const end of [false, true]) {
+        await act.evaluate((e, last) => {
+          const css = getComputedStyle(e), number = (name) => Number(css.getPropertyValue(name));
+          const rest = e.querySelector(":scope > [data-rest]").getBoundingClientRect().top + scrollY;
+          window.scrollTo(0, rest + (last ? number("--hold") * (1 - number("--rest")) * innerHeight - 4 : 0));
+        }, end);
+        await settle(page, 1100);
+        all = await act.evaluate((e) => [...e.querySelectorAll("h1, h2, h3, p, a, button, dd")].filter((x) => x.checkVisibility() && x.textContent.trim()).map((x) => { const r = x.getBoundingClientRect(); return [x.textContent.trim().slice(0, 40), r.top > -2 && r.bottom < innerHeight + 2]; }));
+        for (const [text, visible] of all) if (visible) seen.add(text);
+      }
+      assert.deepEqual(all.map(([text]) => text).filter((text) => !seen.has(text)), [], `${width} x ${height}, scene ${i + 1}`);
+    }
+    await page.context().close();
+  }
+};
+/* How far the page is from the resting point of a scene, in shares of the window. */
+const away = (page, name) => page.evaluate((n) => document.querySelector(`[aria-label="${n}"] > [data-rest]`).getBoundingClientRect().top / innerHeight, name);
+checks["another window size keeps the place in the film"] = async () => {
+  const page = await open("/");
+  await settle(page, 1200);
+  await jump(page, "article[aria-label=UE-Trust]");
+  for (const [width, height] of [[1200, 760], [1000, 800], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await settle(page, 1600);
+    assert.ok(Math.abs(await away(page, "UE-Trust")) < 0.05, `${width} x ${height}: ${await away(page, "UE-Trust")}`);
+    const clip = await page.locator("article[aria-label=UE-Trust] .act-stage").evaluate((e) => getComputedStyle(e).clipPath);
+    assert.match(clip, /^(none|inset\(0)/, "and the scene is open");
+  }
+  assert.deepEqual(page.problems, []);
+};
+checks["a phone that is turned shows the same project, and turned back the same scene"] = async () => {
+  const page = await open("/", { width: 390, height: 844 });
+  await settle(page, 1200);
+  await jump(page, "article[aria-label=TERVI]");
+  await page.setViewportSize({ width: 844, height: 390 });
+  await settle(page, 1600);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.film), "none");
+  assert.ok(await page.evaluate(() => { const r = document.querySelector("article[aria-label=TERVI]").getBoundingClientRect(); return r.top < innerHeight / 2 && r.bottom > innerHeight / 2; }), "TERVI is on the screen");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await settle(page, 1600);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.film), "full");
+  assert.ok(Math.abs(await away(page, "TERVI")) < 0.1, String(await away(page, "TERVI")));
+  assert.deepEqual(page.problems, []);
+};
+checks["reloading the page keeps the place"] = async () => {
+  const page = await open("/");
+  await settle(page, 1200);
+  await jump(page, "article[aria-label=TERVI]");
+  const before = await page.evaluate(() => scrollY);
+  await page.reload();
+  await settle(page, 2500);
+  assert.ok(Math.abs((await page.evaluate(() => scrollY)) - before) < 8);
+};
+checks["an address with an unknown or odd place opens at the top"] = async () => {
+  for (const hash of ["#2026", "#nothing", "#a:b"]) {
+    const page = await open(`/${hash}`);
+    await settle(page, 1500);
+    assert.ok((await page.evaluate(() => scrollY)) < 5);
+    assert.deepEqual(page.problems, []);
+  }
+};
+checks["the figure stands in front of the name, as a still and as a film"] = async () => {
+  const still = await open("/", { films: "off" });
+  await settle(still, 1200);
+  const picture = await still.evaluate(async () => {
+    const figure = document.querySelector(".act-stage picture img:not([data-hero-poster])");
+    await figure.decode();
+    const canvas = Object.assign(document.createElement("canvas"), { width: 480, height: 270 });
+    const pen = canvas.getContext("2d");
+    pen.drawImage(figure, 0, 0, 480, 270);
+    const { data } = pen.getImageData(0, 0, 480, 270);
+    let solid = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 200) solid++;
+    return { share: solid / (480 * 270), after: Boolean(document.querySelector("#hero-name").compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING), seen: getComputedStyle(figure).opacity };
+  });
+  assert.ok(picture.share > 0.005 && picture.share < 0.2, `${(picture.share * 100).toFixed(1)}% of the still is covered`);
+  assert.deepEqual([picture.after, picture.seen], [true, "1"]);
+
+  /* The canvas is empty again after each frame, so the look at it has to follow the drawing at once. */
+  const page = await open("/", { init: () => {
+    const draw = WebGLRenderingContext.prototype.drawArrays;
+    WebGLRenderingContext.prototype.drawArrays = function (...a) {
+      draw.apply(this, a);
+      const { width, height } = this.canvas, pixels = new Uint8Array(width * height * 4);
+      this.readPixels(0, 0, width, height, this.RGBA, this.UNSIGNED_BYTE, pixels);
+      let solid = 0;
+      for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 200) solid++;
+      window.figure = solid / (width * height);
+      WebGLRenderingContext.prototype.drawArrays = draw;
+    };
+  } });
+  await page.waitForFunction(() => window.figure !== undefined && document.querySelector(".act-stage").dataset.figure === "film", null, { timeout: 9000 });
+  const share = await page.evaluate(() => window.figure);
+  assert.ok(share > 0.005 && share < 0.2, `${(share * 100).toFixed(1)}% of the canvas is covered`);
+};
+checks["without a graphics card the stills come first, and play starts the films"] = async () => {
+  const page = await open("/", { films: null });
+  await settle(page, 1500);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => v.hasAttribute("src")).length), 0);
+  await page.locator("#top").getByRole("button", { name: "Play films" }).click();
+  const plays = () => document.querySelector(".act-stage").dataset.figure === "film" && document.querySelector("video").currentTime > 0.2;
+  await page.waitForFunction(plays, null, { timeout: 12000 });
+  await page.reload();
+  await page.waitForFunction(plays, null, { timeout: 12000 });
+};
+checks["large screens get the larger films, and the lighter ones when they do not arrive"] = async () => {
+  const file = (page) => page.evaluate(() => document.querySelector("video").currentSrc.split("/").pop());
+  const page = await open("/");
+  await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2, null, { timeout: 12000 });
+  assert.equal(await file(page), "hero-1440p.mp4");
+  const slow = await open("/", { never: "**/hero-1440p.mp4" });
+  await slow.waitForFunction(() => document.querySelector("video").currentTime > 0.2 && document.querySelector(".act-stage").dataset.figure === "film", null, { timeout: 15000 });
+  assert.equal(await file(slow), "hero.mp4");
+};
+checks["on a thin line or with a data saver the stills come first, and play starts the films"] = async () => {
+  for (const connection of [{ effectiveType: "3g", downlink: 0.4 }, { effectiveType: "4g", downlink: 10, saveData: true }]) {
+    const page = await open("/projects/tervi", { films: null, init: `Object.defineProperty(navigator, "connection", { value: ${JSON.stringify(connection)} })` });
+    await settle(page, 1500);
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => v.hasAttribute("src")).length), 0);
+    await page.getByRole("contentinfo").getByRole("button", { name: "Play films" }).evaluate((button) => button.click());
+    await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2, null, { timeout: 12000 });
+  }
+};
+checks["the page can be read when its stylesheet does not arrive"] = async () => {
+  const page = await open("/", { init: () => new MutationObserver((list) => { for (const { addedNodes } of list) for (const n of addedNodes) if (n.rel === "stylesheet") n.remove(); }).observe(document, { childList: true, subtree: true }) });
+  await settle(page, 2500);
+  assert.deepEqual(page.problems.filter((p) => p.startsWith("uncaught")), []);
+  assert.ok(await page.getByRole("heading", { name: "WeatherGPT", exact: true }).isVisible());
+};
+checks["coming back to the tab does not move the page"] = async () => {
+  const page = await open("/");
+  await settle(page, 1500);
+  await page.keyboard.press("Tab");
+  const link = page.getByRole("link", { name: "View project WeatherGPT" });
+  await link.focus();
+  await settle(page, 1300);
+  /* What a browser reports when the visitor leaves the tab and returns: the same link again. */
+  await link.evaluate((e) => { document.hasFocus = () => false; e.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); delete document.hasFocus; });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await settle(page, 1200);
+  await link.evaluate((e) => e.dispatchEvent(new FocusEvent("focusin", { bubbles: true })));
+  await settle(page, 1200);
+  assert.ok((await page.evaluate(() => scrollY)) < 5);
+};
+checks["trips between pages leave nothing behind"] = async () => {
+  const page = await open("/");
+  const cdp = await page.context().newCDPSession(page);
+  const nodes = async () => { await cdp.send("HeapProfiler.collectGarbage"); await settle(page, 300); return cdp.send("Memory.getDOMCounters"); };
+  const trip = async () => {
+    await settle(page, 900);
+    await page.evaluate(() => window.next.router.push("/projects/tervi"));
+    await page.getByRole("heading", { level: 1, name: "TERVI" }).waitFor();
+    await settle(page, 900);
+    await page.evaluate(() => window.next.router.push("/"));
+    await page.locator("#about").waitFor({ state: "attached" });
+    await scrollThrough(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await settle(page, 900);
+  };
+  for (let i = 0; i < 3; i++) await trip();
+  const before = await nodes();
+  for (let i = 0; i < 3; i++) await trip();
+  const after = await nodes();
+  assert.ok(after.nodes - before.nodes < 1500 && after.jsEventListeners - before.jsEventListeners < 60, JSON.stringify({ before, after }));
+};
 checks["phone menu opens, navigates and closes"] = async () => {
   const page = await open("/", { width: 390, height: 844 });
   await settle(page, 1600);
   await page.getByRole("button", { name: "Menu" }).click();
   await settle(page, 900);
   await page.getByRole("dialog").getByRole("link", { name: "Resume" }).click();
-  await page.waitForFunction(() => Math.abs(document.getElementById("resume").getBoundingClientRect().top) < 130, null, { timeout: 5000 });
+  await arrive(page, "resume");
   assert.equal(await page.getByRole("dialog").count(), 0);
   await settle(page, 300);
   await page.evaluate(() => window.scrollBy(0, -200));
@@ -123,14 +416,13 @@ checks["menu links work in a narrow window with a mouse"] = async () => {
   await page.getByRole("button", { name: "Menu" }).click();
   await settle(page, 900);
   await page.getByRole("dialog").getByRole("link", { name: "Resume" }).click();
-  await page.waitForFunction(() => Math.abs(document.getElementById("resume").getBoundingClientRect().top) < 130, null, { timeout: 5000 });
+  await arrive(page, "resume");
 };
 checks["a first visit on a project page loads its film and skips the boot screen"] = async () => {
   const page = await open("/projects/weathergpt", { booted: false });
   assert.equal(await page.evaluate(() => document.documentElement.dataset.boot), "done");
   await page.getByRole("heading", { level: 1, name: "WeatherGPT" }).waitFor();
-  const film = await page.evaluate(() => document.querySelector("video")?.getAttribute("src") ?? "still picture");
-  assert.ok(film, "a film that exists is loaded");
+  await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2, null, { timeout: 12000 });
 };
 checks["project card opens its page with a transition, and back works"] = async () => {
   const page = await open("/");
@@ -143,7 +435,8 @@ checks["project card opens its page with a transition, and back works"] = async 
   assert.ok((await page.evaluate(() => scrollY)) < 5, "starts at the top");
   assert.equal(await page.locator(".curtain").evaluate((e) => getComputedStyle(e).visibility), "hidden");
   await page.getByRole("link", { name: "All projects" }).click();
-  await page.waitForFunction(() => location.pathname === "/" && Math.abs(document.getElementById("projects").getBoundingClientRect().top) < 130, null, { timeout: 6000 });
+  await page.waitForFunction(() => location.pathname === "/" && document.getElementById("projects"), null, { timeout: 6000 });
+  await arrive(page, "projects");
   await page.goBack();
   await page.waitForURL("**/projects/tervi");
   assert.deepEqual(page.problems, []);
@@ -172,7 +465,7 @@ checks["gallery: drag, throw, press, buttons and arrow keys select a project"] =
   await settle(page, 1700);
   assert.notEqual(await selected(page), "TERVI", "a throw selects another project");
   assert.equal(new URL(page.url()).pathname, "/", "a drag is not a click");
-  const centred = await page.locator("#gallery [aria-pressed=true]").evaluate((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - innerWidth / 2); });
+  const centred = await page.locator("#gallery li a[aria-current=true]").evaluate((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - innerWidth / 2); });
   assert.ok(centred < 4, `rests ${centred}px from the middle`);
   for (let i = 0; i < 9; i++) await page.locator("#gallery [role=group]").press("ArrowLeft");
   await settle(page, 1300);
@@ -184,6 +477,15 @@ checks["gallery: drag, throw, press, buttons and arrow keys select a project"] =
   assert.equal(await selected(page), "UE-Trust", "pressing a neighbour selects it");
   await page.getByRole("link", { name: "Open UE-Trust" }).click();
   await page.waitForURL("**/projects/ue-trust");
+};
+checks["gallery: the picture in the middle opens its project"] = async () => {
+  const page = await open("/");
+  await jump(page, "#gallery ul");
+  await page.locator("#gallery [data-ready=true]").waitFor();
+  await settle(page, 900);
+  const box = await page.locator("#gallery [role=group]").boundingBox();
+  await page.mouse.click(720, box.y + box.height / 2);
+  await page.waitForURL("**/projects/tervi");
 };
 checks["gallery: finger drag on a phone"] = async () => {
   const page = await open("/", { width: 390, height: 844 });
@@ -290,6 +592,17 @@ checks["keyboard: skip link and visible focus"] = async () => {
   await page.keyboard.press("Tab");
   assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), "none");
 };
+checks["keyboard: a link in a scene that has not opened brings its scene on the screen"] = async () => {
+  const page = await open("/");
+  await settle(page, 1500);
+  await page.keyboard.press("Tab");
+  for (const name of ["View project UE-Trust", "View project WeatherGPT"]) {
+    await page.getByRole("link", { name }).focus();
+    await settle(page, 1300);
+    const seen = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return document.activeElement.contains(hit); });
+    assert.ok(seen, name);
+  }
+};
 checks["search engines: titles, descriptions, sitemap, robots, preview image"] = async () => {
   const home = await (await fetch(BASE)).text();
   for (const tag of ["<title>", 'name="description"', 'property="og:image"', 'rel="canonical"', "application/ld+json"]) assert.ok(home.includes(tag), tag);
@@ -309,17 +622,20 @@ if (process.env.CHECK_LINKS) {
   };
 }
 
-const only = process.argv[2];
-const queue = Object.entries(checks).filter(([name]) => !only || name.includes(only));
+const only = process.argv.slice(2);
+const queue = Object.entries(checks).filter(([name]) => !only.length || only.some((part) => name.includes(part)));
 const worker = async () => {
   for (let job = queue.shift(); job; job = queue.shift()) {
     const [name, run] = job;
     const start = Date.now();
-    try { await run(); results.push([true, name]); console.log(`ok    ${name} (${Date.now() - start} ms)`); }
+    const contexts = [];
+    try { await opened.run(contexts, run); results.push([true, name]); console.log(`ok    ${name} (${Date.now() - start} ms)`); }
     catch (error) { results.push([false, name]); console.log(`FAIL  ${name}\n      ${String(error.message).split("\n").slice(0, 12).join("\n      ")}`); }
+    /* A page that stays open keeps its film running and slows the next check down. */
+    await Promise.all(contexts.map((c) => c.close().catch(() => {})));
   }
 };
-await Promise.all([worker(), worker(), worker()]);
+await Promise.all(Array.from({ length: Number(process.env.WORKERS) || 2 }, worker));
 await browser.close();
 const failed = results.filter(([ok]) => !ok).length;
 console.log(`\n${results.length - failed} of ${results.length} checks passed`);

@@ -8,8 +8,18 @@ if (typeof window !== "undefined") {
   ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
+/*
+ * The script in <head> writes the choice to <html> before anything runs: data-motion follows the system
+ * setting or the visitor's own choice, data-film is set when the window is also tall enough for full-screen scenes.
+ */
+const has = (key: "motion" | "film") => typeof document !== "undefined" && document.documentElement.dataset[key] === "full";
+const ALWAYS = "(min-width: 1px)", NEVER = "(max-width: 0px)";
+
 /** Media queries shared by every animation. Nothing moves when reduced motion is on. */
-export const motion = "(prefers-reduced-motion: no-preference)";
+export const motion = has("motion") ? ALWAYS : NEVER;
+/** Scenes that hold the screen while the camera moves. A window that gets too low ends them, see lib/place.ts. */
+export let film = has("film") ? ALWAYS : NEVER;
+export const readFilm = () => { film = has("film") ? ALWAYS : NEVER; };
 export const motionPointer = `${motion} and (hover: hover) and (pointer: fine)`;
 
 export { gsap, ScrollTrigger, SplitText };

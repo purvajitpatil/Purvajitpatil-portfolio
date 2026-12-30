@@ -21,7 +21,7 @@ const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 export async function POST(request: Request) {
   /* Browsers send the origin with every POST. Another site may not use a visitor of its own to send mail here. */
   const origin = request.headers.get("origin");
-  if (origin && URL.parse(origin)?.host !== request.headers.get("host")) return fail(403, "forbidden");
+  if (origin && (!URL.canParse(origin) || new URL(origin).host !== request.headers.get("host"))) return fail(403, "forbidden");
   if (!request.headers.get("content-type")?.startsWith("application/json")) return fail(415, "invalid");
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY) return fail(413, "too_large");
   const raw = await request.text();

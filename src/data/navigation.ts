@@ -4,7 +4,7 @@ export const navigation = [
   { label: "Resume", href: "/#resume" },
 ] as const;
 
-/** Sections shown on the progress rail, in reading order. */
+/** Chapters of the bar along the bottom edge, in reading order. */
 export const sections = [
   { id: "top", label: "Intro" },
   { id: "about", label: "About" },

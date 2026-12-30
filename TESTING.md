@@ -1,56 +1,71 @@
 # Testing report
 
-Run on 29 December 2026 against a local production build (`next build`, `next start`), Chromium, Node.js 22.
+Run on 30 December 2026 against a local production build (`next build`, `next start`), Chromium 159, Node.js 22.
 
 ## Automated checks
 
-29 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass.
+50 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass.
 
 | Area | Checked |
 |---|---|
 | Layout | 360, 390, 430, 768, 1024, 1440 and 1920 px, home and a project page: no sideways scroll, no missing pictures, every picture has an `alt`, no console or hydration errors |
-| Boot screen | Runs, hands over to the hero, can be skipped |
-| Hero film | Plays, pauses, and leaves the still picture when the video is blocked |
-| Navigation | All links, the menu on a phone and in a narrow window, Escape, return to top, page transition, browser back |
+| Scenes | On a desktop and a phone, every scene opens fully and rests with its heading on the screen, and every link, button and field can be pressed there. In small windows (1366 × 625, 1024 × 600, 360 × 564) all text of a scene can be read |
+| Place | Another window size, a phone that is turned and a reload keep the place in the film. Coming back to the tab does not move the page. Unknown addresses open at the top |
+| Boot screen | Runs, hands over to the opening, can be skipped |
+| Films | Play, pause, and leave the still when the file is blocked. Only the scene on the screen plays. Phones get their own cut, large screens the larger file, and the lighter one when it does not arrive. The figure stands in front of the name, as a still and as a film. Without a graphics card, on a slow line and with a data saver the stills come first |
+| Sound | Silent until somebody presses the button, then on and off |
+| Navigation | All links, the chapter bar, the menu on a phone and in a narrow window, Escape, return to top, page transition, browser back |
 | Projects | All nine pages answer with every section; an unknown address gives 404 |
-| Gallery | Mouse drag with inertia, finger drag, pressing a neighbour, buttons and quick arrow keys; the selected picture rests in the middle; a drag is not a click |
+| Gallery | Mouse drag with inertia, finger drag, pressing a neighbour, buttons and quick arrow keys. The selected picture rests in the middle and opens its project. A drag is not a click |
 | Technologies | Hover previews, a press keeps the choice, and the keyboard reaches the project links |
 | Contact form | Validation, honest failure text with an email link, success text only after a success answer. The endpoint refuses bad JSON, bad fields, oversized bodies, bots, other content types and requests from other sites |
 | Resume, cursor | Download as PDF, changes over project pictures |
-| Accessibility | Skip link, visible focus, reduced motion, content without JavaScript |
+| Accessibility | Skip link, visible focus, a focused link brings its scene on the screen, reduced motion, low windows, content without JavaScript and without the stylesheet |
+| Memory | Repeated trips between pages leave no elements or listeners behind |
 | Search | Title, description, canonical link, preview image, structured data, sitemap, robots |
+
+## Other browsers
+
+The home page also ran in Firefox 162 and in WebKitGTK 2.52, which shares its engine with Safari. All 14 main scenes, the films, resizing, reloading, and dragging the gallery were checked, without errors.
 
 ## Lighthouse 13
 
 | Page | Performance | Accessibility | Best practices | SEO |
 |---|:-:|:-:|:-:|:-:|
-| Home, phone | 95 | 100 | 100 | 100 |
+| Home, phone | 93 to 98 | 100 | 100 | 100 |
 | Home, desktop | 100 | 100 | 100 | 100 |
-| Project page, phone | 100 | 100 | 100 | 100 |
+| Project page, phone | 98 to 99 | 100 | 100 | 100 |
 | Project page, desktop | 100 | 100 | 100 | 100 |
 
-Measured on localhost with simulated phone speed. A hosted site will differ, and phone scores move by a few points between runs. The hero film (0.8 MB on phones, 3.4 MB on desktop) loads after the page.
+Measured on localhost with simulated phone speed, several runs each. A hosted site will differ. Largest contentful paint: 0.9 s on the simulated phone, 0.2 s on desktop. Layout shift: 0.006 or less. A first visit loads about 0.5 MB before the films. The very first visit after a build is slower, because the server converts the pictures then: 85 for the project page on a phone.
 
-Largest contentful paint on the home page: 1.5 to 3 s on the simulated phone, 0.3 s on desktop. Layout shift: 0.002.
+The test machine has no graphics card, so the home page showed its stills there, as it does on every such machine. On a computer with one, the first film loads after the page: 1.5 MB on phones, 2.8 MB on large screens.
 
-## Three independent reviews
+## Reviews
 
-Three reviewers looked at the running site separately, and the findings were fixed before release.
+Two AI agents reviewed the running film version and its code separately: one as creative director and recruiter, one as senior UI engineer. The main findings were fixed before release.
 
-| Reviewer | Main findings, now fixed |
+| Point of view | Main findings, now fixed |
 |---|---|
-| Creative director | Letters of the large name were clipped by their masks; two project screenshots looked like clutter; the gallery opened on a white page; two headlines competed |
-| Senior UI engineer | Menu links did nothing in narrow desktop windows; films stayed off when the first visit was a project page; split headings broke their links; the keyboard could not reach some links; the contact endpoint accepted requests from other sites |
-| Recruiter | Several technical claims were stronger than the code: who scores in UE-Trust, what the number checks in TERVI and WeatherGPT cover, which clauses Pier Studio cites. All were rewritten from the source. "Student, open to internships" is now on the first screen |
+| Creative director | The start stayed black for too long. Project titles covered the small figures that carry the scenes. The camera pulled back through haze that made the coat look see-through. The figure of the opening was poorly drawn and has been made again |
+| Senior UI engineer | Resizing, turning a phone and reloading lost the place in the film. An address such as `/#2026` caused an error. The gallery kept its elements in memory after each visit. Long texts did not fit in small windows. Coming back to the browser tab could move the page |
+| Recruiter | Nothing on the first screens could be checked. Each project now states one result, About has three facts, and the closing says "open to internships" with the email address. Product pictures showed empty or half-filled states and were taken again |
+
+Found afterwards while measuring: drawing the figure's film without a graphics card took most of the processor, so such machines now start with the stills. A browser that has just been started underrates its line, so large screens got the smaller films. Both have a check now.
 
 ## Colour balance
 
-Seven desktop screens, measured: 80% black and charcoal, 9% amber and orange, 8% neutral, 2% cyan and blue.
+Eleven desktop screens from the opening to the closing, measured: 62% black and charcoal (brightness below a quarter), 26% amber and orange, 7% neutral, 4% cyan and blue, 1% pink.
+
+## Known limit
+
+"Find in page" jumps to the right place, but the scene there can still be closed. Scrolling on opens it.
 
 ## Not tested
 
 - Real email delivery. No Resend key was available, so delivery was tested with a stand-in answer.
-- Safari, Firefox and physical phones.
+- Safari itself, and physical phones and tablets.
+- Computers with a graphics card. The films were drawn by software here.
 - Five outside links that the test machine could not reach: LinkedIn, LeetCode, GeeksforGeeks, TDC Matchmaker and ProResumeBuilder. The GitHub and WeatherGPT links answered.
 
 To check the outside links: `CHECK_LINKS=1 npm test "outside links"`.

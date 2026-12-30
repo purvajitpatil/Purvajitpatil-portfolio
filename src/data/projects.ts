@@ -1,3 +1,5 @@
+import type { SceneName } from "./media";
+
 export type Shot = { src: string; alt: string; caption: string; width: number; height: number };
 export type Status = "Live" | "In development" | "Prototype" | "Open source";
 export type Project = {
@@ -8,10 +10,14 @@ export type Project = {
   year: string;
   tagline: string;
   description: string;
+  /** One result that can be checked in the repository, shown with the featured projects. */
+  proof?: string;
   featured: boolean;
   status: Status;
   statusNote?: string;
   accent: "cyan" | "amber";
+  /** The place its page opens in. */
+  scene: SceneName;
   stack: string[];
   live?: string;
   repo: string;
@@ -27,7 +33,7 @@ export type Project = {
   limits: string[];
 };
 
-const shot = (slug: string, file: string, alt: string, caption: string, width = 1440, height = 900): Shot => ({
+const shot = (slug: string, file: string, alt: string, caption: string, width = 2880, height = 1800): Shot => ({
   src: `/images/projects/${slug}/${file}.webp`, alt, caption, width, height,
 });
 
@@ -40,13 +46,15 @@ export const projects: Project[] = [
     tagline: "Ask the sky a question. Get an answer with its sources.",
     description:
       "An AI-powered weather intelligence platform: forecasts, maps, air quality and official warnings for places worldwide, with an assistant that answers in natural language and looks its numbers up in 27 tools.",
+    proof: "Mean temperature error of 1.77 °C at stations the model never saw. The GFS forecast has 2.01 °C.",
     featured: true,
     status: "Live",
     accent: "cyan",
+    scene: "weather",
     stack: ["React 19", "TypeScript", "Tailwind CSS", "MapLibre", "Node.js", "Express", "PostgreSQL", "Redis", "FastAPI", "LangGraph", "XGBoost"],
     live: "https://weathergpt-azure-mu.vercel.app/",
     repo: "https://github.com/purvajitpatil/weathergpt",
-    cover: shot("weathergpt", "overview", "WeatherGPT dashboard with current weather, the hourly forecast and air quality for a chosen place", "Overview: now, the next hours and seven days"),
+    cover: shot("weathergpt", "overview", "WeatherGPT dashboard with the current weather in Pune and the forecast for the next hours", "Overview: now and the hours ahead"),
     problem:
       "Weather is spread over apps, maps, warning feeds and charts that rarely say where a number came from or how old it is. Asking a chatbot is easier, but a language model will happily make a temperature up.",
     solution:
@@ -69,11 +77,11 @@ export const projects: Project[] = [
     architectureNote:
       "Each outside service has its own adapter. If one fails, the app retries, rests it for a while and uses the next. If nothing is left, it says “Unavailable”.",
     shots: [
-      shot("weathergpt", "map", "World map in WeatherGPT with a coloured weather layer", "World map with weather layers"),
-      shot("weathergpt", "assistant", "WeatherGPT assistant answering a weather question with sources", "Assistant with its sources"),
-      shot("weathergpt", "alerts", "List of official weather warnings with issuer and times", "Official warnings, with issuer and area"),
-      shot("weathergpt", "intelligence", "Intelligence page comparing forecast models and confidence", "Model comparison and confidence"),
-      shot("weathergpt", "mobile-hindi-dark", "WeatherGPT on a phone in Hindi with the dark theme", "Phone view in Hindi", 720, 1558),
+      shot("weathergpt", "map", "Dark map in WeatherGPT with the temperature at many points across India", "Weather map, here with temperature"),
+      shot("weathergpt", "assistant", "WeatherGPT assistant answering a question about the air in Pune, with its sources below", "Assistant with its sources"),
+      shot("weathergpt", "alerts", "List of official weather warnings in India with level, area, issuer and end time", "Official warnings, with issuer and area"),
+      shot("weathergpt", "air-quality", "Air quality page for Pune with the index, six pollutants and a chart of the coming hours", "Air quality, labelled as a model estimate"),
+      shot("weathergpt", "mobile-hindi", "WeatherGPT on a phone in Hindi", "Phone view in Hindi", 1170, 2532),
     ],
     challenges: [
       { title: "Keeping the model honest", text: "Prompts alone do not stop invented numbers. The fix was a check outside the model: every weather figure with a unit must match a tool result." },
@@ -94,14 +102,16 @@ export const projects: Project[] = [
     tagline: "Intelligence, in every market.",
     description:
       "A research and paper-trading platform for equities and indices: backtests, option pricing, portfolio and risk analysis, with an AI copilot that explains the results. The idea behind it is one intelligence layer for every market, with forex, commodities and crypto next.",
+    proof: "The engine calculates, the AI explains. A reply whose numbers do not match is rejected.",
     featured: true,
     status: "In development",
     statusNote:
       "The engine works and is tested, on demo prices for equities and indices. Forex, commodities and crypto are planned, not built.",
     accent: "amber",
+    scene: "finance",
     stack: ["Python", "FastAPI", "NumPy", "SciPy", "Node.js", "Express", "TypeScript", "React", "MongoDB", "Redis", "Docker"],
     repo: "https://github.com/purvajitpatil/TERVI-Ai_Basedtradingbot",
-    cover: shot("tervi", "dashboard", "TERVI terminal dashboard with market panels on demo data", "Market terminal on demo data"),
+    cover: shot("tervi", "dashboard", "TERVI dashboard with three indices, a price chart and the paper portfolio, on demo data", "Market dashboard on demo data"),
     problem:
       "Market tools either hide their maths or let a language model talk confidently about numbers nobody calculated. Neither is a safe place to learn how a strategy behaves.",
     solution:
@@ -124,9 +134,9 @@ export const projects: Project[] = [
     architectureNote:
       "Three services with one rule between them: the language model never touches the maths.",
     shots: [
-      shot("tervi", "backtest", "Backtest of a trading strategy with an equity curve on demo data", "Strategy backtest"),
-      shot("tervi", "portfolio", "Portfolio optimisation screen with the efficient frontier", "Portfolio optimisation"),
-      shot("tervi", "copilot", "TERVI copilot answering with figures from the engine", "Copilot, limited to engine results"),
+      shot("tervi", "backtest", "Backtest of a trading strategy with its results, equity curve and drawdown, on demo data", "Strategy backtest"),
+      shot("tervi", "portfolio", "Portfolio optimiser with two portfolios, the efficient frontier and the allocation", "Portfolio optimisation"),
+      shot("tervi", "copilot", "TERVI copilot pricing a call option, with the tool it used named below the answer", "Copilot, limited to engine results"),
     ],
     challenges: [
       { title: "Proving there is no look-ahead", text: "The engine is run on 200 random price paths where no strategy should earn anything. Before costs, every strategy’s 95% interval includes zero, as it should." },
@@ -147,13 +157,15 @@ export const projects: Project[] = [
     tagline: "A trust score for every device on a 5G network.",
     description:
       "Watches how devices behave towards the 5G core network, scores each subscriber from 0 to 100, recognises five attacks and explains every score.",
+    proof: "Macro F1 of 0.95 on synthetic data. Hand-written rules reach 0.76.",
     featured: true,
     status: "Open source",
     statusNote: "Trained and tested on synthetic signalling data. It has not run against a live 5G core.",
     accent: "cyan",
+    scene: "trust",
     stack: ["Python", "scikit-learn", "XGBoost", "SHAP", "FastAPI", "Go", "Gin", "C++17", "Prometheus", "Streamlit"],
     repo: "https://github.com/purvajitpatil/UE-Trust",
-    cover: shot("ue-trust", "overview", "5G Trust Monitor dashboard with subscriber trust levels", "5G Trust Monitor", 1440, 1150),
+    cover: shot("ue-trust", "overview", "5G Trust Monitor with five of 15 devices marked as malicious in a 3D view of the network", "5G Trust Monitor"),
     problem:
       "A 5G network authenticates a device once and then mostly believes it. A cloned SIM or a flood of registrations looks like normal signalling unless somebody watches the behaviour.",
     solution:
@@ -173,8 +185,8 @@ export const projects: Project[] = [
     ],
     architectureNote: "The analytics function recommends actions. It does not carry them out.",
     shots: [
-      shot("ue-trust", "scenarios", "Attack scenarios and how the trust score reacts to each", "Attack scenarios", 1440, 1150),
-      shot("ue-trust", "inspector", "Inspector page explaining the trust score of one subscriber", "Why one subscriber lost trust", 1440, 1150),
+      shot("ue-trust", "scenarios", "Table of attack scenarios and how well the model recognises each", "Attack scenarios, and how well each is recognised"),
+      shot("ue-trust", "inspector", "Inspector page with the trust of one subscriber over time and the reasons for the score", "Why one subscriber lost trust"),
     ],
     challenges: [
       { title: "Beating simple rules", text: "On synthetic data XGBoost reaches a macro F1 of 0.95, against 0.76 for hand-written rules and 0.87 for logistic regression." },
@@ -191,13 +203,15 @@ export const projects: Project[] = [
     tagline: "A resort that remembers what you like.",
     description:
       "A guest app and a staff dashboard on one backend. Guests ask for things in chat; the system picks the department, the priority and the deadline, and escalates what is late.",
+    proof: "63 API endpoints, built for a Smart India Hackathon problem.",
     featured: true,
     status: "Open source",
     statusNote: "Built for a Smart India Hackathon problem statement on hospitality and guest experience.",
     accent: "amber",
+    scene: "resort",
     stack: ["Python", "FastAPI", "SQLAlchemy", "React 19", "TypeScript", "Tailwind CSS", "Docker"],
     repo: "https://github.com/purvajitpatil/smart-resort-360",
-    cover: shot("smart-resort-360", "staff-dashboard", "Smart Resort 360 staff dashboard with open requests and occupancy", "Staff dashboard"),
+    cover: shot("smart-resort-360", "staff-dashboard", "Smart Resort 360 staff dashboard with what needs attention, occupancy and open requests", "Staff dashboard"),
     problem:
       "A guest asks for something at reception, and it travels by phone and paper. Nobody sees that it is late until the guest complains, and next year nobody remembers the preference.",
     solution:
@@ -217,11 +231,10 @@ export const projects: Project[] = [
     architectureNote:
       "The concierge works on rules by default. With a language model key it phrases replies better, from the same results.",
     shots: [
-      shot("smart-resort-360", "staff-requests", "Request board with departments and deadlines", "Request board"),
-      shot("smart-resort-360", "staff-escalations", "Escalations page with overdue requests", "Escalations"),
-      shot("smart-resort-360", "staff-revenue", "Revenue page of the staff dashboard", "Revenue"),
-      shot("smart-resort-360", "guest-assistant", "Guest app assistant turning a chat message into a request", "Guest assistant", 720, 1440),
-      shot("smart-resort-360", "guest-preferences", "Guest app page listing learned preferences with confidence", "Learned preferences", 720, 1440),
+      shot("smart-resort-360", "staff-requests", "Request board with priority, status and the time left for each request", "Request board"),
+      shot("smart-resort-360", "staff-escalations", "Escalations page with overdue requests and an explanation of how a complaint is routed", "Escalations, with the routing explained"),
+      shot("smart-resort-360", "guest-assistant", "Guest app assistant turning two chat messages into requests for housekeeping and maintenance", "Guest assistant", 1080, 2160),
+      shot("smart-resort-360", "guest-preferences", "Guest app page listing learned preferences with confidence", "Learned preferences", 1080, 2160),
     ],
     challenges: [
       { title: "Two people, one request", text: "Two staff members cannot complete the same request twice, and simultaneous requests all get their own number. Tests start up to ten at the same moment." },
@@ -240,6 +253,7 @@ export const projects: Project[] = [
     featured: false,
     status: "Open source",
     accent: "cyan",
+    scene: "cockpit",
     stack: ["Python", "FastAPI", "LangGraph", "PostgreSQL", "Next.js", "TypeScript"],
     repo: "https://github.com/purvajitpatil/Velora-AI",
     cover: shot("velora-ai", "result", "Velora AI result page with document type, fields, priority and summary", "Result of one document", 1320, 860),
@@ -277,6 +291,7 @@ export const projects: Project[] = [
     featured: false,
     status: "Open source",
     accent: "amber",
+    scene: "ride",
     stack: ["React 19", "Node.js", "Express 5", "MongoDB", "Socket.IO", "Leaflet", "JWT"],
     repo: "https://github.com/purvajitpatil/rideup",
     cover: shot("rideup", "driver-on-the-way", "RideUp rider view with the driver approaching on a map", "The driver is on the way", 1360, 820),
@@ -317,6 +332,7 @@ export const projects: Project[] = [
     status: "In development",
     statusNote: "Three of ten planned phases are complete.",
     accent: "cyan",
+    scene: "corridor",
     stack: ["Python", "Django", "PostgreSQL", "React", "TypeScript", "Docker"],
     repo: "https://github.com/purvajitpatil/pier-studio",
     cover: shot("pier-studio", "workspace", "Pier Studio workspace with a project tree, parameters and check results", "Workspace", 1440, 855),
@@ -351,10 +367,11 @@ export const projects: Project[] = [
     status: "Live",
     statusNote: "A prototype that runs in the browser on made-up profiles.",
     accent: "amber",
+    scene: "gate",
     stack: ["React 18", "Vite", "Tailwind CSS", "React Router", "Gemini API"],
     live: "https://tdc-matchmaker-dashboard-wine.vercel.app",
     repo: "https://github.com/purvajitpatil/tdc-matchmaker-dashboard",
-    cover: shot("tdc-matchmaker", "matches", "Match cards with a score out of 100 and points per group", "Matches with their scores", 1360, 900),
+    cover: shot("tdc-matchmaker", "matches", "Match cards with a score out of 100 and points per group", "Matches with their scores"),
     problem: "Compatibility scores are usually a single number that nobody can question.",
     solution: "Each match gets up to 100 points in five groups, and the card shows the points per group.",
     features: [
@@ -368,7 +385,7 @@ export const projects: Project[] = [
       { layer: "Storage", parts: ["localStorage"] },
     ],
     architectureNote: "It has no server. Everything happens in the browser.",
-    shots: [shot("tdc-matchmaker", "clients", "Client directory with search and filters", "Client directory", 1360, 900)],
+    shots: [shot("tdc-matchmaker", "clients", "Client directory with search and filters", "Client directory")],
     challenges: [
       { title: "Following the brief, visibly", text: "The core rules follow the preferences in the project brief. Keeping them in one file makes them easy to question and change." },
     ],
@@ -384,10 +401,11 @@ export const projects: Project[] = [
     featured: false,
     status: "Live",
     accent: "cyan",
+    scene: "resume",
     stack: ["React 18", "TypeScript", "Vite", "Tailwind CSS", "shadcn/ui", "Gemini API"],
     live: "https://bramhastra-resume-builder.vercel.app",
     repo: "https://github.com/purvajitpatil/bramhastra-resume-builder",
-    cover: shot("proresumebuilder", "editor", "Resume editor with a form on the left and a live preview on the right", "Editor with live preview", 1440, 810),
+    cover: shot("proresumebuilder", "editor", "Resume editor with a form on the left and a live preview on the right", "Editor with live preview"),
     problem: "Writing a resume means fighting a layout before the content is right.",
     solution: "The form holds the content and ten templates hold the design, so either can change without the other.",
     features: [
@@ -401,8 +419,8 @@ export const projects: Project[] = [
     ],
     architectureNote: "The first version was generated with Lovable and then extended.",
     shots: [
-      shot("proresumebuilder", "templates", "Choice of ten resume templates", "Templates", 1440, 810),
-      shot("proresumebuilder", "skills", "Skills form in the resume builder", "Skills", 1440, 810),
+      shot("proresumebuilder", "templates", "The same resume content shown in a template that looks like a terminal", "The same content in another template"),
+      shot("proresumebuilder", "skills", "Skills form in the resume builder, next to a template with a blue sidebar", "Skills"),
     ],
     challenges: [
       { title: "An honest score", text: "The ATS score is a language model's estimate, not the result of a real applicant tracking system, and the project says so." },

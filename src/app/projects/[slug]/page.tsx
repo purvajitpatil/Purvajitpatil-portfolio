@@ -2,17 +2,14 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ReadAlong, Rise, Aperture, SplitHeading } from "@/components/effects/Motion";
+import { Aperture, ReadAlong, Rise, SplitHeading, StandUp } from "@/components/effects/Motion";
 import { TransitionLink } from "@/components/effects/PageTransition";
-import { Scene } from "@/components/effects/Scene";
+import { OpeningShot, Scene } from "@/components/effects/Scene";
+import { Footer } from "@/components/footer/Footer";
 import { StatusTag } from "@/components/projects/StatusTag";
-import type { SceneName } from "@/data/media";
 import { getProject, projects, type Shot } from "@/data/projects";
 
 type Props = { params: Promise<{ slug: string }> };
-
-/** Projects that open inside their own scene. */
-const scenes: Record<string, SceneName | undefined> = { weathergpt: "weather", tervi: "finance" };
 
 export const dynamicParams = false;
 export const generateStaticParams = () => projects.map(({ slug }) => ({ slug }));
@@ -32,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function Figure({ shot, className = "", sizes }: { shot: Shot; className?: string; sizes: string }) {
   return (
     <figure className={className}>
-      <Aperture drift={0} className="frame"><Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} quality={82} className="h-auto w-full" /></Aperture>
+      <Aperture className="frame"><Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} quality={82} className="h-auto w-full" /></Aperture>
       <figcaption className="mt-4 text-sm text-mute">{shot.caption}</figcaption>
     </figure>
   );
@@ -48,36 +45,38 @@ export default async function ProjectPage({ params }: Props) {
   const accent = p.accent === "cyan" ? "text-cyan" : "text-amber";
 
   return (
+    <>
     <main id="main" tabIndex={-1} className="overflow-clip outline-none">
-      <header className="relative">
-        <div aria-hidden="true" className={`absolute inset-x-0 top-0 h-[115svh] ${scenes[slug] ? "" : p.accent === "cyan" ? "bg-[radial-gradient(ellipse_at_75%_0%,rgb(108_141_166/0.4),transparent_62%)]" : "bg-[radial-gradient(ellipse_at_75%_0%,rgb(201_109_57/0.5),transparent_62%)]"}`}>
-          {scenes[slug] && <Scene name={scenes[slug]} />}
-          <div className="absolute inset-0 bg-[linear-gradient(rgb(8_9_11/0.7),rgb(8_9_11/0.5)_40%,#08090b)]" />
+      <header data-score={p.scene} className="relative flex min-h-svh flex-col justify-between gap-10 bg-black film:sticky film:top-0 max-sm:gap-6">
+        <OpeningShot name={p.scene} />
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgb(0_0_0/0.7),transparent_34%,transparent_40%,rgb(0_0_0/0.9))]" />
+        <div className="shell relative pt-24 lg:pt-28">
+          <TransitionLink href="/#projects" className="wire inline-flex items-center gap-2 font-head font-medium"><ArrowLeft size={16} aria-hidden="true" />All projects</TransitionLink>
         </div>
-        <div className="shell relative pt-32 lg:pt-40">
-          <div className="flex items-center justify-between gap-6"><TransitionLink href="/#projects" className="wire inline-flex items-center gap-2 font-head font-medium"><ArrowLeft size={16} aria-hidden="true" />All projects</TransitionLink><StatusTag status={p.status} /></div>
-          <div className="mt-12 flex items-end justify-between gap-8 lg:mt-20">
-            <SplitHeading as="h1" className="font-head text-[clamp(2.7rem,11.5vw,13.5rem)] leading-[0.84] font-medium tracking-[-0.065em]">{p.title}</SplitHeading>
-            <p aria-hidden="true" className="numeral text-[clamp(4rem,11vw,13rem)] text-ink/45 max-md:hidden">{String(projects.indexOf(p) + 1).padStart(2, "0")}</p>
-          </div>
-          <div className="mt-10 grid gap-x-12 gap-y-8 lg:mt-14 lg:grid-cols-12">
-            <p className="font-head text-[clamp(1.6rem,2.8vw,3rem)] leading-[1.05] font-medium tracking-[-0.035em] text-balance lg:col-span-5">{p.tagline}</p>
-            <div className="lg:col-span-6 lg:col-start-7">
-              <p className="text-lg leading-relaxed">{p.description}</p>
-              {p.statusNote && <p className="mt-4 leading-relaxed text-ink/85">{p.statusNote}</p>}
-              <p className="mt-4 text-ink/85">{p.category}, {p.year}</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                {p.live && <a href={p.live} target="_blank" rel="noreferrer" className="btn btn-solid">Open live site<ArrowUpRight size={16} aria-hidden="true" /></a>}
-                <a href={p.repo} target="_blank" rel="noreferrer" className="btn btn-line">View source<ArrowUpRight size={16} aria-hidden="true" /></a>
-              </div>
+        <div className="shell relative pb-10 lg:pb-14">
+          <p className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1 lg:mb-6"><span>{p.category}, {p.year}</span><StatusTag status={p.status} /></p>
+          <SplitHeading as="h1" className="font-head text-[clamp(2.7rem,11.5vw,13.5rem)] leading-[0.84] font-medium tracking-[-0.065em]">{p.title}</SplitHeading>
+          <div className="mt-6 grid gap-x-12 gap-y-6 lg:mt-10 lg:grid-cols-[1fr_auto] lg:items-end">
+            <p className="max-w-[24em] font-head text-[clamp(1.4rem,2.2vw,2.4rem)] leading-[1.1] font-medium tracking-[-0.03em] text-balance">{p.tagline}</p>
+            <div className="flex flex-wrap gap-3">
+              {p.live && <a href={p.live} target="_blank" rel="noreferrer" className="btn btn-solid">Open live site<ArrowUpRight size={16} aria-hidden="true" /></a>}
+              <a href={p.repo} target="_blank" rel="noreferrer" className="btn btn-line">View source<ArrowUpRight size={16} aria-hidden="true" /></a>
             </div>
           </div>
-          <figure className="mt-16 lg:mt-24">
-            <Aperture drift={0} className="frame"><Image src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} sizes="100vw" quality={82} priority className="h-auto w-full" /></Aperture>
-            <figcaption className="mt-4 text-sm text-mute">{p.cover.caption}</figcaption>
-          </figure>
         </div>
       </header>
+
+      <div className="sheet">
+      <section aria-label="Overview" className="shell pt-20 lg:pt-32">
+        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-12">
+          <p className="font-head text-[clamp(1.35rem,2.1vw,2.2rem)] leading-[1.25] tracking-[-0.02em] lg:col-span-8">{p.description}</p>
+          {p.statusNote && <p className="leading-relaxed text-ink/85 lg:col-span-3 lg:col-start-10">{p.statusNote}</p>}
+        </div>
+        <figure className="mt-16 lg:mt-24">
+          <StandUp><div className="frame"><Image src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} sizes="100vw" quality={82} className="h-auto w-full" /></div></StandUp>
+          <figcaption className="mt-4 text-sm text-mute">{p.cover.caption}</figcaption>
+        </figure>
+      </section>
 
       <section aria-label="Problem and solution" className="shell grid gap-16 py-28 lg:grid-cols-2 lg:gap-24 lg:py-44">
         <div><h2 className="lead text-mute">The problem</h2><ReadAlong className="mt-6 font-head text-[clamp(1.35rem,2.1vw,2.2rem)] leading-[1.25] tracking-[-0.02em]">{p.problem}</ReadAlong></div>
@@ -118,10 +117,17 @@ export default async function ProjectPage({ params }: Props) {
       {p.shots.length > 0 && (
         <section aria-labelledby="screens" className="shell pb-24 lg:pb-36">
           <SplitHeading id="screens" className="text-[clamp(2.4rem,5vw,5.5rem)] leading-[0.92] font-medium tracking-[-0.05em]">Screens</SplitHeading>
-          <div className="mt-12 grid gap-x-8 gap-y-14 lg:grid-cols-2">
-            {wide.map((s, i) => <Figure key={s.src} shot={s} className={i === 0 && wide.length % 2 ? "lg:col-span-2" : ""} sizes={i === 0 && wide.length % 2 ? "92vw" : "(min-width: 1024px) 46vw, 92vw"} />)}
-          </div>
-          {phones.length > 0 && <div className="mt-14 flex flex-wrap gap-8">{phones.map((s) => <Figure key={s.src} shot={s} className="w-full max-w-72" sizes="18rem" />)}</div>}
+          {phones.length > 0 ? (
+            /* Two rows of wide pictures are as high as one phone, so the phones stand next to them. The widths make both ends meet. */
+            <div className={`mt-12 grid gap-x-8 gap-y-14 ${phones.length > 1 ? "lg:grid-cols-[1.4fr_1fr_1fr]" : "lg:grid-cols-[1.48fr_1.48fr_1fr]"}`}>
+              {phones.map((s, i) => <Figure key={s.src} shot={s} className={`max-lg:order-1 max-lg:max-w-72 lg:row-span-2 lg:row-start-1 ${phones.length > 1 && i === 0 ? "lg:col-start-2" : "lg:col-start-3"}`} sizes="(min-width: 1024px) 27vw, 18rem" />)}
+              {wide.map((s) => <Figure key={s.src} shot={s} className={phones.length > 1 ? "lg:col-start-1" : ""} sizes="(min-width: 1024px) 38vw, 92vw" />)}
+            </div>
+          ) : (
+            <div className="mt-12 grid gap-x-8 gap-y-14 lg:grid-cols-2">
+              {wide.map((s, i) => <Figure key={s.src} shot={s} className={i === 0 && wide.length % 2 ? "lg:col-span-2" : ""} sizes={i === 0 && wide.length % 2 ? "92vw" : "(min-width: 1024px) 46vw, 92vw"} />)}
+            </div>
+          )}
         </section>
       )}
 
@@ -138,13 +144,17 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       </section>
 
-      <TransitionLink href={`/projects/${next.slug}`} data-cursor="view" className="group relative block overflow-hidden border-t border-line">
-        <Image src={next.cover.src} alt="" width={next.cover.width} height={next.cover.height} sizes="100vw" className="absolute inset-0 h-full w-full object-cover object-top opacity-20 transition-[opacity,scale] duration-1000 group-hover:scale-105 group-hover:opacity-35" />
-        <div className="shell relative py-24 lg:py-36">
-          <p className="text-mute">Next project</p>
-          <p className="mt-3 flex items-center justify-between gap-6 font-head text-[clamp(2.4rem,8vw,8rem)] leading-none font-medium tracking-[-0.06em]">{next.title}<ArrowRight aria-hidden="true" className="size-[0.7em] shrink-0 text-amber transition-transform duration-700 group-hover:translate-x-4" strokeWidth={1.25} /></p>
+      <TransitionLink href={`/projects/${next.slug}`} data-cursor="view" className="group relative flex min-h-[80svh] flex-col justify-end overflow-hidden bg-black">
+        <div aria-hidden="true" className="absolute inset-0 transition-[scale] duration-[1.6s] ease-out group-hover:scale-105"><Scene name={next.scene} /></div>
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(#08090b,rgb(0_0_0/0.1)_35%,rgb(0_0_0/0.75))]" />
+        <div className="shell relative pt-40 pb-12 lg:pb-16">
+          <p className="lead">Next project</p>
+          <p className="mt-2 flex items-center justify-between gap-6 font-head text-[clamp(2.4rem,10vw,12rem)] leading-[0.9] font-medium tracking-[-0.06em]">{next.title}<ArrowRight aria-hidden="true" className="size-[0.6em] shrink-0 transition-transform duration-700 group-hover:translate-x-4" strokeWidth={1.25} /></p>
         </div>
       </TransitionLink>
+      </div>
     </main>
+    <Footer />
+    </>
   );
 }

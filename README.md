@@ -1,18 +1,24 @@
 # Purvajit Patil: portfolio
 
-A personal portfolio set in one long night: a full-screen film, huge type, four projects shown in their own scenes, a gallery you can throw, and nine case studies.
+A portfolio as a film you scroll through. Every scene fills the screen, the camera moves with the scroll, and the next scene opens on top of the last one. Four projects have a scene of their own, all nine have a case study, and projects, resume and contact stay one click away.
 
 How it was designed: [reference analysis](docs/reference-analysis.md) and [visual analysis](docs/visual-analysis.md). How it was checked: [TESTING.md](TESTING.md).
 
 `Next.js 16` `React 19` `TypeScript` `Tailwind CSS 4` `GSAP` `Lenis` `Lucide`
 
-| Hero | Projects |
+| Opening | Second shot: the camera pulls back |
 |---|---|
-| ![Hero with the name over a rainy amber city](screenshots/hero.jpg) | ![Large project showcase](screenshots/projects.jpg) |
+| ![The name Purvajit Patil in an orange desert, a figure in a long coat standing in front of it](screenshots/hero.jpg) | ![Building intelligent digital experiences, the same figure small under huge ruins](screenshots/introduction.jpg) |
+
+| A project in its scene | Closing |
+|---|---|
+| ![WeatherGPT, large and phone-sized, over a city in a storm](screenshots/projects.jpg) | ![The name again, behind a figure seen from close up](screenshots/closing.jpg) |
 
 | Project page | Phone |
 |---|---|
-| ![Project page of WeatherGPT](screenshots/project.jpg) | <img src="screenshots/mobile.jpg" alt="Hero on a phone" width="240"> |
+| ![Project page of WeatherGPT](screenshots/project.jpg) | <img src="screenshots/mobile.jpg" alt="Opening on a phone" width="240"> |
+
+More scenes are in [screenshots](screenshots).
 
 ## Run it
 
@@ -27,7 +33,7 @@ npm run dev        # http://localhost:3000
 |---|---|
 | `npm run build`, `npm start` | Production build, and a server for it |
 | `npm run lint`, `npm run typecheck` | Code checks |
-| `npm test` | 29 browser checks against a running production build, see [TESTING.md](TESTING.md) |
+| `npm test` | 50 browser checks against a running production build, see [TESTING.md](TESTING.md) |
 | `node scripts/render-assets.mjs` | Makes `public/resume.pdf` and the social preview again |
 
 `npm test` and the asset script need a browser: run `npx playwright install chromium` once, or set `CHROMIUM_PATH`.
@@ -49,7 +55,9 @@ Copy `.env.example` to `.env.local`. On a host, set the same names in its dashbo
 | Name, texts, links, email | `src/data/profile.ts` |
 | Projects, their pages and the gallery | `src/data/projects.ts`, pictures in `public/images/projects/` |
 | Technologies and favorite tools | `src/data/technologies.ts` |
-| Background pictures and films | `src/data/media.ts` and `public/media/original/` |
+| Menu and chapters | `src/data/navigation.ts` |
+| Pictures and films, and what the camera moves towards | `src/data/media.ts` and `public/media/original/` |
+| Which projects have a scene, and how it opens | `src/components/projects/Projects.tsx` |
 | Resume | `resume/resume.html`, then the asset script. Or replace `public/resume.pdf` |
 
 A new entry in `projects.ts` gets its own page, sitemap entry and preview.
@@ -58,26 +66,45 @@ A new entry in `projects.ts` gets its own page, sitemap entry and preview.
 
 ```
 src/app            pages, contact endpoint, sitemap, robots, global styles
-src/components     one folder per section, plus effects/ for motion, films, cursor and page transitions
+src/components     one folder per section, and
+  effects/         scenes (Act, Backdrop), pictures and films (Scene), text effects, cursor, page transition
+  loader/          boot screen
+  navigation/      menu, chapter bar, sound button
 src/data           all content, typed
-src/hooks          useMotion (scoped, reverted GSAP), useFilm (lazy, pausable loops), useActiveSection
-src/lib            GSAP setup, boot state, scrolling, contact rules
+src/hooks          useMotion (scoped, reverted GSAP), useFilm (films that load late and can be paused), useSound, useActiveSection
+src/lib            camera, cuts, figure in front of the type, sound, scrolling, keeping the place, boot, contact rules
 docs               design analysis
 tests/run.mjs      browser checks
 ```
 
-## How the motion works
+## How the film works
 
-- **GSAP** does everything: ScrollTrigger, SplitText, and Draggable with inertia, which loads only for the gallery. **Lenis** smooths the scroll on devices with a mouse; touch keeps its own.
-- `useMotion` builds an animation when its section is near the screen and removes it on unmount. Content is visible without JavaScript.
-- **One motif**: a slit of light that opens. The loader, the page transition and every large picture use it.
-- **Reduced motion** turns off the boot screen, the films, parallax and text effects.
-- The **boot counter** follows real work: page, fonts and the first picture. It ends after about 3 seconds at the latest, can be skipped, and shows once per visit.
-- **Films** are muted, load shortly before they are needed and play only while visible. One button pauses all of them. The still picture stays if a film cannot load or data saver is on.
+- **Scenes.** `Act` holds the screen while a GSAP timeline moves the camera and the text. The timeline is counted in screens of scrolling, so it reads like a shot list. `Backdrop` is a place that stays while ordinary content scrolls over it: the project list, the favorite tools and contact.
+- **Cuts.** The next scene lies on top of the last one and opens as a slit, a shutter, an iris or a dissolve (`src/lib/cut.ts`).
+- **Camera.** `media.ts` says for each picture what the camera moves towards. The second shot begins on the figure of the first, in the same place and size, and pulls back.
+- **The figure in front of the name.** The opening and the closing have a second layer with only the figure: a transparent still, then a second film whose white ground a few lines of WebGL take away. Browsers do not share a video format with transparency.
+- **Films** are muted, load shortly before they are needed, play only in the scene on the screen, and one button pauses them all. Large screens get larger files, and the lighter ones when a film has to wait for its data. Phones held upright have their own cut of the opening, the second shot and the closing.
+- **Stills first.** Without a graphics card, on a very slow line or with a data saver, the pictures stand still until somebody presses play. The choice lasts as long as the tab.
+- **Chapters.** The bar along the bottom edge shows how far the film has run, and opens each chapter.
+- **Sound** is an original score made in the browser (`src/lib/sound.ts`): a chord for each scene, a deep swell on each cut, and wind that follows the scroll. It is off until somebody turns it on.
+- **Boot screen.** Its counter follows real work: the fonts, the first picture, the page. It ends after about four seconds at the latest, can be skipped, and shows once per visit.
+- **The place is kept** when the window changes, a phone is turned or the page is loaded again.
+- **Without the film.** With reduced motion, without JavaScript, and in windows lower than 520 px, the same content is a row of ordinary sections. Visitors whose device asks for less motion can still start the film version on the first screen.
+
+Lenis smooths the scroll on devices with a mouse. Touch keeps its own.
 
 ## Pictures and films
 
-Everything in `public/media/original/` was made for this site: the scenes with an AI image tool in Figma, the hero film from one of them with traffic, haze, rain, wet floor and camera added in code. No film footage is in the repository. Project screenshots come from the project repositories.
+Everything in `public/media/original/` was made for this site. The scenes began as pictures from an AI image tool. Code then extended and combined them and set them in motion: dust, rain, water, lights, a coat in the wind. The films are loops of 7 to 10 seconds. No film footage is in the repository.
+
+| File | Holds |
+|---|---|
+| `name.webp`, `name.mp4` | The still, and the loop that takes its place |
+| `name-1440p.mp4` | A larger loop for large screens |
+| `name-m.webp`, `name-m.mp4` | The cut for phones held upright |
+| `name-front.webp`, `name-front.mp4` | Only the figure |
+
+Pictures of WeatherGPT, TERVI, UE-Trust, Smart Resort 360, TDC Matchmaker and ProResumeBuilder were taken from the running projects. Those of Velora AI, RideUp and Pier Studio come from their repositories.
 
 `NEXT_PUBLIC_MEDIA_SET=preview` reads the same file names from `public/media/preview/` instead. That folder is git-ignored and meant for private mock-ups with other footage. Do not deploy it, unless you own the rights to what is in it.
 

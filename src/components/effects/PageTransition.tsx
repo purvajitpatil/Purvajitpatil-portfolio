@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap, motion, ScrollTrigger } from "@/lib/gsap";
 import { pauseScroll, scrollToTarget } from "@/lib/scroll";
 
 const Go = createContext<(href: string) => void>(() => {});
@@ -45,7 +45,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
     }
     if (pending.current) return;
     pending.current = { hash: url.hash };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!matchMedia(motion).matches) {
       router.push(href, { scroll: false });
       return;
     }

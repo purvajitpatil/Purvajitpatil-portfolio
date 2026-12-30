@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { gsap, motionPointer } from "@/lib/gsap";
 
-const TEXT: Record<string, string> = { view: "View", drag: "Drag" };
+const TEXT: Record<string, string> = { view: "View", drag: "Drag", open: "Open" };
 
 /** Desktop only. States: default, link, project preview and dragging. */
 export function Cursor() {

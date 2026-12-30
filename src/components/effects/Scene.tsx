@@ -1,22 +1,151 @@
 "use client";
-import Image from "next/image";
-import { useRef } from "react";
-import { scene, type SceneName } from "@/data/media";
-import { useFilm } from "@/hooks/useFilm";
+import { getImageProps } from "next/image";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { PHONE, scene, type SceneName } from "@/data/media";
+import { setLive, spareMachine, useFilm, wantsUhd } from "@/hooks/useFilm";
+import { useMotion } from "@/hooks/useMotion";
+import { origin } from "@/lib/camera";
+import { cutout } from "@/lib/cutout";
+import { film, gsap, motion, ScrollTrigger } from "@/lib/gsap";
 
-/** A still picture that turns into a muted loop when it comes on screen. Fills its positioned parent. */
-export function Scene({ name, alt = "", sizes = "100vw" }: { name: SceneName; alt?: string; sizes?: string }) {
-  const s = scene(name);
+const onPhone = () => matchMedia(PHONE).matches;
+const crop = (name: SceneName) => { const { focus, phone } = scene(name); const [x, y] = focus.split(" "); return { "--fx": x, "--fy": y, "--tall": phone && "50% 0" } as CSSProperties; };
+
+/** getImageProps is how next/image works with one picture for wide and another for tall screens. */
+function Still({ name, wide, tall, alt = "", eager, poster, className = "" }: { name: SceneName; wide: string; tall?: string; alt?: string; eager?: boolean; poster?: boolean; className?: string }) {
+  const common = { alt, quality: 90, ...(eager ? { loading: "eager" as const } : {}), ...(poster ? { fetchPriority: "high" as const } : {}) };
+  /* A 16:9 picture that covers a tall screen is wider than the screen. */
+  const { props: { srcSet, sizes, ...img } } = getImageProps({ ...common, sizes: "(max-width: 640px) 60vh, max(100vw, 178vh)", src: wide, width: 3840, height: 2160 });
+  const phone = tall && getImageProps({ ...common, sizes: "100vw", src: tall, width: 1080, height: 2160 }).props;
   return (
-    <>
-      <Image src={s.poster} alt={alt} fill sizes={sizes} className="object-cover" style={{ objectPosition: s.focus }} />
-      {s.video && <Film src={s.film} focus={s.focus} />}
-    </>
+    <picture>
+      {phone && <source media={PHONE} srcSet={phone.srcSet ?? phone.src} sizes="100vw" />}
+      <img {...img} alt={alt} srcSet={srcSet} sizes={sizes} data-hero-poster={poster || undefined} style={crop(name)} className={`scene-media ${className}`} />
+    </picture>
   );
 }
 
-function Film({ src, focus }: { src: string; focus: string }) {
+/**
+ * A still picture that turns into a muted loop when it comes on screen. Fills its positioned parent.
+ * Phones held upright get their own cut where there is one, large screens get a larger file.
+ */
+export function Scene({ name, alt = "", eager = false }: { name: SceneName; alt?: string; eager?: boolean }) {
+  const s = scene(name);
+  return (
+    <Box name={name} filled>
+      <Still name={name} wide={s.still.wide} tall={s.still.phone} alt={alt} eager={eager} poster={eager} />
+      {s.video && <Loop name={name} />}
+    </Box>
+  );
+}
+
+function Loop({ name }: { name: SceneName }) {
+  const { loop, once, front } = scene(name);
   const video = useRef<HTMLVideoElement>(null);
-  const playing = useFilm(video, () => src);
-  return <video ref={video} muted loop playsInline preload="none" tabIndex={-1} aria-hidden="true" style={{ objectPosition: focus }} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${playing ? "opacity-100" : "opacity-0"}`} />;
+  const playing = useFilm(video, () => (loop.phone && onPhone() ? loop.phone : loop.uhd && wantsUhd() ? loop.uhd : loop.wide));
+  /* A film with a figure in front waits until the figure moves too. */
+  const seen = !playing ? "opacity-0" : front ? "opacity-0 in-data-figure:opacity-100" : "opacity-100";
+  return <video ref={video} muted loop={!once} playsInline preload="none" tabIndex={-1} aria-hidden="true" style={crop(name)} className={`scene-media transition-opacity duration-700 ${seen}`} />;
+}
+
+/**
+ * The figure of a scene once more, in front of the type. First as a still with a transparent ground. When the films play,
+ * it is cut out of a second film that is white around it. The scene carries data-figure from then on:
+ * "film", or "none" where it cannot be drawn. There the type simply stands in front of the figure.
+ */
+export function Front({ name, eager }: { name: SceneName; eager?: boolean }) {
+  const s = scene(name);
+  const video = useRef<HTMLVideoElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const pen = useRef<ReturnType<typeof cutout>>(undefined);
+  const playing = useFilm(video, () => (s.phone && onPhone() ? s.figure.phone : s.figure.uhd && wantsUhd() ? s.figure.uhd : s.figure.wide));
+
+  /* Where the figure cannot be drawn, or only slowly, the stills come first. */
+  const prepare = () => {
+    pen.current ??= canvas.current && "requestVideoFrameCallback" in HTMLVideoElement.prototype ? cutout(canvas.current) : undefined;
+    if (!pen.current || pen.current.slow) spareMachine();
+    return pen.current?.draw;
+  };
+  /* The first scene has to know before its films are loaded. */
+  useEffect(() => { if (eager && matchMedia(motion).matches) prepare(); }, [eager]);
+
+  useEffect(() => {
+    const v = video.current;
+    const stage = v?.closest<HTMLElement>(".act-stage");
+    if (!playing || !v || !stage) return;
+    const draw = prepare();
+    if (!draw) {
+      const show = () => { if (!v.paused) stage.dataset.figure = "none"; };
+      show();
+      v.addEventListener("playing", show);
+      return () => { v.removeEventListener("playing", show); delete stage.dataset.figure; };
+    }
+    /* Both films must show the same moment, or the figure gets a double edge. They are equally long. */
+    const main = stage.querySelector<HTMLVideoElement>("video:not([data-front])");
+    const behind = () => { const gap = main ? main.currentTime - v.currentTime : 0; return Math.abs(gap) > v.duration / 2 ? gap - Math.sign(gap) * v.duration : gap; };
+    const speed = (film: HTMLVideoElement, rate: number) => { if (film.playbackRate !== rate) film.playbackRate = rate; };
+    /* A small gap closes by speed. When it is large, the film that is ahead stands still: a jump costs a slow machine more time than it saves. */
+    const timer = main ? setInterval(() => {
+      if (v.paused || main.paused) return;
+      const gap = behind(), far = Math.abs(gap) > 0.25;
+      speed(main, far && gap > 0 ? 0 : 1);
+      speed(v, !far ? 1 + Math.round(gap * 20) / 10 : gap < 0 ? 0 : 1);
+    }, 200) : undefined;
+    let request = 0, frames = 0, spent = 0;
+    const next = () => { request = v.requestVideoFrameCallback(frame); };
+    const frame = () => {
+      const start = performance.now();
+      draw(v);
+      /* Both layers change from still to film together. */
+      if (stage.dataset.figure !== "film" && (!main || (main.readyState > 2 && !main.paused && Math.abs(behind()) < 0.12))) stage.dataset.figure = "film";
+      /* The first drawing also prepares the card, so it does not count. */
+      if (frames) spent += performance.now() - start;
+      if (++frames === 6 && spent / 5 > 12) { spareMachine(); if (v.paused) delete stage.dataset.figure; }
+      next();
+    };
+    next();
+    /* A film can get another file: a phone is turned, or the line is slow. Until that one plays, the stills are there. */
+    const again = () => { delete stage.dataset.figure; };
+    const films = main ? [main, v] : [v];
+    films.forEach((film) => film.addEventListener("emptied", again));
+    return () => { v.cancelVideoFrameCallback(request); clearInterval(timer); films.forEach((film) => { speed(film, 1); film.removeEventListener("emptied", again); }); delete stage.dataset.figure; };
+  }, [playing]);
+
+  if (!s.front) return null;
+  return (
+    <Box name={name}>
+      <Still name={name} wide={s.figure.still} tall={s.phone && s.figure.stillPhone} eager={eager} className="in-data-figure:opacity-0" />
+      <video ref={video} data-front muted loop playsInline preload="none" tabIndex={-1} aria-hidden="true" className="scene-media opacity-0" />
+      <canvas ref={canvas} style={crop(name)} className="scene-media opacity-0 in-data-[figure=film]:opacity-100" />
+    </Box>
+  );
+}
+
+/** Places a picture whose frame is wider than its shot. Until it has arrived, the box has its colours. */
+function Box({ name, filled, children }: { name: SceneName; filled?: boolean; children: ReactNode }) {
+  const { box = { size: 1, x: 0, y: 0 }, tone } = scene(name);
+  const style = { "--s": `${box.size * 100}%`, "--l": `${box.x * 100}%`, "--t": `${box.y * 100}%`, background: filled && `linear-gradient(${tone.join()})` };
+  return <div className="scene-box" style={style as CSSProperties}>{children}</div>;
+}
+
+/** The camera: everything inside moves together. */
+export const Camera = ({ children }: { children: ReactNode }) => <div data-cam aria-hidden="true" className="pointer-events-none absolute inset-0">{children}</div>;
+
+/** The first shot of a project page. It settles when the page opens, and moves in as the page scrolls over it. */
+export function OpeningShot({ name }: { name: SceneName }) {
+  const root = useRef<HTMLDivElement>(null);
+  useMotion(root, (mm, el) => {
+    mm.add(motion, () => {
+      const at = () => origin(name, el);
+      gsap.from("[data-lens]", { scale: 1.3, transformOrigin: at, duration: 2.8 });
+      gsap.to("[data-cam]", { scale: 1.6, transformOrigin: at, ease: "none", scrollTrigger: { trigger: el, start: 0, end: () => innerHeight * 1.1, scrub: 0.6, invalidateOnRefresh: true } });
+    });
+    /* The page covers the first shot after one screen. */
+    mm.add(film, () => {
+      const live = ScrollTrigger.create({ trigger: el, start: -1, end: () => innerHeight * 1.05, onToggle: (self) => setLive(el, self.isActive) });
+      setLive(el, live.isActive);
+      return () => setLive(el, null);
+    });
+  });
+  return <div ref={root} className="backdrop-stage overflow-clip"><Camera><div data-lens className="absolute inset-0"><Scene name={name} eager /></div></Camera></div>;
 }

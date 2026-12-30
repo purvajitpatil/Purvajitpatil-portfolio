@@ -1,21 +1,17 @@
-import { Rise, SplitHeading } from "@/components/effects/Motion";
+import { Backdrop } from "@/components/effects/Backdrop";
 import { ProjectIndex } from "./ProjectIndex";
-import { WorkPair } from "./WorkPair";
-import { WorkTervi } from "./WorkTervi";
-import { WorkWeather } from "./WorkWeather";
+import { Opener, Work } from "./Work";
 
 export function Projects() {
   return (
-    <section id="projects" tabIndex={-1} aria-labelledby="projects-title" className="relative z-10 overflow-clip bg-void outline-none">
-      <div className="shell grid items-end gap-x-12 gap-y-6 pt-10 pb-14 lg:grid-cols-12 lg:pb-20">
-        <SplitHeading id="projects-title" className="headline lg:col-span-9">Selected<br />works.</SplitHeading>
-        <Rise className="lg:col-span-3 lg:pb-3"><p className="lead text-ink/85">A collection of ideas, experiments and digital products.</p><p className="mt-3 text-mute">Nine projects, all with public code. Three have a live site.</p></Rise>
-      </div>
-      <div className="space-y-32 lg:space-y-52">
-        <WorkWeather />
-        <WorkTervi />
-        <WorkPair />
-        <div className="shell pb-28 lg:pb-44"><ProjectIndex /></div>
+    <section id="projects" tabIndex={-1} aria-labelledby="projects-title" className="scenes outline-none">
+      <Opener />
+      <Work slug="weathergpt" number="01" scene="weather" cut="iris" phone="mobile" />
+      <Work slug="tervi" number="02" scene="finance" cut="iris" side="right" />
+      <Work slug="ue-trust" number="03" scene="trust" cut="shutter" />
+      <Work slug="smart-resort-360" number="04" scene="resort" cut="slit" side="right" phone="guest-assistant" />
+      <div data-score="records" className="scenes">
+        <Backdrop name="records" cut="shutter" tail={1.3} shade="bg-[linear-gradient(#000,rgb(8_5_2/0.72)_25%,rgb(8_5_2/0.74)_70%,#000)] lg:bg-[linear-gradient(#000,rgb(8_5_2/0.45)_25%,rgb(8_5_2/0.6)_70%,#000)]"><div className="shell flex min-h-svh flex-col justify-center py-28"><ProjectIndex /></div></Backdrop>
       </div>
     </section>
   );

@@ -3,7 +3,6 @@ import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { Cursor } from "@/components/effects/Cursor";
 import { PageTransition } from "@/components/effects/PageTransition";
 import { SmoothScroll } from "@/components/effects/SmoothScroll";
-import { Footer } from "@/components/footer/Footer";
 import { Navbar } from "@/components/navigation/Navbar";
 import { profile, socials } from "@/data/profile";
 import { bootScript } from "@/lib/boot";
@@ -48,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning className={`${inter.variable} ${grotesk.variable} ${mono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
-        <noscript><style>{".boot{display:none}"}</style></noscript>
+        <noscript><style>{".boot,video{display:none}"}</style></noscript>
       </head>
       <body>
         <a href="#main" className="label fixed top-3 left-3 z-[80] -translate-y-20 bg-amber px-4 py-3 text-void focus:translate-y-0">Skip to content</a>
@@ -56,7 +55,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PageTransition>
           <Navbar />
           {children}
-          <Footer />
         </PageTransition>
         <div className="grain" aria-hidden="true" />
         <Cursor />

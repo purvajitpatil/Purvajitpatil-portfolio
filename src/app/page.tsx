@@ -1,9 +1,11 @@
 import { About } from "@/components/about/About";
 import { Contact } from "@/components/contact/Contact";
+import { Footer } from "@/components/footer/Footer";
 import { Gallery } from "@/components/gallery/Gallery";
+import { Gate } from "@/components/hero/Gate";
 import { Hero } from "@/components/hero/Hero";
 import { Boot } from "@/components/loader/Boot";
-import { SectionRail } from "@/components/navigation/SectionRail";
+import { Chapters } from "@/components/navigation/Chapters";
 import { Projects } from "@/components/projects/Projects";
 import { Resume } from "@/components/resume/Resume";
 import { Technologies } from "@/components/technologies/Technologies";
@@ -13,9 +15,10 @@ export default function Home() {
   return (
     <>
       <Boot />
-      <SectionRail />
+      <Chapters />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
+        <Gate />
         <About />
         <Projects />
         <Resume />
@@ -24,6 +27,7 @@ export default function Home() {
         <Tools />
         <Contact />
       </main>
+      <Footer cut="slit" />
     </>
   );
 }

@@ -2,6 +2,7 @@
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { TransitionLink } from "@/components/effects/PageTransition";
+import { SoundToggle } from "@/components/navigation/SoundToggle";
 import { navigation } from "@/data/navigation";
 import { profile, socials } from "@/data/profile";
 import { useActiveSection } from "@/hooks/useActiveSection";
@@ -46,17 +47,18 @@ export function Navbar() {
     <header className={`fixed inset-x-0 top-0 z-50 transition-[transform,background-color,backdrop-filter] duration-500 focus-within:translate-y-0 ${hidden ? "-translate-y-full" : ""} ${solid ? "bg-void/80 backdrop-blur-xl" : ""}`}>
       <nav aria-label="Main" className="shell flex h-16 items-center justify-between gap-6 lg:h-20">
         <TransitionLink href="/" data-nav-item className="font-head text-base font-medium tracking-tight uppercase lg:text-lg">{mark}</TransitionLink>
-        <div className="flex items-center gap-9">
+        <div className="flex items-center gap-5 lg:gap-9">
           <ul className="hidden items-center gap-9 lg:flex">
             {navigation.map(({ label, href }) => (
               <li key={href} data-nav-item>
-                <TransitionLink href={href} aria-current={active === href.slice(2) ? "location" : undefined} className="group relative py-3 font-head text-sm font-medium text-ink/85 uppercase transition-colors hover:text-ink">
+                <TransitionLink href={href} aria-current={active === href.slice(2) ? "location" : undefined} className="group relative py-3 font-head text-sm font-medium uppercase">
                   {label}
                   <span className="absolute inset-x-0 bottom-1.5 h-px origin-left scale-x-0 bg-amber transition-transform duration-500 group-hover:scale-x-100 group-aria-[current]:scale-x-100" />
                 </TransitionLink>
               </li>
             ))}
           </ul>
+          <SoundToggle />
           <TransitionLink href="/#contact" data-nav-item className="btn btn-line min-h-11 px-5 max-sm:hidden">Let&rsquo;s connect.<ArrowUpRight size={16} aria-hidden="true" /></TransitionLink>
           <button type="button" onClick={open} data-nav-item aria-haspopup="dialog" className="flex min-h-11 items-center gap-2 font-head text-sm font-medium uppercase lg:hidden"><Menu size={20} strokeWidth={1.5} aria-hidden="true" />Menu</button>
         </div>

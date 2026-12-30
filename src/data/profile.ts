@@ -25,6 +25,13 @@ export const about = [
   "My approach combines curiosity, experimentation and continuous learning.",
 ] as const;
 
+/** What a reader can check, next to the words above. */
+export const facts = [
+  { label: "Studying", text: "Information Technology, University of Mumbai, 2024 to 2028" },
+  { label: "Built", text: "Nine projects with public code, three of them live" },
+  { label: "Merged", text: "A documentation fix in MNE-Python, December 2026" },
+] as const;
+
 /** Facts from the GitHub profile, public commit history and linked accounts. */
 export const resume = [
   {

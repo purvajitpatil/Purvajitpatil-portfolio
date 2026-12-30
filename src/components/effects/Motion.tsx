@@ -53,23 +53,26 @@ export function Rise({ children, className, as: Tag = "div", id }: Props) {
   return <Tag ref={ref} id={id} className={className}>{children}</Tag>;
 }
 
-/**
- * The motif of the site: a slit of light in the dark that widens into a picture.
- * The picture inside drifts against the scroll, so it reads as a place behind a window.
- */
-export function Aperture({ children, className = "", drift = 5 }: { children: ReactNode; className?: string; drift?: number }) {
+/** The motif of the site: a slit of light in the dark that widens into a picture. */
+export function Aperture({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useMotion(ref, (mm, el) => {
     mm.add(motion, () => {
-      const inner = el.firstElementChild;
       gsap.timeline({ scrollTrigger: { trigger: el, start: "top 78%", once: true } })
         .fromTo(el, { clipPath: "inset(0% 44% 0% 44%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3, ease: "expo.inOut", clearProps: "clipPath" })
         .fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "none", clearProps: "opacity" }, 0);
-      if (drift) gsap.fromTo(inner, { yPercent: -drift, scale: 1 + drift / 45 }, {
-        yPercent: drift, scale: 1 + drift / 45, ease: "none",
-        scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
-      });
     });
   });
-  return <div ref={ref} className={`relative overflow-hidden ${className}`}><div className="relative h-full w-full">{children}</div></div>;
+  return <div ref={ref} className={`overflow-hidden ${className}`}>{children}</div>;
+}
+
+/** A screen that lies flat in the dark and stands up as it is scrolled into view. */
+export function StandUp({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useMotion(ref, (mm, el) => {
+    mm.add(motion, () => {
+      gsap.from(el.firstElementChild, { rotateX: 42, scale: 0.86, y: 80, transformPerspective: 1400, transformOrigin: "50% 100%", ease: "none", scrollTrigger: { trigger: el, start: "top 100%", end: "top 25%", scrub: 0.6 } });
+    });
+  });
+  return <div ref={ref} className={className}>{children}</div>;
 }
