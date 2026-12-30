@@ -33,7 +33,7 @@ npm run dev        # http://localhost:3000
 |---|---|
 | `npm run build`, `npm start` | Production build, and a server for it |
 | `npm run lint`, `npm run typecheck` | Code checks |
-| `npm test` | 50 browser checks against a running production build, see [TESTING.md](TESTING.md) |
+| `npm test` | 51 browser checks against a running production build, see [TESTING.md](TESTING.md) |
 | `node scripts/render-assets.mjs` | Makes `public/resume.pdf` and the social preview again |
 
 `npm test` and the asset script need a browser: run `npx playwright install chromium` once, or set `CHROMIUM_PATH`.
@@ -103,6 +103,8 @@ Everything in `public/media/original/` was made for this site. The scenes began 
 | `name-1440p.mp4` | A larger loop for large screens |
 | `name-m.webp`, `name-m.mp4` | The cut for phones held upright |
 | `name-front.webp`, `name-front.mp4` | Only the figure |
+
+Convert new films with the colour rules of HD video (BT.709). Otherwise the colours jump when a film takes the place of its still. One of the checks looks for that.
 
 Pictures of WeatherGPT, TERVI, UE-Trust, Smart Resort 360, TDC Matchmaker and ProResumeBuilder were taken from the running projects. Those of Velora AI, RideUp and Pier Studio come from their repositories.
 

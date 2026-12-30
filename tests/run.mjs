@@ -8,6 +8,7 @@
  */
 import assert from "node:assert/strict";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { readdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
@@ -343,6 +344,41 @@ checks["large screens get the larger films, and the lighter ones when they do no
   const slow = await open("/", { never: "**/hero-1440p.mp4" });
   await slow.waitForFunction(() => document.querySelector("video").currentTime > 0.2 && document.querySelector(".act-stage").dataset.figure === "film", null, { timeout: 15000 });
   assert.equal(await file(slow), "hero.mp4");
+};
+/*
+ * Video that was converted with the colour rules of the wrong standard looks right on its own, and jumps when it takes the place of its still.
+ * Blue may be further off: next to strong orange the format cannot hold it exactly, and nobody sees it.
+ */
+checks["every film starts in the colours of its still"] = async () => {
+  const page = await open("/", { films: "off" });
+  const films = (await readdir(new URL("../public/media/original/", import.meta.url))).filter((f) => f.endsWith(".mp4") && !f.includes("front"));
+  assert.ok(films.length > 14);
+  const off = await page.evaluate(async (names) => {
+    const average = (source) => {
+      const canvas = new OffscreenCanvas(96, 96).getContext("2d");
+      canvas.imageSmoothingQuality = "high";
+      canvas.drawImage(source, 0, 0, 96, 96);
+      const { data } = canvas.getImageData(0, 0, 96, 96);
+      return [0, 1, 2].map((channel) => data.reduce((sum, value, i) => (i % 4 === channel ? sum + value : sum), 0) / 96 / 96);
+    };
+    const wrong = [];
+    for (const name of names) {
+      const still = new Image();
+      still.src = `/media/original/${name.replace("-1440p", "").replace("mp4", "webp")}`;
+      const film = document.createElement("video");
+      film.muted = true;
+      film.src = `/media/original/${name}`;
+      await Promise.all([still.decode(), film.play()]);
+      film.pause();
+      await new Promise((done) => { film.onseeked = done; film.currentTime = 0; });
+      const [a, b] = [average(still), average(film)];
+      if (a.some((value, i) => Math.abs(value - b[i]) > [1.5, 1.5, 5][i])) wrong.push(`${name}: still ${a.map(Math.round)}, film ${b.map(Math.round)}`);
+      film.removeAttribute("src");
+      film.load();
+    }
+    return wrong;
+  }, films);
+  assert.deepEqual(off, []);
 };
 checks["on a thin line or with a data saver the stills come first, and play starts the films"] = async () => {
   for (const connection of [{ effectiveType: "3g", downlink: 0.4 }, { effectiveType: "4g", downlink: 10, saveData: true }]) {

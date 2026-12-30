@@ -4,7 +4,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 
 ## Automated checks
 
-50 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass.
+51 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass.
 
 | Area | Checked |
 |---|---|
@@ -12,7 +12,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 | Scenes | On a desktop and a phone, every scene opens fully and rests with its heading on the screen, and every link, button and field can be pressed there. In small windows (1366 × 625, 1024 × 600, 360 × 564) all text of a scene can be read |
 | Place | Another window size, a phone that is turned and a reload keep the place in the film. Coming back to the tab does not move the page. Unknown addresses open at the top |
 | Boot screen | Runs, hands over to the opening, can be skipped |
-| Films | Play, pause, and leave the still when the file is blocked. Only the scene on the screen plays. Phones get their own cut, large screens the larger file, and the lighter one when it does not arrive. The figure stands in front of the name, as a still and as a film. Without a graphics card, on a slow line and with a data saver the stills come first |
+| Films | Play, pause, and leave the still when the file is blocked. Only the scene on the screen plays. Phones get their own cut, large screens the larger file, and the lighter one when it does not arrive. The figure stands in front of the name, as a still and as a film. Every film starts in the colours of its still. Without a graphics card, on a slow line and with a data saver the stills come first |
 | Sound | Silent until somebody presses the button, then on and off |
 | Navigation | All links, the chapter bar, the menu on a phone and in a narrow window, Escape, return to top, page transition, browser back |
 | Projects | All nine pages answer with every section; an unknown address gives 404 |
@@ -51,7 +51,7 @@ Two AI agents reviewed the running film version and its code separately: one as 
 | Senior UI engineer | Resizing, turning a phone and reloading lost the place in the film. An address such as `/#2026` caused an error. The gallery kept its elements in memory after each visit. Long texts did not fit in small windows. Coming back to the browser tab could move the page |
 | Recruiter | Nothing on the first screens could be checked. Each project now states one result, About has three facts, and the closing says "open to internships" with the email address. Product pictures showed empty or half-filled states and were taken again |
 
-Found afterwards while measuring: drawing the figure's film without a graphics card took most of the processor, so such machines now start with the stills. A browser that has just been started underrates its line, so large screens got the smaller films. Both have a check now.
+Found afterwards while measuring: drawing the figure's film without a graphics card took most of the processor, so such machines now start with the stills. A browser that has just been started underrates its line, so large screens got the smaller films. The films had been converted with the colour rules of older video, so orange scenes became about 5 percent brighter when a film took the place of its still. They were rendered again. All three have a check now.
 
 ## Colour balance
 
