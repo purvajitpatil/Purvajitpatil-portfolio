@@ -1,30 +1,64 @@
 # Purvajit Patil: portfolio
 
-A portfolio as a film you scroll through. Every scene fills the screen, the camera moves with the scroll, and the next scene opens on top of the last one. Four projects have a scene of their own, all ten have a case study, and projects, resume and contact stay one click away.
+**[purvajitpatil.vercel.app](https://purvajitpatil.vercel.app)**
 
-How it was designed: [reference analysis](docs/reference-analysis.md) and [visual analysis](docs/visual-analysis.md). How it was checked: [TESTING.md](TESTING.md).
+My portfolio is a film you scroll through. Every scene fills the screen, the camera moves with the scroll, and the next scene opens on top of the last one. I am an IT engineering student looking for an internship in backend, ML infrastructure or applied AI.
 
-`Next.js 16` `React 19` `TypeScript` `Tailwind CSS 4` `GSAP` `Lenis` `Lucide`
+[Watch it](https://purvajitpatil.vercel.app) · [Short version without films](https://purvajitpatil.vercel.app/short) · [Resume (PDF)](https://purvajitpatil.vercel.app/Purvajit-Patil-Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/purvajit-patil-2100b3241/) · [Email](mailto:poorvjeet01@gmail.com)
 
-| Opening | Second shot: the camera pulls back |
+[![The name Purvajit Patil in orange fog, a man in a long coat standing in front of it](screenshots/hero.jpg)](https://purvajitpatil.vercel.app)
+
+`Next.js 16` `React 19` `TypeScript` `Tailwind CSS 4` `GSAP` `Lenis`
+
+## Projects on the site
+
+Each of the four main projects has a page with the method, the results, their limits, code and tests.
+
+| Project | What it does | Result | Built with |
+|---|---|---|---|
+| **[WeatherGPT](https://purvajitpatil.vercel.app/projects/weathergpt)**<br>[Code](https://github.com/purvajitpatil/weathergpt) | A weather app you can ask questions, and that shows where its numbers come from | Corrected temperature forecast: 1.77 °C off on average, 2.01 °C before. Tested at 153 stations that were not used for training | React, TypeScript, Node.js, PostgreSQL |
+| **[TERVI](https://purvajitpatil.vercel.app/projects/tervi)**<br>[Code](https://github.com/purvajitpatil/TERVI-Ai_Basedtradingbot) | Test a trading strategy with virtual money before you believe in it | On 200 random price paths, where nothing can be earned, none of the six strategies shows a profit that stands out from chance | Python, FastAPI, NumPy, TypeScript |
+| **[UE-Trust](https://purvajitpatil.vercel.app/projects/ue-trust)**<br>[Code](https://github.com/purvajitpatil/UE-Trust) | A trust score for every device on a 5G network | Macro F1 of 0.95 against 0.76 for hand-written rules, on simulated devices only | Python, XGBoost, SHAP, Go |
+| **[Smart Resort 360](https://purvajitpatil.vercel.app/projects/smart-resort-360)**<br>[Code](https://github.com/purvajitpatil/smart-resort-360) | Guests ask for something in the app, and it reaches the right person in time | 117 backend tests. In one, the same request is completed eight times at once, and only one try counts | Python, FastAPI, SQLAlchemy, React |
+
+Six smaller ones:
+
+- **[Document Copilot](https://purvajitpatil.vercel.app/projects/document-copilot)** ([code](https://github.com/purvajitpatil/document-copilot)): questions about company filings, answered with the passage behind every claim.
+- **[Velora AI](https://purvajitpatil.vercel.app/projects/velora-ai)** ([code](https://github.com/purvajitpatil/Velora-AI)): sorts invoices, tickets, complaints and leads, and suggests the next step.
+- **[RideUp](https://purvajitpatil.vercel.app/projects/rideup)** ([code](https://github.com/purvajitpatil/rideup)): ride booking with live tracking, where only one driver can take a ride.
+- **[Pier Studio](https://purvajitpatil.vercel.app/projects/pier-studio)** ([code](https://github.com/purvajitpatil/pier-studio)): checks bridge piers against the design code and names the clause.
+- **[TDC Matchmaker](https://purvajitpatil.vercel.app/projects/tdc-matchmaker)** ([code](https://github.com/purvajitpatil/tdc-matchmaker-dashboard)): a dashboard for a matchmaker, with a score that shows its points.
+- **[ProResumeBuilder](https://purvajitpatil.vercel.app/projects/proresumebuilder)** ([code](https://github.com/purvajitpatil/bramhastra-resume-builder)): a resume editor with ten templates and a live preview.
+
+## What it looks like
+
+| A project in its scene | A project page |
 |---|---|
-| ![The name Purvajit Patil in orange fog, a man in a long coat standing in front of it](screenshots/hero.jpg) | ![I build software that shows its work, the same man small under tall towers](screenshots/introduction.jpg) |
+| ![WeatherGPT, large and phone-sized, over hills in low clouds](screenshots/projects.jpg) | ![Project page of WeatherGPT](screenshots/project.jpg) |
 
-| A project in its scene | Closing |
+| Evidence for a result | Closing |
 |---|---|
-| ![WeatherGPT, large and phone-sized, over hills in low clouds](screenshots/projects.jpg) | ![The name again, behind the man seen from close up](screenshots/closing.jpg) |
+| ![Table of test results of UE-Trust with their limits](screenshots/evidence.jpg) | ![The name again, behind the man seen from close up](screenshots/closing.jpg) |
 
-| Project page | Phone |
-|---|---|
-| ![Project page of WeatherGPT](screenshots/project.jpg) | <img src="screenshots/mobile.jpg" alt="Opening on a phone" width="240"> |
+More scenes, also on a phone, are in [screenshots](screenshots).
 
-More scenes are in [screenshots](screenshots).
+## What is in it
+
+- **A film made of real footage.** The shots come from Pexels, share one look and are cut together with the scroll. A button plays the page by itself. [FOOTAGE.md](FOOTAGE.md) names every author.
+- **Light where it can be.** The page needs less than half a megabyte before the first film. Films come in several sizes and formats, and slow devices get smaller ones or stills.
+- **Readable without the film.** The same content works with reduced motion, without JavaScript, with a keyboard, and as a [short version](https://purvajitpatil.vercel.app/short).
+- **A contact form that does not pretend.** It says "delivered" only after the mail service has accepted the message.
+- **60 browser checks** cover layout, scenes, films, links, form and accessibility. [TESTING.md](TESTING.md) also lists what was not tested.
+
+How it is built: [how the site works](docs/how-it-works.md). How it was designed: [reference analysis](docs/reference-analysis.md) and [visual analysis](docs/visual-analysis.md).
 
 ## Run it
 
 You need Node.js 20.9 or later.
 
 ```bash
+git clone -b cinematic-portfolio --depth 1 https://github.com/purvajitpatil/Purvajitpatil-portfolio.git
+cd Purvajitpatil-portfolio
 npm ci
 npm run dev        # http://localhost:3000
 ```
@@ -33,14 +67,16 @@ npm run dev        # http://localhost:3000
 |---|---|
 | `npm run build`, `npm start` | Production build, and a server for it |
 | `npm run lint`, `npm run typecheck` | Code checks |
-| `npm test` | 51 browser checks against a running production build, see [TESTING.md](TESTING.md) |
+| `npm test` | 60 browser checks against a running production build, see [TESTING.md](TESTING.md) |
+| `npm run pictures` | Makes every size of the pictures again after one was changed |
 | `node scripts/render-assets.mjs` | Makes the social preview again |
 
-`npm test` and the asset script need a browser: run `npx playwright install chromium` once, or set `CHROMIUM_PATH`.
+`npm test` and the last script need a browser: run `npx playwright install chromium` once, or set `CHROMIUM_PATH`.
 
-## Settings
+<details>
+<summary><b>Settings</b></summary>
 
-Copy `.env.example` to `.env.local`. On a host, set the same names in its dashboard.
+The site runs without settings. Only the contact form needs one to deliver messages from a copy. To change something, copy `.env.example` to `.env.local`. On a host, set the same names in its dashboard.
 
 | Name | Purpose | Without it |
 |---|---|---|
@@ -49,7 +85,10 @@ Copy `.env.example` to `.env.local`. On a host, set the same names in its dashbo
 | `WEB3FORMS_KEY` | Contact form delivery through [Web3Forms](https://web3forms.com), free for 250 messages a month. The key belongs to a mailbox and is no secret | The live site uses [FormSubmit](https://formsubmit.co), which needs no key but is slow. It delivers after the owner of the mailbox has pressed the link in its first email. Elsewhere the form says that nothing was sent |
 | `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Contact form delivery through [Resend](https://resend.com). The sender needs a domain verified there | One of the services above |
 
-## Change the content
+</details>
+
+<details>
+<summary><b>Change the content</b></summary>
 
 | To change | Edit |
 |---|---|
@@ -65,7 +104,10 @@ Copy `.env.example` to `.env.local`. On a host, set the same names in its dashbo
 
 A new entry in `projects.ts` gets its own page, sitemap entry and preview.
 
-## Structure
+</details>
+
+<details>
+<summary><b>Structure</b></summary>
 
 ```
 src/app            pages, contact endpoint, sitemap, robots, global styles
@@ -76,53 +118,12 @@ src/components     one folder per section, and
 src/data           all content, typed
 src/hooks          useMotion (scoped, reverted GSAP), useFilm (films that load late and can be paused), useSound, useActiveSection
 src/lib            camera, cuts, figure in front of the type, sound, scrolling, keeping the place, boot, contact rules
-docs               design analysis
+docs               design analysis, how the site works
 tests/run.mjs      browser checks
 ```
 
-## How the film works
-
-- **Scenes.** `Act` holds the screen while a GSAP timeline moves the camera and the text. The timeline is counted in screens of scrolling, so it reads like a shot list. `Backdrop` is a place that stays while ordinary content scrolls over it: the project list, the favorite tools and contact.
-- **Cuts.** The next scene lies on top of the last one and opens as a slit, a shutter, an iris or a dissolve (`src/lib/cut.ts`).
-- **Camera.** `media.ts` says for each picture what the camera moves towards. The second shot begins on the figure of the first, in the same place and size, and pulls back.
-- **The figure in front of the name.** The opening and the closing have a second layer with only the figure: a transparent still, then a second film whose white ground a few lines of WebGL take away. Both files are cut to the size of the figure. Browsers do not share a video format with transparency.
-- **Films** are muted, load shortly before they are needed, play only in the scene on the screen, and one button pauses them all. Computers get them in 1440p. 4K comes only after the first films have shown that the screen, the graphics card and the line have room for it. A film that waits for its data or loses pictures is followed by lighter ones, and a page that still does not run smoothly shows its stills. Phones held upright have their own cut of the opening, the second shot and the closing.
-- **Stills first.** Without a graphics card, on a very slow line or with a data saver, the pictures stand still until somebody presses play. The choice lasts as long as the tab.
-- **Smoothness.** Everything that moves is a finished picture that the graphics card only shifts, so the browser paints almost nothing while the page scrolls. The edge of a cut is a frame that grows, not a mask. Scenes are set up in quiet moments (`src/lib/idle.ts`) and drawn shortly before they open.
-- **Watch it as a film.** A button on the first screen runs the page by itself (`src/lib/watch.ts`). It slows down where a scene can be read and stops at any touch, key or turn of the wheel.
-- **Chapters.** The bar along the bottom edge shows how far the film has run, and opens each chapter.
-- **Sound** is an original score made in the browser (`src/lib/sound.ts`): a chord for each scene, a deep swell on each cut, and wind that follows the scroll. It is off until somebody turns it on.
-- **Boot screen.** Its counter follows real work: the fonts, the first picture, the page. It ends after about four seconds at the latest, can be skipped, and shows once per visit.
-- **The place is kept** when the window changes, a phone is turned or the page is loaded again.
-- **Without the film.** With reduced motion, without JavaScript, and in windows lower than 520 px, the same content is a row of ordinary sections. Visitors whose device asks for less motion can still start the film version on the first screen.
-
-Lenis smooths the scroll on devices with a mouse. Touch keeps its own.
-
-## Pictures and films
-
-There are three sets with the same file names. `NEXT_PUBLIC_MEDIA_SET` chooses one when the site is built.
-
-- **`footage`** is what the site shows: real film footage from Pexels in 4K, free to use on a public site. [FOOTAGE.md](FOOTAGE.md) names every video, its author and the license. All shots share one look. In the opening and the second shot, a man was cut out of one film and put into another. Both show him at the same moment, so that he stays exactly as he is while the place around him changes.
-- **`original`** is the first public version, made for this site. The scenes began as pictures from an AI image tool. Code then extended and combined them and set them in motion: dust, rain, water, lights, a coat in the wind. To go back to it, set `NEXT_PUBLIC_MEDIA_SET=original` on the host and deploy again.
-- **`preview`** is git-ignored and meant for private mock-ups with other footage. Do not deploy it, unless you own the rights to what is in it.
-
-Pictures are stored in every width that screens ask for, in `public/pictures/`, so the host does not have to make them while a visitor waits. After a picture in `public/media/footage/`, `public/media/original/` or `public/images/projects/` was added or changed, run `npm run pictures` and commit the result. Once the page has loaded, `src/components/effects/Pictures.tsx` fetches the pictures of the later scenes.
-
-| File | Holds |
-|---|---|
-| `name.webp`, `name.mp4` | The still, and the film that takes its place |
-| `name-1440p.mp4` | The film for computers |
-| `name-av1.mp4`, `name-1440p-av1.mp4`, `name-m-av1.mp4` | The same films as AV1, with about a third of the data, for machines whose graphics chip decodes it |
-| `name-4k.mp4` | The film for strong computers with a large screen |
-| `name-m.webp`, `name-m.mp4` | The cut for phones held upright |
-| `name-figure.webp`, `name-figure.mp4` | Only the figure, cut to its size. `media.ts` says where it is in the whole picture |
-
-Convert new films with the colour rules of HD video (BT.709). Otherwise the colours jump when a film takes the place of its still. One of the checks looks for that.
-
-Pictures of WeatherGPT, TERVI, UE-Trust, Smart Resort 360, TDC Matchmaker and ProResumeBuilder were taken from the running projects. Those of Velora AI, RideUp and Pier Studio come from their repositories. Those of Document Copilot show its real front end with a sample conversation from a stand-in server.
+</details>
 
 ## Deploy
 
-On Vercel, import the repository. `vercel.json` sets the framework to Next.js. Add the settings above and deploy. Any host that runs Node.js works with `npm run build` and `npm start`.
-
-Mind the traffic: a visit that goes through every scene loads up to 21 MB of film on a computer and 16 MB on a phone when the machine decodes AV1. Others load up to 67 MB and 35 MB, and about twice the 67 where 4K is played. The free plan of Vercel includes 100 GB a month (December 2026), which is about 1500 of the heavier visits on computers, or 4700 of the lighter.
+On Vercel, import the repository. `vercel.json` sets the framework to Next.js. Any host that runs Node.js works with `npm run build` and `npm start`. The films cause most of the traffic, see [the numbers](docs/how-it-works.md#traffic).
