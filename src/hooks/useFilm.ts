@@ -57,12 +57,24 @@ export function setLive(stage: HTMLElement, on: boolean | null | undefined) {
   stage.dispatchEvent(new Event("live"));
 }
 
+/** The film of another scene, while it plays. */
+export function running(name?: string) {
+  const film = name && document.querySelector<HTMLVideoElement>(`video[data-film="${name}"]`);
+  return film && !film.paused && film.readyState > 2 ? film : undefined;
+}
+/** By how many seconds a film is behind another one of the same length. Both are loops, so the shorter way counts. */
+export function behind(film: HTMLVideoElement, other: HTMLVideoElement) {
+  const gap = other.currentTime - film.currentTime;
+  return Math.abs(gap) > other.duration / 2 ? gap - Math.sign(gap) * other.duration : gap;
+}
+
 /**
  * Loads a muted film shortly before it is needed, plays it only while it can be seen and lets go of it when it is far away.
  * A film that does not loop rests on its last frame and starts again on the next visit.
  * With reduced motion or a failed download the still picture stays in place.
+ * A film with a twin shows the same performance as another one. It starts at the moment where that one is.
  */
-export function useFilm(ref: RefObject<HTMLVideoElement | null>, source: () => string) {
+export function useFilm(ref: RefObject<HTMLVideoElement | null>, source: () => string, twin?: string) {
   const [playing, setPlaying] = useState(false);
   const pick = useRef(source);
 
@@ -70,18 +82,22 @@ export function useFilm(ref: RefObject<HTMLVideoElement | null>, source: () => s
     const v = ref.current;
     if (!v || !matchMedia(motion).matches) return;
     const stage = v.closest<HTMLElement>(".act-stage, .backdrop-stage");
-    let near = false, onScreen = false, seen = false, timer = 0;
+    let near = false, onScreen = false, seen = false, timer = 0, steps = 0;
+    const step = () => {
+      const other = running(twin);
+      if (other && steps++ < 2 && !(Math.abs(behind(v, other)) < 0.15)) v.currentTime = other.currentTime;
+    };
     const load = () => { const file = pick.current(); if (v.getAttribute("src") !== file) { v.preload = "auto"; v.src = file; } };
     const update = () => {
       /* On a slow line, a film that still waits for a large file gets the lighter one. */
       if (near && !paused && (!v.src || (!quick && v.readyState < 3))) load();
       const now = onScreen && stage?.dataset.live !== "false";
-      if (now && !seen && v.ended) v.currentTime = 0;
+      if (now && !seen) { if (v.ended) v.currentTime = 0; steps = 0; step(); }
       seen = now;
       if (now && !paused && v.src && !v.ended) v.play().catch(() => {}); else v.pause();
     };
     /* A browser may start a film again by itself, for example at the end of a loop. */
-    const onPlay = (e: Event) => { if (!seen || paused) v.pause(); else if (e.type === "playing") setPlaying(true); };
+    const onPlay = (e: Event) => { if (!seen || paused) v.pause(); else if (e.type === "playing") { setPlaying(true); step(); } };
     v.addEventListener("play", onPlay);
     v.addEventListener("playing", onPlay);
     const onWait = (e: Event) => {
@@ -118,7 +134,7 @@ export function useFilm(ref: RefObject<HTMLVideoElement | null>, source: () => s
       v.removeEventListener("playing", onPlay);
       waits.forEach((type) => v.removeEventListener(type, onWait));
     };
-  }, [ref]);
+  }, [ref, twin]);
 
   return playing;
 }

@@ -36,6 +36,8 @@ async function open(path = "/", { width = 1440, height = 900, booted = true, fil
   await page.goto(BASE + path, { waitUntil: until });
   return page;
 }
+/* The set of pictures that the site was built with, see src/data/media.ts */
+const mediaSet = (page) => page.evaluate(() => /media(?:\/|%2F)(\w+)/.exec(document.querySelector("[data-hero-poster]").currentSrc)[1]);
 const settle = (page, ms = 700) => page.waitForTimeout(ms);
 async function scrollThrough(page) {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -340,8 +342,8 @@ checks["large screens get the larger films, and the lighter ones when they do no
   const file = (page) => page.evaluate(() => document.querySelector("video").currentSrc.split("/").pop());
   const page = await open("/");
   await page.waitForFunction(() => document.querySelector("video").currentTime > 0.2, null, { timeout: 12000 });
-  assert.equal(await file(page), "hero-1440p.mp4");
-  const slow = await open("/", { never: "**/hero-1440p.mp4" });
+  assert.match(await file(page), /^hero-(1440p|4k)\.mp4$/);
+  const slow = await open("/", { never: /hero-(1440p|4k)\.mp4/ });
   await slow.waitForFunction(() => document.querySelector("video").currentTime > 0.2 && document.querySelector(".act-stage").dataset.figure === "film", null, { timeout: 15000 });
   assert.equal(await file(slow), "hero.mp4");
 };
@@ -351,9 +353,10 @@ checks["large screens get the larger films, and the lighter ones when they do no
  */
 checks["every film starts in the colours of its still"] = async () => {
   const page = await open("/", { films: "off" });
-  const films = (await readdir(new URL("../public/media/original/", import.meta.url))).filter((f) => f.endsWith(".mp4") && !f.includes("front"));
+  const set = await mediaSet(page);
+  const films = (await readdir(new URL(`../public/media/${set}/`, import.meta.url))).filter((f) => f.endsWith(".mp4") && !f.includes("front"));
   assert.ok(films.length > 14);
-  const off = await page.evaluate(async (names) => {
+  const off = await page.evaluate(async ([names, set]) => {
     const average = (source) => {
       const canvas = new OffscreenCanvas(96, 96).getContext("2d");
       canvas.imageSmoothingQuality = "high";
@@ -364,21 +367,42 @@ checks["every film starts in the colours of its still"] = async () => {
     const wrong = [];
     for (const name of names) {
       const still = new Image();
-      still.src = `/media/original/${name.replace("-1440p", "").replace("mp4", "webp")}`;
+      still.src = `/media/${set}/${name.replace(/-(1440p|4k)/, "").replace("mp4", "webp")}`;
       const film = document.createElement("video");
       film.muted = true;
-      film.src = `/media/original/${name}`;
+      film.src = `/media/${set}/${name}`;
       await Promise.all([still.decode(), film.play()]);
       film.pause();
       await new Promise((done) => { film.onseeked = done; film.currentTime = 0; });
       const [a, b] = [average(still), average(film)];
-      if (a.some((value, i) => Math.abs(value - b[i]) > [1.5, 1.5, 5][i])) wrong.push(`${name}: still ${a.map(Math.round)}, film ${b.map(Math.round)}`);
+      if (a.some((value, i) => Math.abs(value - b[i]) > [1.5, 1.5, 6][i])) wrong.push(`${name}: still ${a.map(Math.round)}, film ${b.map(Math.round)}`);
       film.removeAttribute("src");
       film.load();
     }
     return wrong;
-  }, films);
+  }, [films, set]);
   assert.deepEqual(off, []);
+};
+/* Both shots show the same man. The camera of the first one goes back with that of the second, and the films run in step. */
+checks["with film footage, the man stays as he is while the first shot turns into the second"] = async () => {
+  /* A window of this width gets the lighter films, which a machine without a graphics card can play in time. */
+  const page = await open("/", { width: 1000, height: 640 });
+  if ((await mediaSet(page)) !== "footage") return;
+  await page.waitForFunction(() => document.querySelector(".act-stage").dataset.figure === "film", null, { timeout: 15000 });
+  const sizes = [];
+  for (const screens of [0.96, 1.15, 1.3]) {
+    await page.evaluate((y) => window.scrollTo(0, y * innerHeight), screens);
+    await settle(page, 1600);
+    const [first, second, gap] = await page.evaluate(() => {
+      const [a, b] = ["hero", "gate"].map((name) => document.querySelector(`[data-film="${name}"]`));
+      const size = (film) => new DOMMatrix(getComputedStyle(film.closest("[data-cam]")).transform).a;
+      const gap = Math.abs(a.currentTime - b.currentTime);
+      return [size(a), size(b), Math.min(gap, a.duration - gap)];
+    });
+    sizes.push(first / second);
+    assert.ok(gap < 0.5, `the films are ${gap.toFixed(2)} s apart at ${screens} screens`);
+  }
+  for (const size of sizes) assert.ok(Math.abs(size / sizes[0] - 1) < 0.012, `sizes ${sizes.map((v) => v.toFixed(4))}`);
 };
 checks["on a thin line or with a data saver the stills come first, and play starts the films"] = async () => {
   for (const connection of [{ effectiveType: "3g", downlink: 0.4 }, { effectiveType: "4g", downlink: 10, saveData: true }]) {

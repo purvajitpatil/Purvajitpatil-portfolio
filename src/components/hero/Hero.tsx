@@ -5,10 +5,11 @@ import { Act } from "@/components/effects/Act";
 import { FilmToggle } from "@/components/effects/FilmToggle";
 import { TransitionLink } from "@/components/effects/PageTransition";
 import { Camera, Front, Scene } from "@/components/effects/Scene";
-import { PHONE } from "@/data/media";
+import { PHONE, scene } from "@/data/media";
 import { profile } from "@/data/profile";
 import { chooseMotion, onBoot } from "@/lib/boot";
-import { origin, slide } from "@/lib/camera";
+import { origin, pullBack, slide } from "@/lib/camera";
+import { DISSOLVE } from "@/lib/cut";
 import { gsap, motion, motionPointer, SplitText } from "@/lib/gsap";
 
 const calm = () => document.documentElement.dataset.motion === "reduce";
@@ -65,8 +66,14 @@ export function Hero() {
         /* Both words have left the screen when the next shot fades in. */
         const [a, b] = [...stage.querySelectorAll<HTMLElement>("[data-hero-word]")] as [HTMLElement, HTMLElement];
         const edge = (a.offsetParent as HTMLElement).offsetLeft;
-        tl.to("[data-cam]", { scale: 1.35, transformOrigin: () => origin("hero", stage), duration: at.end }, 0)
-          .to(a, { x: -(edge + a.offsetLeft + a.offsetWidth), duration: 0.9, ease: "power1.in" }, 0.05)
+        const near = { transformOrigin: () => origin("hero", stage) };
+        if (scene("hero").twin) {
+          /* The next shot shows the same figure and pulls back. While both can be seen, this camera goes back by as much. */
+          const { from, start, length, zoom } = pullBack("gate");
+          const part = DISSOLVE - start, left = from - (from - 1) * 4 * (part / length) ** 3;
+          tl.to("[data-cam]", { ...near, scale: zoom, duration: at.hold }, 0).to("[data-cam]", { scale: (zoom * left) / from, duration: part, ease: "power2.in" }, at.hold + start);
+        } else tl.to("[data-cam]", { ...near, scale: 1.35, duration: at.end }, 0);
+        tl.to(a, { x: -(edge + a.offsetLeft + a.offsetWidth), duration: 0.9, ease: "power1.in" }, 0.05)
           .to(b, { x: stage.offsetWidth - edge - b.offsetLeft, duration: 0.9, ease: "power1.in" }, 0.05)
           .to("[data-hero-ui]", { opacity: 0, y: -40, duration: 0.3 }, 0.05)
           .set("[data-hero-ui]", { visibility: "hidden" }, 0.36);

@@ -47,3 +47,11 @@ export const origin = (name: SceneName, el: HTMLElement) => {
   const { x, y } = aimOf(name, { width, height });
   return `${Math.min(Math.max(x, 0), width)}px ${Math.min(Math.max(y, 0), height)}px`;
 };
+
+/** The second shot pulls back from the figure of the first until the whole place can be seen: when, for how long, and from how near. In screens of scrolling, slow at both ends (power2.inOut). */
+export function pullBack(name: SceneName) {
+  const { match = 1, phone, twin } = scene(name);
+  /* How near the first camera has come by then. */
+  const zoom = twin ? 1.175 : 1;
+  return { start: 0.05, length: 1.45, zoom, from: ((matchMedia(PHONE).matches && phone?.match) || match) * zoom };
+}

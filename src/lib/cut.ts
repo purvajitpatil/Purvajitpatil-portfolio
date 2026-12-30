@@ -5,6 +5,8 @@ export type Cut = "slit" | "shutter" | "iris" | "dissolve";
 
 /** Length of a cut in screens of scrolling. The same number is in the height of every scene. */
 export const CUT = 0.9;
+/** Length of a dissolve. The picture beneath has gone by then. */
+export const DISSOLVE = 0.45;
 
 /**
  * Opens a stage at the start of a scrubbed timeline that is counted in screens.
@@ -15,7 +17,7 @@ export function openStage(tl: gsap.core.Timeline, cut: Cut, from: string, stage:
   /* Until then only the pictures are hidden. The text is behind the closed cut, where the keyboard and screen readers can reach it. */
   const pictures = stage.querySelectorAll("[data-cam]");
   if (pictures.length) tl.set(pictures, { visibility: "visible" }, at);
-  if (cut === "dissolve") { tl.set(stage, { clipPath: "inset(0%)" }, at).fromTo(stage, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "none" }, at); return; }
+  if (cut === "dissolve") { tl.set(stage, { clipPath: "inset(0%)" }, at).fromTo(stage, { opacity: 0 }, { opacity: 1, duration: DISSOLVE, ease: "none" }, at); return; }
   const ease = cut === "iris" ? "power2.in" : "power2.inOut";
   const shape = { slit: ["inset(0% 50% 0% 50%)", "inset(0% 0% 0% 0%)"], shutter: ["inset(50% 0% 50% 0%)", "inset(0% 0% 0% 0%)"], iris: [`circle(0% at ${from})`, `circle(130% at ${from})`] }[cut];
   tl.fromTo(stage, { clipPath: shape[0] }, { clipPath: shape[1], duration: CUT, ease }, at);

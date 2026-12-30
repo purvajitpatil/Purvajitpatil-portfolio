@@ -1,12 +1,12 @@
 "use client";
 import { Act } from "@/components/effects/Act";
 import { Camera, Scene } from "@/components/effects/Scene";
-import { PHONE, scene } from "@/data/media";
+import { scene } from "@/data/media";
 import { profile } from "@/data/profile";
-import { aimOf, origin } from "@/lib/camera";
+import { aimOf, origin, pullBack } from "@/lib/camera";
 import { SplitText } from "@/lib/gsap";
 
-const { match = 1, aside, phone } = scene("gate");
+const { aside } = scene("gate");
 
 /** Second shot: the camera pulls back from the same figure, and the place around it turns out to be enormous. Then it goes on into the distance. */
 export function Gate() {
@@ -16,12 +16,13 @@ export function Gate() {
       play={(tl, stage, at) => {
         const box = () => ({ width: stage.offsetWidth, height: stage.offsetHeight });
         const cam = stage.querySelector("[data-cam]");
+        const { from, start, length } = pullBack("gate");
         const split = SplitText.create("[data-gate-line]", { type: "lines,words", mask: "lines", linesClass: "line", aria: "none" });
         tl.fromTo(cam, {
-          scale: (matchMedia(PHONE).matches && phone?.match) || match, transformOrigin: () => origin("gate", stage),
+          scale: from, transformOrigin: () => origin("gate", stage),
           x: () => aimOf("hero", box()).x - aimOf("gate", box()).x,
           y: () => aimOf("hero", box()).y - aimOf("gate", box()).y,
-        }, { scale: 1, x: 0, y: 0, duration: 1.45, ease: "power2.inOut" }, 0.05)
+        }, { scale: 1, x: 0, y: 0, duration: length, ease: "power2.inOut" }, start)
           .from(split.words, { yPercent: 120, stagger: 0.05, duration: 0.4, ease: "power3.out" }, 1.05)
           .to("[data-gate-copy]", { opacity: 0, y: -60, duration: 0.3 }, at.rest + 0.35)
           .to(cam, { scale: 11, duration: at.end - at.rest - 0.65, ease: "power2.in" }, at.rest + 0.35)

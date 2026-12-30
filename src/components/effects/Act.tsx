@@ -1,5 +1,6 @@
 "use client";
 import { useRef, type CSSProperties, type ReactNode } from "react";
+import { PHONE, type Centre } from "@/data/media";
 import { setLive } from "@/hooks/useFilm";
 import { useMotion } from "@/hooks/useMotion";
 import { CUT, openStage, type Cut } from "@/lib/cut";
@@ -25,7 +26,7 @@ type Props = {
   /** The chord of this scene, see lib/sound.ts. */
   score?: string;
   /** Centre of the iris. */
-  from?: string;
+  from?: Centre;
   /** Adds to a timeline that is counted in screens of scrolling. */
   play?: (tl: gsap.core.Timeline, stage: HTMLElement, at: Times) => void | (() => void);
   className?: string; children: ReactNode;
@@ -59,7 +60,7 @@ export function Act({ id, labelledBy, label, as: Tag = "section", cut, next = "c
         defaults: { ease: "none", duration: 1 },
         scrollTrigger: { trigger: root, start: "top top", end: () => `+=${root.offsetHeight - stage.offsetHeight}`, scrub: 0.6 },
       });
-      if (cut) openStage(tl, cut, from, stage, root.querySelector<HTMLElement>(".cut-light"));
+      if (cut) openStage(tl, cut, typeof from === "string" ? from : from[matchMedia(PHONE).matches ? 1 : 0], stage, root.querySelector<HTMLElement>(".cut-light"));
       const undo = play?.(tl, stage, times);
       const { text, screen, below } = measureText(root);
       if (below) tl.to(text, { y: -below, duration: reading(below, screen) }, times.rest);

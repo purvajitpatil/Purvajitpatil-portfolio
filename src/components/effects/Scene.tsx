@@ -2,7 +2,7 @@
 import { getImageProps } from "next/image";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { PHONE, scene, type SceneName } from "@/data/media";
-import { setLive, spareMachine, useFilm, wantsUhd } from "@/hooks/useFilm";
+import { behind, running, setLive, spareMachine, useFilm, wantsUhd } from "@/hooks/useFilm";
 import { useMotion } from "@/hooks/useMotion";
 import { origin } from "@/lib/camera";
 import { cutout } from "@/lib/cutout";
@@ -40,12 +40,23 @@ export function Scene({ name, alt = "", eager = false }: { name: SceneName; alt?
 }
 
 function Loop({ name }: { name: SceneName }) {
-  const { loop, once, front } = scene(name);
+  const { loop, once, front, twin } = scene(name);
   const video = useRef<HTMLVideoElement>(null);
-  const playing = useFilm(video, () => (loop.phone && onPhone() ? loop.phone : loop.uhd && wantsUhd() ? loop.uhd : loop.wide));
+  const playing = useFilm(video, () => (loop.phone && onPhone() ? loop.phone : loop.uhd && wantsUhd() ? loop.uhd : loop.wide), twin);
+  /* The second shot of a performance starts nearly at the moment of the first, and closes what is left by speed. */
+  useEffect(() => {
+    const v = video.current;
+    if (!twin || front || !playing || !v) return;
+    const timer = setInterval(() => {
+      const other = running(twin), gap = other && !v.paused ? behind(v, other) : 0;
+      const rate = 1 + Math.min(Math.max(Math.round(gap * 20) / 10, -0.5), 0.7);
+      if (v.playbackRate !== rate) v.playbackRate = rate;
+    }, 150);
+    return () => clearInterval(timer);
+  }, [twin, front, playing]);
   /* A film with a figure in front waits until the figure moves too. */
   const seen = !playing ? "opacity-0" : front ? "opacity-0 in-data-figure:opacity-100" : "opacity-100";
-  return <video ref={video} muted loop={!once} playsInline preload="none" tabIndex={-1} aria-hidden="true" style={crop(name)} className={`scene-media transition-opacity duration-700 ${seen}`} />;
+  return <video ref={video} data-film={name} muted loop={!once} playsInline preload="none" tabIndex={-1} aria-hidden="true" style={crop(name)} className={`scene-media transition-opacity duration-700 ${seen}`} />;
 }
 
 /**
@@ -58,7 +69,7 @@ export function Front({ name, eager }: { name: SceneName; eager?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pen = useRef<ReturnType<typeof cutout>>(undefined);
-  const playing = useFilm(video, () => (s.phone && onPhone() ? s.figure.phone : s.figure.uhd && wantsUhd() ? s.figure.uhd : s.figure.wide));
+  const playing = useFilm(video, () => (s.phone && onPhone() ? s.figure.phone : s.figure.uhd && wantsUhd() ? s.figure.uhd : s.figure.wide), s.twin);
 
   /* Where the figure cannot be drawn, or only slowly, the stills come first. */
   const prepare = () => {
@@ -82,12 +93,12 @@ export function Front({ name, eager }: { name: SceneName; eager?: boolean }) {
     }
     /* Both films must show the same moment, or the figure gets a double edge. They are equally long. */
     const main = stage.querySelector<HTMLVideoElement>("video:not([data-front])");
-    const behind = () => { const gap = main ? main.currentTime - v.currentTime : 0; return Math.abs(gap) > v.duration / 2 ? gap - Math.sign(gap) * v.duration : gap; };
+    const late = () => (main ? behind(v, main) : 0);
     const speed = (film: HTMLVideoElement, rate: number) => { if (film.playbackRate !== rate) film.playbackRate = rate; };
     /* A small gap closes by speed. When it is large, the film that is ahead stands still: a jump costs a slow machine more time than it saves. */
     const timer = main ? setInterval(() => {
       if (v.paused || main.paused) return;
-      const gap = behind(), far = Math.abs(gap) > 0.25;
+      const gap = late(), far = Math.abs(gap) > 0.25;
       speed(main, far && gap > 0 ? 0 : 1);
       speed(v, !far ? 1 + Math.round(gap * 20) / 10 : gap < 0 ? 0 : 1);
     }, 200) : undefined;
@@ -97,7 +108,7 @@ export function Front({ name, eager }: { name: SceneName; eager?: boolean }) {
       const start = performance.now();
       draw(v);
       /* Both layers change from still to film together. */
-      if (stage.dataset.figure !== "film" && (!main || (main.readyState > 2 && !main.paused && Math.abs(behind()) < 0.12))) stage.dataset.figure = "film";
+      if (stage.dataset.figure !== "film" && (!main || (main.readyState > 2 && !main.paused && Math.abs(late()) < 0.12))) stage.dataset.figure = "film";
       /* The first drawing also prepares the card, so it does not count. */
       if (frames) spent += performance.now() - start;
       if (++frames === 6 && spent / 5 > 12) { spareMachine(); if (v.paused) delete stage.dataset.figure; }

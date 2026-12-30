@@ -45,7 +45,7 @@ Copy `.env.example` to `.env.local`. On a host, set the same names in its dashbo
 | Name | Purpose | Without it |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | Address in canonical links, sitemap and previews | The Vercel production domain, or localhost |
-| `NEXT_PUBLIC_MEDIA_SET` | `original` or `preview`, see Pictures and films | `original` |
+| `NEXT_PUBLIC_MEDIA_SET` | `original`, `footage` or `preview`, see Pictures and films | `original` |
 | `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Contact form delivery through [Resend](https://resend.com). The sender needs a domain verified there | The form says that nothing was sent and offers a ready-written email |
 
 ## Change the content
@@ -56,7 +56,7 @@ Copy `.env.example` to `.env.local`. On a host, set the same names in its dashbo
 | Projects, their pages and the gallery | `src/data/projects.ts`, pictures in `public/images/projects/` |
 | Technologies and favorite tools | `src/data/technologies.ts` |
 | Menu and chapters | `src/data/navigation.ts` |
-| Pictures and films, and what the camera moves towards | `src/data/media.ts` and `public/media/original/` |
+| Pictures and films, and what the camera moves towards | `src/data/media.ts` and `public/media/` |
 | Which projects have a scene, and how it opens | `src/components/projects/Projects.tsx` |
 | Resume | `resume/resume.html`, then the asset script. Or replace `public/Purvajit-Patil-Resume.pdf` |
 
@@ -95,20 +95,22 @@ Lenis smooths the scroll on devices with a mouse. Touch keeps its own.
 
 ## Pictures and films
 
-Everything in `public/media/original/` was made for this site. The scenes began as pictures from an AI image tool. Code then extended and combined them and set them in motion: dust, rain, water, lights, a coat in the wind. The films are loops of 7 to 10 seconds. No film footage is in the repository.
+There are three sets with the same file names. `NEXT_PUBLIC_MEDIA_SET` chooses one when the site is built.
+
+- **`original`** was made for this site. The scenes began as pictures from an AI image tool. Code then extended and combined them and set them in motion: dust, rain, water, lights, a coat in the wind. The films are loops of 7 to 10 seconds.
+- **`footage`** is real film footage from Pexels in 4K, free to use on a public site. [FOOTAGE.md](FOOTAGE.md) names every video, its author and the license. All shots share one look. In the opening, the second shot and the closing, a man was cut out of one film and put into another. The first two shots show him at the same moment, so that he stays exactly as he is while the place around him changes.
+- **`preview`** is git-ignored and meant for private mock-ups with other footage. Do not deploy it, unless you own the rights to what is in it.
 
 | File | Holds |
 |---|---|
-| `name.webp`, `name.mp4` | The still, and the loop that takes its place |
-| `name-1440p.mp4` | A larger loop for large screens |
+| `name.webp`, `name.mp4` | The still, and the film that takes its place |
+| `name-1440p.mp4`, `name-4k.mp4` | A larger film for large screens |
 | `name-m.webp`, `name-m.mp4` | The cut for phones held upright |
 | `name-front.webp`, `name-front.mp4` | Only the figure |
 
 Convert new films with the colour rules of HD video (BT.709). Otherwise the colours jump when a film takes the place of its still. One of the checks looks for that.
 
 Pictures of WeatherGPT, TERVI, UE-Trust, Smart Resort 360, TDC Matchmaker and ProResumeBuilder were taken from the running projects. Those of Velora AI, RideUp and Pier Studio come from their repositories.
-
-`NEXT_PUBLIC_MEDIA_SET=preview` reads the same file names from `public/media/preview/` instead. That folder is git-ignored and meant for private mock-ups with other footage. Do not deploy it, unless you own the rights to what is in it.
 
 ## Deploy
 

@@ -16,3 +16,6 @@ next-env.d.ts
 
 # Private preview footage: never commit or deploy
 /public/media/preview/
+
+# The same for the footage set, until it is chosen for the public site
+/public/media/footage/
