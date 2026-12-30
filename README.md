@@ -8,7 +8,7 @@ How it was designed: [reference analysis](docs/reference-analysis.md) and [visua
 
 | Opening | Second shot: the camera pulls back |
 |---|---|
-| ![The name Purvajit Patil in orange fog, a man in a long coat standing in front of it](screenshots/hero.jpg) | ![Building intelligent digital experiences, the same man small under tall towers](screenshots/introduction.jpg) |
+| ![The name Purvajit Patil in orange fog, a man in a long coat standing in front of it](screenshots/hero.jpg) | ![I build software that shows its work, the same man small under tall towers](screenshots/introduction.jpg) |
 
 | A project in its scene | Closing |
 |---|---|
@@ -54,6 +54,8 @@ Copy `.env.example` to `.env.local`. On a host, set the same names in its dashbo
 |---|---|
 | Name, texts, links, email | `src/data/profile.ts` |
 | Projects, their pages and the gallery | `src/data/projects.ts`, pictures in `public/images/projects/` |
+| Results, code, tests and decisions of the four main projects | `src/data/evidence.ts`. Numbers and code come from the repositories at a fixed commit |
+| Short version without films, `/short` | `src/app/short/page.tsx`, made of the same data |
 | Technologies and favorite tools | `src/data/technologies.ts` |
 | Menu and chapters | `src/data/navigation.ts` |
 | Pictures and films, and what the camera moves towards | `src/data/media.ts` and `public/media/` |

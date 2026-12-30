@@ -3,11 +3,11 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { TransitionLink } from "@/components/effects/PageTransition";
-import { featured, moreRepositories, others } from "@/data/projects";
+import { moreRepositories, others } from "@/data/projects";
 import { gsap, motionPointer } from "@/lib/gsap";
 import { StatusTag } from "./StatusTag";
 
-/** A list whose previews follow the pointer on desktop. On touch, each row carries its own picture. */
+/** A list whose previews follow the pointer on desktop. On tablets, each row carries its own picture. */
 export function ProjectIndex() {
   const root = useRef<HTMLDivElement>(null);
   const preview = useRef<HTMLDivElement>(null);
@@ -33,16 +33,15 @@ export function ProjectIndex() {
 
   return (
     <div ref={root} className="relative" onPointerLeave={() => setActive(-1)}>
-      <h3 className="lead text-mute">More projects</h3>
+      <h3 className="lead text-mute">Archive: six smaller projects</h3>
       <ul className="mt-6 border-t border-line">
         {others.map((p, i) => (
           <li key={p.slug} className="border-b border-line" onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}>
-            <TransitionLink href={`/projects/${p.slug}`} data-cursor="view" className="group grid items-center gap-x-8 gap-y-2 py-6 sm:grid-cols-[10rem_1fr] lg:grid-cols-[5rem_5fr_4fr_3rem_9rem] lg:py-7">
-              <Image src={p.cover.src} alt="" width={480} height={300} sizes="(min-width: 640px) 10rem, 92vw" className="mb-2 aspect-16/10 w-full rounded-lg object-cover object-top sm:row-span-4 sm:mb-0 lg:hidden" />
-              <span aria-hidden="true" className="font-head text-2xl text-mute tabular-nums max-lg:hidden">{String(featured.length + i + 1).padStart(2, "0")}</span>
-              <span className="font-head text-3xl font-medium tracking-[-0.04em] transition-[translate,color] duration-500 group-hover:text-amber lg:text-5xl lg:group-hover:translate-x-3">{p.title}</span>
+            <TransitionLink href={`/projects/${p.slug}`} data-cursor="view" className="group grid items-center gap-x-8 gap-y-2 py-4 sm:grid-cols-[7rem_1fr] lg:grid-cols-[4fr_6fr_3rem_9rem] lg:py-4">
+              <Image src={p.cover.src} alt="" width={480} height={300} sizes="7rem" className="aspect-16/10 w-full rounded-lg object-cover object-top sm:row-span-4 max-sm:hidden lg:hidden" />
+              <span className="font-head text-xl font-medium tracking-[-0.03em] transition-[translate,color] duration-500 group-hover:text-amber lg:text-2xl lg:group-hover:translate-x-2">{p.title}</span>
               <span className="text-ink/80">{p.tagline}</span>
-              <span className="text-sm text-mute tabular-nums">{p.year}</span>
+              <span className="text-sm text-mute tabular-nums max-sm:hidden">{p.year}</span>
               <span className="lg:text-right"><StatusTag status={p.status} /></span>
             </TransitionLink>
           </li>

@@ -2,6 +2,7 @@ export const navigation = [
   { label: "About", href: "/#about" },
   { label: "Projects", href: "/#projects" },
   { label: "Resume", href: "/#resume" },
+  { label: "Short version", href: "/short" },
 ] as const;
 
 /** Chapters of the bar along the bottom edge, in reading order. */

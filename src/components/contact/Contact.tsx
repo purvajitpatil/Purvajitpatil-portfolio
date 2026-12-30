@@ -9,8 +9,8 @@ export function Contact() {
       <Backdrop name="contact" cut="slit" tail={1.3} shade="bg-[linear-gradient(rgb(0_0_0/0.8),rgb(8_9_11/0.5)_25%,rgb(8_9_11/0.5)_70%,#000)] lg:bg-[linear-gradient(rgb(0_0_0/0.8),rgb(8_9_11/0.1)_30%,rgb(8_9_11/0.35)_70%,#000)]">
         <div className="shell grid min-h-svh items-end gap-14 py-28 lg:grid-cols-12 lg:py-36">
           <div className="lg:col-span-7">
-            <SplitHeading id="contact-title" className="headline text-[clamp(2.1rem,9.8vw,5rem)] lg:text-[clamp(3rem,6.1vw,7.5rem)]">Let&rsquo;s build something extraordinary.</SplitHeading>
-            <p className="lead mt-8 max-w-md">Have an idea worth exploring? Let&rsquo;s create something meaningful.</p>
+            <SplitHeading id="contact-title" className="headline text-[clamp(2.1rem,9.8vw,5rem)] lg:text-[clamp(3rem,6.1vw,7.5rem)]">Write to me.</SplitHeading>
+            <p className="lead mt-8 max-w-md">About an internship, a project on this page, or a mistake you found in one.</p>
             <Rise as="ul" className="mt-10 flex flex-wrap gap-x-8 gap-y-3 font-head text-lg font-medium">
               <li><a href={`mailto:${profile.email}`} className="wire">{profile.email}</a></li>
               {socials.map((s) => <li key={s.label}><a href={s.href} target="_blank" rel="noreferrer" className="wire">{s.label}</a></li>)}

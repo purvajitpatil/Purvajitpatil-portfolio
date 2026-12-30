@@ -6,17 +6,17 @@ export const technologies: TechnologyGroup[] = [
   {
     name: "Frontend",
     items: [
-      { name: "React", note: "Interfaces that stay clear while the data behind them keeps changing.", usedIn: ["weathergpt", "tervi", "smart-resort-360", "rideup"] },
+      { name: "React", note: "Dashboards, maps and live views, such as the staff board of Smart Resort 360.", usedIn: ["weathergpt", "tervi", "smart-resort-360", "rideup"] },
       { name: "JavaScript", note: "In every web project, with TypeScript added in the larger ones.", usedIn: ["rideup", "tdc-matchmaker"] },
-      { name: "TypeScript", note: "Types for anything that has to survive a second month.", usedIn: ["weathergpt", "tervi", "smart-resort-360", "document-copilot"] },
-      { name: "HTML", note: "Semantic structure first, so pages work with a keyboard and a screen reader.", usedIn: ["weathergpt", "proresumebuilder"] },
+      { name: "TypeScript", note: "For the larger projects, on the server as well as in the browser.", usedIn: ["weathergpt", "tervi", "smart-resort-360", "document-copilot"] },
+      { name: "HTML", note: "Written so that pages also work with a keyboard and a screen reader.", usedIn: ["weathergpt", "proresumebuilder"] },
       { name: "CSS", note: "Hand-written CSS and Tailwind CSS, this site included.", usedIn: ["weathergpt", "smart-resort-360", "proresumebuilder"] },
     ],
   },
   {
     name: "Backend",
     items: [
-      { name: "Node.js", note: "Servers that validate what comes in and explain what went wrong.", usedIn: ["weathergpt", "rideup", "tervi"] },
+      { name: "Node.js", note: "The servers of WeatherGPT, RideUp and TERVI.", usedIn: ["weathergpt", "rideup", "tervi"] },
       { name: "Express.js", note: "APIs with JWT, rate limits and live sockets.", usedIn: ["weathergpt", "rideup", "tervi"] },
       { name: "REST APIs", note: "Smart Resort 360 alone exposes 63 endpoints.", usedIn: ["smart-resort-360", "weathergpt", "document-copilot"] },
     ],
@@ -25,7 +25,7 @@ export const technologies: TechnologyGroup[] = [
     name: "Database",
     items: [
       { name: "MongoDB", note: "RideUp accepts a ride in one atomic update, so only one driver can win.", usedIn: ["rideup", "tervi"] },
-      { name: "PostgreSQL", note: "Relational models where history and permissions matter.", usedIn: ["weathergpt", "document-copilot", "velora-ai", "pier-studio"] },
+      { name: "PostgreSQL", note: "For data with relations, history and permissions.", usedIn: ["weathergpt", "document-copilot", "velora-ai", "pier-studio"] },
     ],
   },
   {
@@ -40,7 +40,7 @@ export const technologies: TechnologyGroup[] = [
     name: "AI",
     items: [
       { name: "LLM integrations", note: "Assistants, document workflows and drafting. In WeatherGPT and TERVI, code checks the numbers a model writes.", usedIn: ["weathergpt", "document-copilot", "tervi", "velora-ai"] },
-      { name: "AI / ML exploration", note: "XGBoost, Random Forest and Isolation Forest, tested on data the models never saw.", usedIn: ["ue-trust", "weathergpt"] },
+      { name: "AI / ML exploration", note: "XGBoost, Random Forest and Isolation Forest, tested on data that was not used for training.", usedIn: ["ue-trust", "weathergpt"] },
     ],
   },
   {
@@ -55,5 +55,5 @@ export const technologies: TechnologyGroup[] = [
 export const tools = [
   { name: "Claude Code", icon: "terminal", role: "Pair programming", text: "Plans, writes and reviews next to me in the terminal. The commits we make together are public." },
   { name: "GitHub", icon: "branch", role: "Source and checks", text: "Every project on this page is public here, and the larger ones run their tests in Actions." },
-  { name: "VS Code", icon: "editor", role: "Daily editor", text: "Where most of the reading, debugging and small decisions happen." },
+  { name: "VS Code", icon: "editor", role: "Daily editor", text: "For reading, writing and debugging code." },
 ] as const;

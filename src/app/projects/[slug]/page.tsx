@@ -6,7 +6,9 @@ import { Aperture, ReadAlong, Rise, SplitHeading, StandUp } from "@/components/e
 import { TransitionLink } from "@/components/effects/PageTransition";
 import { OpeningShot, Scene } from "@/components/effects/Scene";
 import { Footer } from "@/components/footer/Footer";
+import { Flow, Proof } from "@/components/projects/Evidence";
 import { StatusTag } from "@/components/projects/StatusTag";
+import { evidence } from "@/data/evidence";
 import { getProject, projects, type Shot } from "@/data/projects";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -42,6 +44,7 @@ export default async function ProjectPage({ params }: Props) {
   const next = projects[(projects.indexOf(p) + 1) % projects.length]!;
   const wide = p.shots.filter((s) => s.width > s.height);
   const phones = p.shots.filter((s) => s.width <= s.height);
+  const proof = evidence[p.slug];
   const accent = p.accent === "cyan" ? "text-cyan" : "text-amber";
 
   return (
@@ -72,6 +75,13 @@ export default async function ProjectPage({ params }: Props) {
           <p className="font-head text-[clamp(1.35rem,2.1vw,2.2rem)] leading-[1.25] tracking-[-0.02em] lg:col-span-8">{p.description}</p>
           {p.statusNote && <p className="leading-relaxed text-ink/85 lg:col-span-3 lg:col-start-10">{p.statusNote}</p>}
         </div>
+        {proof && (
+          <nav aria-label="On this page" className="mt-12 border-t border-line pt-5">
+            <ul className="flex flex-wrap gap-x-8 gap-y-2 font-head font-medium">
+              {[["Architecture", "architecture-part"], ["Results and method", "results"], ["Code", "code"], ["Tests and decisions", "tests"], ["Known limits", "limits"]].map(([label, id]) => <li key={id}><TransitionLink href={`/projects/${p.slug}#${id}`} className="wire">{label}</TransitionLink></li>)}
+            </ul>
+          </nav>
+        )}
         <figure className="mt-16 lg:mt-24">
           <StandUp><div className="frame"><Image src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} sizes="100vw" quality={82} className="h-auto w-full" /></div></StandUp>
           <figcaption className="mt-4 text-sm text-mute">{p.cover.caption}</figcaption>
@@ -92,7 +102,7 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       </section>
 
-      <section aria-labelledby="architecture" className="shell py-24 lg:py-36">
+      <section id="architecture-part" tabIndex={-1} aria-labelledby="architecture" className="shell scroll-mt-8 py-24 outline-none lg:py-36">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SplitHeading id="architecture" className="text-[clamp(2.4rem,5vw,5.5rem)] leading-[0.92] font-medium tracking-[-0.05em]">How it is built</SplitHeading>
@@ -112,10 +122,13 @@ export default async function ProjectPage({ params }: Props) {
             ))}
           </Rise>
         </div>
+        {proof && <Flow flow={proof.flow} />}
       </section>
 
+      {proof && <Proof evidence={proof} />}
+
       {p.shots.length > 0 && (
-        <section aria-labelledby="screens" className="shell pb-24 lg:pb-36">
+        <section aria-labelledby="screens" className={`shell pb-24 lg:pb-36 ${proof ? "border-t border-line pt-24 lg:pt-32" : ""}`}>
           <SplitHeading id="screens" className="text-[clamp(2.4rem,5vw,5.5rem)] leading-[0.92] font-medium tracking-[-0.05em]">Screens</SplitHeading>
           {phones.length > 0 ? (
             /* Two rows of wide pictures are as high as one phone, so the phones stand next to them. The widths make both ends meet. */
@@ -137,7 +150,7 @@ export default async function ProjectPage({ params }: Props) {
             <SplitHeading id="learned" className="text-[clamp(2.4rem,5vw,5.5rem)] leading-[0.92] font-medium tracking-[-0.05em]">Challenges and learnings</SplitHeading>
             <Rise as="ul" className="mt-10">{p.challenges.map((c) => <li key={c.title} className="border-t border-line py-7"><h3 className="text-2xl font-medium tracking-tight">{c.title}</h3><p className="mt-3 max-w-2xl leading-relaxed text-ink/80">{c.text}</p></li>)}</Rise>
           </div>
-          <div className="lg:col-span-4 lg:col-start-9 lg:pt-3">
+          <div id="limits" tabIndex={-1} className="scroll-mt-28 outline-none lg:col-span-4 lg:col-start-9 lg:pt-3">
             <h2 className="text-lg font-semibold text-amber">Known limits</h2>
             <ul className="mt-5 space-y-4 text-ink/80">{p.limits.map((l) => <li key={l} className="border-l border-amber/50 pl-4">{l}</li>)}</ul>
           </div>

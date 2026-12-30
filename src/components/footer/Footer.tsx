@@ -10,7 +10,7 @@ import { origin } from "@/lib/camera";
 import type { Cut } from "@/lib/cut";
 import { scrollToTarget } from "@/lib/scroll";
 
-const links = [["About", "/#about"], ["Projects", "/#projects"], ["Resume", "/#resume"], ["Contact", "/#contact"]] as const;
+const links = [["About", "/#about"], ["Projects", "/#projects"], ["Resume", "/#resume"], ["Contact", "/#contact"], ["Short version", "/short"]] as const;
 
 /** Last shot: the same land, much closer. The name rises over the ruin, behind the one who walked there. */
 export function Footer({ cut }: { cut?: Cut }) {

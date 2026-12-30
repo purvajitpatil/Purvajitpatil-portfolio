@@ -115,7 +115,7 @@ export function Opener() {
         <h2 id="projects-title" className="font-head text-[clamp(4rem,calc(var(--u)*18.4),23rem)] leading-[0.8] font-medium tracking-[-0.07em] uppercase">
           <span data-row="a" className="block">Selected</span>{" "}<span data-row="b" className="block text-right">works.</span>
         </h2>
-        <div data-line className="mt-8 grid gap-x-12 gap-y-2 lg:mt-12 lg:grid-cols-2"><p className="lead">A collection of ideas, experiments and digital products.</p><p className="text-ink/90 lg:text-right">Ten projects, all with public code. Three have a live site.</p></div>
+        <div data-line className="mt-8 grid gap-x-12 gap-y-2 lg:mt-12 lg:grid-cols-2"><p className="lead">Four projects, with the code, the tests and the limits of each.</p><p className="text-ink/90 lg:text-right">Six smaller ones follow in the archive.</p></div>
       </div>
     </Act>
   );

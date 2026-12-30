@@ -2,11 +2,10 @@ export const profile = {
   name: "Purvajit Suresh Patil",
   shortName: "Purvajit Patil",
   roles: ["Software developer", "AI & web technology"],
-  headline: "Building intelligent digital experiences.",
-  tagline: "Building intelligence. Designing the future.",
-  intro: "I build digital experiences at the intersection of software engineering, intelligent systems and creative technology.",
+  headline: "I build software that shows its work.",
+  tagline: "Software that shows its work.",
+  intro: "I'm an IT engineering student who enjoys building software, experimenting with AI and solving practical engineering problems.",
   location: "Based in India",
-  focus: "Software / AI / Product engineering",
   status: "Engineering student, open to internships",
   email: "poorvjeet01@gmail.com",
   resume: "/Purvajit-Patil-Resume.pdf",
@@ -20,15 +19,14 @@ export const socials = [
 ] as const;
 
 export const about = [
-  "I'm Purvajit, an engineering student and developer interested in building meaningful digital experiences.",
-  "I enjoy exploring software engineering, AI and creative technology. I love turning ideas into functional applications and transforming complex concepts into intuitive products.",
-  "My approach combines curiosity, experimentation and continuous learning.",
+  "Most of my projects deal with the same question: how can somebody check what the software says? WeatherGPT removes a number that no source gave. TERVI tests its engine on random prices. UE-Trust shows the reasons for a score.",
+  "I'm looking for an internship in backend, ML infrastructure or applied AI.",
 ] as const;
 
 /** What a reader can check, next to the words above. */
 export const facts = [
   { label: "Studying", text: "Information Technology, University of Mumbai, 2024 to 2028" },
-  { label: "Built", text: "Ten projects with public code, three of them live" },
+  { label: "Built", text: "Four main projects, six smaller ones, all with public code" },
   { label: "Merged", text: "A documentation fix in MNE-Python, December 2026" },
   { label: "Practice", text: "480+ problems on LeetCode, 650+ on GeeksforGeeks" },
 ] as const;

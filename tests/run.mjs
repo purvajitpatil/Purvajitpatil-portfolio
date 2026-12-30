@@ -474,7 +474,7 @@ checks["the page can be read when its stylesheet does not arrive"] = async () =>
   const page = await open("/", { init: () => new MutationObserver((list) => { for (const { addedNodes } of list) for (const n of addedNodes) if (n.rel === "stylesheet") n.remove(); }).observe(document, { childList: true, subtree: true }) });
   await settle(page, 2500);
   assert.deepEqual(page.problems.filter((p) => p.startsWith("uncaught")), []);
-  assert.ok(await page.getByRole("heading", { name: "WeatherGPT", exact: true }).isVisible());
+  assert.ok(await page.locator("article").getByRole("heading", { name: "WeatherGPT", exact: true }).isVisible());
 };
 checks["coming back to the tab does not move the page"] = async () => {
   const page = await open("/");
@@ -567,12 +567,36 @@ checks["every project page answers and is complete"] = async () => {
   }));
   assert.equal((await fetch(`${BASE}/projects/nothing-here`)).status, 404);
 };
-const selected = (page) => page.locator("#gallery h3").textContent();
-checks["gallery: drag, throw, press, buttons and arrow keys select a project"] = async () => {
+const selected = (page) => page.locator("#gallery [aria-live] p").textContent();
+checks["the main projects show their evidence, and its links stay on the page"] = async () => {
+  for (const slug of ["weathergpt", "tervi", "ue-trust", "smart-resort-360"]) {
+    const html = await (await fetch(`${BASE}/projects/${slug}`)).text();
+    for (const text of ["What this does not show", "Tests that pass", "Decisions and their price", "Results and method", "<table", "<pre"]) assert.ok(html.includes(text), `${slug}: ${text}`);
+  }
+  const page = await open("/projects/weathergpt", { width: 390, height: 844 });
+  for (const [name, id] of [["Results and method", "results"], ["Tests and decisions", "tests"], ["Known limits", "limits"]]) {
+    await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name }).click();
+    await page.waitForFunction((i) => { const y = document.getElementById(i).getBoundingClientRect().top; return y > -20 && y < 200; }, id);
+  }
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, "nothing is wider than a phone");
+};
+checks["the short version: resume, GitHub and the four projects, with and without JavaScript"] = async () => {
+  for (const javaScriptEnabled of [true, false]) {
+    const page = await open("/short", { width: 390, height: 844, javaScriptEnabled });
+    for (const name of ["Resume (PDF)", "GitHub", "LinkedIn", "Email"]) {
+      const box = await page.locator("main").getByRole("link", { name, exact: true }).boundingBox();
+      assert.ok(box && box.y + box.height < 844, `${name} is on the first screen`);
+    }
+    assert.equal(await page.locator("main h3").count(), 4);
+    assert.equal(await page.locator("video").count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  }
+};
+checks["gallery: drag, throw, press, buttons and arrow keys select a screen"] = async () => {
   const page = await open("/");
   await jump(page, "#gallery ul");
   await page.locator("#gallery [data-ready=true]").waitFor();
-  assert.equal(await selected(page), "TERVI");
+  assert.equal(await selected(page), "Assistant with its sources");
   const box = await page.locator("#gallery [role=group]").boundingBox();
   const y = box.y + box.height / 2;
   await page.mouse.move(box.x + 1000, y);
@@ -580,20 +604,20 @@ checks["gallery: drag, throw, press, buttons and arrow keys select a project"] =
   for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + 1000 - i * 70, y);
   await page.mouse.up();
   await settle(page, 1700);
-  assert.notEqual(await selected(page), "TERVI", "a throw selects another project");
+  assert.notEqual(await selected(page), "Assistant with its sources", "a throw selects another screen");
   assert.equal(new URL(page.url()).pathname, "/", "a drag is not a click");
   const centred = await page.locator("#gallery li a[aria-current=true]").evaluate((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - innerWidth / 2); });
   assert.ok(centred < 4, `rests ${centred}px from the middle`);
   for (let i = 0; i < 9; i++) await page.locator("#gallery [role=group]").press("ArrowLeft");
   await settle(page, 1300);
-  assert.equal(await selected(page), "WeatherGPT");
-  assert.ok(await page.getByRole("button", { name: "Previous project" }).getAttribute("aria-disabled"));
-  await page.getByRole("button", { name: "Next project" }).click(); await settle(page, 1100);
-  assert.equal(await selected(page), "TERVI");
+  assert.equal(await selected(page), "Weather map, here with temperature");
+  assert.ok(await page.getByRole("button", { name: "Previous screen" }).getAttribute("aria-disabled"));
+  await page.getByRole("button", { name: "Next screen" }).click(); await settle(page, 1100);
+  assert.equal(await selected(page), "Assistant with its sources");
   await page.mouse.click(1380, y); await settle(page, 1300);
-  assert.equal(await selected(page), "UE-Trust", "pressing a neighbour selects it");
-  await page.getByRole("link", { name: "Open UE-Trust" }).click();
-  await page.waitForURL("**/projects/ue-trust");
+  assert.equal(await selected(page), "Strategy backtest", "pressing a neighbour selects it");
+  await page.getByRole("link", { name: "Open TERVI" }).click();
+  await page.waitForURL("**/projects/tervi");
 };
 checks["gallery: the picture in the middle opens its project"] = async () => {
   const page = await open("/");
@@ -602,7 +626,7 @@ checks["gallery: the picture in the middle opens its project"] = async () => {
   await settle(page, 900);
   const box = await page.locator("#gallery [role=group]").boundingBox();
   await page.mouse.click(720, box.y + box.height / 2);
-  await page.waitForURL("**/projects/tervi");
+  await page.waitForURL("**/projects/weathergpt");
 };
 checks["gallery: finger drag on a phone"] = async () => {
   const page = await open("/", { width: 390, height: 844 });
@@ -615,7 +639,7 @@ checks["gallery: finger drag on a phone"] = async () => {
   for (let x = 300; x > 80; x -= 30) await send("touchMove", x);
   await send("touchEnd");
   await settle(page, 1700);
-  assert.notEqual(await selected(page), "TERVI");
+  assert.notEqual(await selected(page), "Assistant with its sources");
 };
 checks["technologies: pointer and keyboard show where a tool was used"] = async () => {
   const page = await open("/");
@@ -720,9 +744,9 @@ checks["reduced motion: no boot, no film, everything visible"] = async () => {
 };
 checks["works without JavaScript"] = async () => {
   const page = await open("/", { javaScriptEnabled: false });
-  await page.getByText("Building intelligent digital experiences.").waitFor();
+  await page.getByText("I build software that shows its work.").waitFor();
   assert.equal(await page.locator(".boot").isVisible(), false);
-  assert.ok(await page.getByRole("heading", { name: "WeatherGPT", exact: true }).isVisible());
+  assert.ok(await page.locator("article").getByRole("heading", { name: "WeatherGPT", exact: true }).isVisible());
 };
 checks["keyboard: skip link and visible focus"] = async () => {
   const page = await open("/");
@@ -746,7 +770,7 @@ checks["keyboard: a link in a scene that has not opened brings its scene on the 
 checks["search engines: titles, descriptions, sitemap, robots, preview image"] = async () => {
   const home = await (await fetch(BASE)).text();
   for (const tag of ["<title>", 'name="description"', 'property="og:image"', 'rel="canonical"', "application/ld+json"]) assert.ok(home.includes(tag), tag);
-  assert.equal(((await (await fetch(`${BASE}/sitemap.xml`)).text()).match(/<loc>/g) ?? []).length, slugs.length + 1);
+  assert.equal(((await (await fetch(`${BASE}/sitemap.xml`)).text()).match(/<loc>/g) ?? []).length, slugs.length + 2);
   assert.match(await (await fetch(`${BASE}/robots.txt`)).text(), /Sitemap:/);
 };
 if (process.env.CHECK_LINKS) {

@@ -89,7 +89,7 @@ function TechnologiesOpener() {
       <Camera><Scene name="tech" /></Camera>
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(#08090b,transparent_30%,rgb(8_12_13/0.2)_50%,rgb(8_12_13/0.85))]" />
       <div data-text className="shell relative flex min-h-svh items-end pt-28 pb-24">
-        <h2 id="technologies-title" className="headline text-[clamp(3.2rem,calc(var(--u)*11),13.5rem)]">The tools behind the ideas.</h2>
+        <h2 id="technologies-title" className="headline text-[clamp(3.2rem,calc(var(--u)*11),13.5rem)]">What I work with.</h2>
       </div>
     </Act>
   );

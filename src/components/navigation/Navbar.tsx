@@ -1,5 +1,6 @@
 "use client";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { TransitionLink } from "@/components/effects/PageTransition";
 import { SoundToggle } from "@/components/navigation/SoundToggle";
@@ -15,6 +16,7 @@ export function Navbar() {
   const [hidden, setHidden] = useState(false);
   const [solid, setSolid] = useState(false);
   const active = useActiveSection();
+  const path = usePathname();
 
   useEffect(() => {
     let last = window.scrollY;
@@ -47,16 +49,17 @@ export function Navbar() {
     <header className={`fixed inset-x-0 top-0 z-50 transition-transform duration-500 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-[150%] before:bg-[linear-gradient(rgb(8_9_11/0.92),rgb(8_9_11/0.7)_45%,transparent)] before:transition-opacity before:duration-500 focus-within:translate-y-0 ${hidden ? "-translate-y-[150%]" : ""} ${solid ? "" : "before:opacity-0"}`}>
       <nav aria-label="Main" className="shell relative flex h-16 items-center justify-between gap-6 lg:h-20">
         <TransitionLink href="/" data-nav-item className="font-head text-base font-medium tracking-tight uppercase lg:text-lg">{mark}</TransitionLink>
-        <div className="flex items-center gap-5 lg:gap-9">
-          <ul className="hidden items-center gap-9 lg:flex">
+        <div className="flex items-center gap-5 lg:gap-7">
+          <ul className="hidden items-center gap-7 lg:flex">
             {navigation.map(({ label, href }) => (
               <li key={href} data-nav-item>
-                <TransitionLink href={href} aria-current={active === href.slice(2) ? "location" : undefined} className="group relative py-3 font-head text-sm font-medium uppercase">
+                <TransitionLink href={href} aria-current={(href.startsWith("/#") && active === href.slice(2)) || href === path ? "location" : undefined} className="group relative py-3 font-head text-sm font-medium uppercase">
                   {label}
                   <span className="absolute inset-x-0 bottom-1.5 h-px origin-left scale-x-0 bg-amber transition-transform duration-500 group-hover:scale-x-100 group-aria-[current]:scale-x-100" />
                 </TransitionLink>
               </li>
             ))}
+            <li data-nav-item><a href={socials[0].href} target="_blank" rel="noreferrer" className="flex items-center gap-1 py-3 font-head text-sm font-medium uppercase transition-colors hover:text-amber">GitHub<ArrowUpRight size={14} aria-hidden="true" /></a></li>
           </ul>
           <SoundToggle />
           <TransitionLink href="/#contact" data-nav-item className="btn btn-line min-h-11 px-5 max-sm:hidden">Let&rsquo;s connect.<ArrowUpRight size={16} aria-hidden="true" /></TransitionLink>
@@ -73,7 +76,7 @@ export function Navbar() {
           <ul className="py-8">
             {[...navigation, { label: "Let’s connect.", href: "/#contact" }].map(({ label, href }) => (
               <li key={href} className="overflow-hidden">
-                <TransitionLink data-menu-item href={href} onClick={close} className={`block py-1.5 font-head text-[clamp(2.75rem,14vw,6rem)] leading-none font-medium tracking-[-0.05em] uppercase ${href.endsWith("contact") ? "text-amber" : ""}`}>{label}</TransitionLink>
+                <TransitionLink data-menu-item href={href} onClick={close} className={`block py-1.5 font-head text-[clamp(2.4rem,min(12vw,9svh),6rem)] leading-none font-medium tracking-[-0.05em] uppercase ${href.endsWith("contact") ? "text-amber" : ""}`}>{label}</TransitionLink>
               </li>
             ))}
           </ul>

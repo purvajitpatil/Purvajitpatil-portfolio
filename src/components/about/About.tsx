@@ -26,7 +26,7 @@ export function About() {
       <div data-shade aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_top,rgb(6_9_9/0.95)_40%,rgb(6_9_9/0.6)_75%,rgb(6_9_9/0.2))] lg:bg-[linear-gradient(to_left,rgb(6_9_9/0.94)_26%,rgb(6_9_9/0.62)_46%,transparent_68%),linear-gradient(to_top,rgb(6_9_9/0.85),transparent_38%)]" />
       {/* Wide: the text on the right and the headline below it. Wide and low: side by side. Narrow: one column. */}
       <div data-text className="shell relative grid min-h-svh content-end gap-x-10 gap-y-6 pt-20 pb-8 lg:grid-cols-[1fr_auto] lg:gap-y-8 lg:pb-14 low:grid-cols-[1fr_44%] low:items-end low:pt-16 low:pb-9">
-        <h2 id="about-title" className="headline text-[clamp(2.9rem,calc(var(--u)*9.6),11.5rem)] max-sm:max-w-[5.6em] lg:order-2 low:order-1 low:max-w-[5.6em]">Beyond the code.</h2>
+        <h2 id="about-title" className="headline text-[clamp(2.9rem,calc(var(--u)*9.6),11.5rem)] max-sm:max-w-[5.6em] lg:order-2 low:order-1 low:max-w-[5.6em]">About me.</h2>
         <div className="lg:order-1 lg:col-span-2 lg:ml-auto lg:w-[44%] xl:w-[38%] low:order-2 low:col-span-1 low:w-full">
           <p data-line className="lead">{profile.intro}</p>
           <div className="mt-5 space-y-3 text-ink/85 max-lg:text-sm lg:mt-6">{about.map((p) => <p key={p} data-line className="leading-relaxed">{p}</p>)}</div>

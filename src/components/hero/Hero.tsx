@@ -1,5 +1,5 @@
 "use client";
-import { ArrowDown, Download } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Act } from "@/components/effects/Act";
 import { FilmToggle } from "@/components/effects/FilmToggle";
@@ -7,7 +7,7 @@ import { TransitionLink } from "@/components/effects/PageTransition";
 import { Camera, Front, Scene } from "@/components/effects/Scene";
 import { WatchButton } from "@/components/effects/Watch";
 import { PHONE, scene } from "@/data/media";
-import { profile } from "@/data/profile";
+import { profile, socials } from "@/data/profile";
 import { chooseMotion, onBoot } from "@/lib/boot";
 import { origin, pullBack, slide } from "@/lib/camera";
 import { DISSOLVE } from "@/lib/cut";
@@ -99,13 +99,14 @@ export function Hero() {
               <p data-hero-in className="mt-2 font-head text-[clamp(1.35rem,1.9vw,2rem)] leading-tight font-medium tracking-[-0.025em]">{profile.status}</p>
             </div>
             <div data-hero-in className="flex flex-wrap items-center gap-3 max-sm:gap-2">
-              <TransitionLink href="/#projects" className="btn btn-solid max-sm:flex-1 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs">Explore projects<ArrowDown size={16} className="down" aria-hidden="true" /></TransitionLink>
-              <a href={profile.resume} download="Purvajit-Patil-Resume.pdf" className="btn btn-line max-sm:flex-1 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs">Download resume<Download size={16} className="down" aria-hidden="true" /></a>
+              <TransitionLink href="/#projects" className="btn btn-solid max-sm:flex-1 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs"><span><span className="max-sm:hidden">Explore </span>projects</span><ArrowDown size={16} className="down" aria-hidden="true" /></TransitionLink>
+              <a href={profile.resume} download="Purvajit-Patil-Resume.pdf" className="btn btn-line max-sm:flex-1 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs"><span><span className="max-sm:hidden">Download </span>resume</span><Download size={16} className="down" aria-hidden="true" /></a>
+              <a href={socials[0].href} target="_blank" rel="noreferrer" className="btn btn-line max-sm:flex-1 max-sm:gap-1.5 max-sm:px-2 max-sm:text-xs">GitHub<ArrowUpRight size={16} aria-hidden="true" /></a>
               <FilmToggle className="max-lg:hidden" />
             </div>
           </div>
           <div data-hero-in className="mt-5 flex items-center justify-between gap-6 text-sm">
-            <p>{profile.location}</p>
+            <p className="flex flex-wrap gap-x-5"><span className="max-sm:hidden">{profile.location}</span><TransitionLink href="/short" className="wire"><span className="max-sm:hidden">In a hurry? </span><span className="inline-block first-letter:uppercase sm:lowercase">Short version</span></TransitionLink></p>
             {reduced
               ? <button type="button" onClick={() => chooseMotion(true)} className="wire">Your device asks for less motion. Play the film version</button>
               : <div className="flex items-center gap-2">

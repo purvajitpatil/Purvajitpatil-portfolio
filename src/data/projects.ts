@@ -41,12 +41,12 @@ export const projects: Project[] = [
   {
     slug: "weathergpt",
     title: "WeatherGPT",
-    category: "AI / Weather intelligence",
+    category: "Weather app with an AI assistant",
     year: "2026",
-    tagline: "Ask the sky a question. Get an answer with its sources.",
+    tagline: "A weather app you can ask questions, and that shows where its numbers come from.",
     description:
-      "An AI-powered weather intelligence platform: forecasts, maps, air quality and official warnings for places worldwide, with an assistant that answers in natural language and looks its numbers up in 27 tools.",
-    proof: "Mean temperature error of 1.77 °C at stations the model never saw. The GFS forecast has 2.01 °C.",
+      "Forecasts, maps, air quality and official warnings in one app. An assistant answers questions in eight languages and looks its numbers up with 27 tools.",
+    proof: "The corrected temperature forecast is off by 1.77 °C on average, the original by 2.01 °C. Tested at 153 weather stations that were not used for training.",
     featured: true,
     status: "Live",
     accent: "cyan",
@@ -56,7 +56,7 @@ export const projects: Project[] = [
     repo: "https://github.com/purvajitpatil/weathergpt",
     cover: shot("weathergpt", "overview", "WeatherGPT dashboard with the current weather in Pune and the forecast for the next hours", "Overview: now and the hours ahead"),
     problem:
-      "Weather is spread over apps, maps, warning feeds and charts that rarely say where a number came from or how old it is. Asking a chatbot is easier, but a language model will happily make a temperature up.",
+      "Weather is spread over apps, maps, warning feeds and charts that rarely say where a number came from or how old it is. Asking a chatbot is easier, but a language model can make a temperature up.",
     solution:
       "One place for forecasts, maps, air quality and official warnings, with an assistant that must look every number up. A sentence with a weather figure that no tool returned is removed, and the answer says so.",
     features: [
@@ -65,7 +65,7 @@ export const projects: Project[] = [
       { title: "World map and globe", text: "Temperature, rain, clouds, wind and air quality, plus radar and NASA satellite pictures." },
       { title: "Air quality", text: "US AQI and six pollutants, clearly labelled as model estimates or measurements." },
       { title: "Agents that keep watch", text: "“Tell me if rain is likely in Pune tomorrow evening.” You approve the terms, it checks in the background." },
-      { title: "Decisions, not only data", text: "Weather along a trip at the time you pass, and field advice for eight crops." },
+      { title: "Help with plans", text: "Weather along a trip at the time you pass, and field advice for eight crops." },
     ],
     architecture: [
       { layer: "Interface", parts: ["React 19", "MapLibre GL", "Service worker"] },
@@ -84,9 +84,9 @@ export const projects: Project[] = [
       shot("weathergpt", "mobile-hindi", "WeatherGPT on a phone in Hindi", "Phone view in Hindi", 1170, 2532),
     ],
     challenges: [
-      { title: "Keeping the model honest", text: "Prompts alone do not stop invented numbers. The fix was a check outside the model: every weather figure with a unit must match a tool result." },
+      { title: "Numbers the model invents", text: "A prompt alone does not stop them. The fix was a check outside the model: every weather figure with a unit must match a tool result." },
       { title: "Saying what is missing", text: "A missing value is shown as missing, never as zero, and every answer carries a state: live, stale, partial, unavailable or demo." },
-      { title: "Testing models fairly", text: "The trained models are scored at stations they never saw. Mean temperature error is 1.77 °C, against 2.01 °C for the height-adjusted GFS forecast." },
+      { title: "Testing models fairly", text: "Weather stations close to each other measure nearly the same. So whole regions were set aside for the test, not single stations." },
     ],
     limits: [
       "Official warnings cover India only.",
@@ -97,12 +97,12 @@ export const projects: Project[] = [
   {
     slug: "tervi",
     title: "TERVI",
-    category: "Global financial intelligence",
+    category: "Backtesting and paper trading",
     year: "2026",
-    tagline: "Intelligence, in every market.",
+    tagline: "Test a trading strategy with virtual money before you believe in it.",
     description:
-      "A research and paper-trading platform for equities and indices: backtests, option pricing, portfolio and risk analysis, with an AI copilot that explains the results. The idea behind it is one intelligence layer for every market, with forex, commodities and crypto next.",
-    proof: "The engine calculates, the AI explains. A reply whose numbers do not match is rejected.",
+      "A learning and research tool for shares and indices: backtests, option prices, portfolio and risk analysis, and paper trading. An AI copilot explains the results but does not calculate them.",
+    proof: "On 200 random price paths, where nothing can be earned, none of the six strategies shows a profit that stands out from chance. That is the test for hidden look-ahead.",
     featured: true,
     status: "In development",
     statusNote:
@@ -113,9 +113,9 @@ export const projects: Project[] = [
     repo: "https://github.com/purvajitpatil/TERVI-Ai_Basedtradingbot",
     cover: shot("tervi", "dashboard", "TERVI dashboard with three indices, a price chart and the paper portfolio, on demo data", "Market dashboard on demo data"),
     problem:
-      "Market tools either hide their maths or let a language model talk confidently about numbers nobody calculated. Neither is a safe place to learn how a strategy behaves.",
+      "A backtest looks convincing even when it is wrong, for example when it trades on a price it could not have known yet. And a language model can explain numbers that nobody calculated.",
     solution:
-      "A research platform where a Python engine does all the calculation and the AI copilot may only reword the result. Its decimals, percentages and large numbers are checked against the engine, and a reply that does not match is rejected.",
+      "A Python engine does all the calculation, and tests check it against random prices and a textbook. The AI copilot may only reword the result. Its decimals, percentages and large numbers are compared with the engine, and a reply that does not match is rejected.",
     features: [
       { title: "Backtests without look-ahead", text: "A signal from today's close is traded at tomorrow's open, with fees and slippage on both sides." },
       { title: "Option pricing", text: "Black-Scholes with Greeks and implied volatility, checked against a textbook example." },
@@ -156,8 +156,8 @@ export const projects: Project[] = [
     year: "2026",
     tagline: "A trust score for every device on a 5G network.",
     description:
-      "Watches how devices behave towards the 5G core network, scores each subscriber from 0 to 100, recognises five attacks and explains every score.",
-    proof: "Macro F1 of 0.95 on synthetic data. Hand-written rules reach 0.76.",
+      "It watches how devices behave towards the core of a 5G network, gives each subscriber a score from 0 to 100, recognises five attacks, and shows the reasons for a score.",
+    proof: "Macro F1 of 0.95 against 0.76 for hand-written rules, on simulated devices only. It has not seen a real network yet.",
     featured: true,
     status: "Open source",
     statusNote: "Trained and tested on synthetic signalling data. It has not run against a live 5G core.",
@@ -200,10 +200,10 @@ export const projects: Project[] = [
     title: "Smart Resort 360",
     category: "Hospitality platform",
     year: "2026",
-    tagline: "A resort that remembers what you like.",
+    tagline: "Guests ask for something in the app, and it reaches the right person in time.",
     description:
       "A guest app and a staff dashboard on one backend. Guests ask for things in chat; the system picks the department, the priority and the deadline, and escalates what is late.",
-    proof: "63 API endpoints, built for a Smart India Hackathon problem.",
+    proof: "117 backend tests. In one of them, the same request is completed eight times at once, and only one try counts.",
     featured: true,
     status: "Open source",
     statusNote: "Built for a Smart India Hackathon problem statement on hospitality and guest experience.",
@@ -238,7 +238,7 @@ export const projects: Project[] = [
     ],
     challenges: [
       { title: "Two people, one request", text: "Two staff members cannot complete the same request twice, and simultaneous requests all get their own number. Tests start up to ten at the same moment." },
-      { title: "Remembering without creeping", text: "A learned preference carries a confidence that grows with each repeat, and the guest can delete it." },
+      { title: "Remembering, with consent", text: "A learned preference carries a confidence that grows with each repeat, and the guest can delete it." },
     ],
     limits: ["Shows one fictional hotel with sample data.", "Payments and WhatsApp are not connected."],
   },
@@ -247,7 +247,7 @@ export const projects: Project[] = [
     title: "Document Copilot",
     category: "AI / Document search",
     year: "2026",
-    tagline: "Every claim opens its source.",
+    tagline: "Questions about company filings, answered with the passage behind every claim.",
     description:
       "Answers questions about SEC filings in plain English and cites the passage behind every claim. If a citation does not hold up, the answer is not shown.",
     featured: false,
@@ -294,7 +294,7 @@ export const projects: Project[] = [
     title: "Velora AI",
     category: "Document automation",
     year: "2026",
-    tagline: "Upload a document. Know what to do next.",
+    tagline: "Sorts invoices, tickets, complaints and leads, and suggests the next step.",
     description:
       "Reads invoices, tickets, complaints and leads, then returns the type, key fields, priority, a summary and a suggested next step.",
     featured: false,
@@ -333,7 +333,7 @@ export const projects: Project[] = [
     title: "RideUp",
     category: "Real-time application",
     year: "2026",
-    tagline: "One request. Ten drivers. Exactly one ride.",
+    tagline: "Ride booking with live tracking, where only one driver can take a ride.",
     description: "Ride booking with live driver tracking for riders and drivers, on the MERN stack.",
     featured: false,
     status: "Open source",
@@ -342,7 +342,7 @@ export const projects: Project[] = [
     stack: ["React 19", "Node.js", "Express 5", "MongoDB", "Socket.IO", "Leaflet", "JWT"],
     repo: "https://github.com/purvajitpatil/rideup",
     cover: shot("rideup", "driver-on-the-way", "RideUp rider view with the driver approaching on a map", "The driver is on the way", 1360, 820),
-    problem: "In a ride app, many people act on the same thing at the same second. The hard part is not the map, it is the race.",
+    problem: "In a ride app, many people act on the same thing at the same second. The hard part is when several drivers accept the same ride.",
     solution: "Accepting a ride is one atomic database update, so only the first driver can win. Everything else follows over authenticated sockets.",
     features: [
       { title: "Live position", text: "The driver's position goes only to the rider of the active trip." },
@@ -373,7 +373,7 @@ export const projects: Project[] = [
     title: "Pier Studio",
     category: "Engineering software",
     year: "2026",
-    tagline: "Bridge piers, checked clause by clause.",
+    tagline: "Checks bridge piers against the design code and names the clause.",
     description: "A parametric workspace for bridge piers and pile foundations with traceable design-code checks.",
     featured: false,
     status: "In development",
@@ -408,7 +408,7 @@ export const projects: Project[] = [
     title: "TDC Matchmaker",
     category: "AI dashboard",
     year: "2026",
-    tagline: "A match score you can read.",
+    tagline: "A dashboard for a matchmaker, with a score that shows its points.",
     description: "Helps a matchmaker browse clients, find compatible matches and write the introduction.",
     featured: false,
     status: "Live",
@@ -443,7 +443,7 @@ export const projects: Project[] = [
     title: "ProResumeBuilder",
     category: "Productivity",
     year: "2025",
-    tagline: "Ten templates, one live preview.",
+    tagline: "A resume editor with ten templates and a live preview.",
     description: "Guided forms, instant preview, AI feedback and a PDF at the end.",
     featured: false,
     status: "Live",

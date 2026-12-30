@@ -4,7 +4,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 
 ## Automated checks
 
-55 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass, with the real footage that the site shows. The checks also know the artwork set.
+57 browser checks in [`tests/run.mjs`](tests/run.mjs), type check and lint: all pass, with the real footage that the site shows. The checks also know the artwork set.
 
 | Area | Checked |
 |---|---|
@@ -16,6 +16,8 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 | Sound | Silent until somebody presses the button, then on and off |
 | Navigation | All links, the chapter bar, the menu on a phone and in a narrow window, Escape, return to top, page transition, browser back |
 | Projects | All ten pages answer with every section; an unknown address gives 404 |
+| Evidence | The four main projects show method, results, limits, code, tests and decisions, and the links on their pages lead there on a phone |
+| Short version | Resume, GitHub, LinkedIn and email on the first screen of a phone, four projects, no film, also without JavaScript |
 | Gallery | Mouse drag with inertia, finger drag, pressing a neighbour, buttons and quick arrow keys. The selected picture rests in the middle and opens its project. A drag is not a click |
 | Technologies | Hover previews, a press keeps the choice, and the keyboard reaches the project links |
 | Contact form | Validation, honest failure text with an email link, success text only after a success answer. The endpoint refuses bad JSON, bad fields, oversized bodies, bots, other content types and requests from other sites |

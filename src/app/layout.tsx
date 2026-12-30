@@ -14,7 +14,7 @@ const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", 
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
 
 const title = "Purvajit Patil | Software Developer, AI and Web Technology";
-const description = "Portfolio of Purvajit Suresh Patil, an engineering student from India who builds intelligent digital experiences: WeatherGPT, TERVI, UE-Trust and more.";
+const description = "Portfolio of Purvajit Suresh Patil, an IT engineering student from India. WeatherGPT, TERVI, UE-Trust and Smart Resort 360, with the code, tests and limits of each.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

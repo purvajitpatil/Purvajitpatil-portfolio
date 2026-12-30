@@ -5,19 +5,22 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { Act } from "@/components/effects/Act";
 import { TransitionLink } from "@/components/effects/PageTransition";
 import { StatusTag } from "@/components/projects/StatusTag";
-import { projects } from "@/data/projects";
+import { getProject } from "@/data/projects";
 import { gsap, motion, SplitText } from "@/lib/gsap";
 
-/* Opens on the second project, so there is something to pull from both sides. */
+/* Opens on the second screen, so there is something to pull from both sides. */
 const START = 1;
 
-/* The covers can be seen a few screens earlier, so some projects hang here with another picture. */
-const WALL: Record<string, string> = { weathergpt: "map", tervi: "backtest", "ue-trust": "inspector", rideup: "choose-ride" };
-const pictures = projects.map((p) => p.shots.find((s) => s.src.includes(`/${WALL[p.slug]}.`)) ?? p.cover);
+/* Two screens of each main project that are not shown on the way here. */
+const WALL: [string, string][] = [
+  ["weathergpt", "map"], ["weathergpt", "assistant"], ["tervi", "backtest"], ["tervi", "portfolio"],
+  ["ue-trust", "scenarios"], ["ue-trust", "inspector"], ["smart-resort-360", "staff-requests"], ["smart-resort-360", "staff-escalations"],
+];
+const screens = WALL.map(([slug, file]) => { const project = getProject(slug)!; return { project, shot: project.shots.find((s) => s.src.includes(`/${file}.`))! }; });
 
 /**
  * Drag with a mouse or finger, throw it, press a picture, use the buttons or the arrow keys.
- * The picture that comes to rest in the middle is the selected project. Pressing that one opens it.
+ * The picture that comes to rest in the middle is the selected screen. Pressing that one opens its project.
  */
 export function Gallery() {
   const frame = useRef<HTMLDivElement>(null);
@@ -25,7 +28,7 @@ export function Gallery() {
   const select = useRef<(index: number) => void>(() => {});
   const goal = useRef(START);
   const [active, setActive] = useState(START);
-  const current = projects[active]!;
+  const { project: current, shot } = screens[active]!;
 
   /* A layout effect ends before the pictures leave the page. The drag plugin touches them once more when it stops, and a browser never forgets a picture that is touched after that. */
   useLayoutEffect(() => {
@@ -99,7 +102,7 @@ export function Gallery() {
       <div data-text className="relative flex min-h-svh flex-col justify-center pt-20 pb-8">
       <div className="shell flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <h2 id="gallery-title" className="font-head text-[clamp(2.2rem,min(5vw,8.5svh),5.5rem)] leading-[0.92] font-medium tracking-[-0.05em]">Drag. Stop. Select.</h2>
-        <p data-line className="text-ink/85">Ten projects, one at a time.</p>
+        <p data-line className="text-ink/85">Eight screens from the four main projects.</p>
       </div>
       <div data-wall>
       <div
@@ -115,13 +118,13 @@ export function Gallery() {
         className="mt-[4svh] perspective-[1500px] [--tile:min(74vw,62rem,72svh)] lg:[--tile:min(50vw,64rem,72svh)]"
       >
         <ul ref={track} className="flex w-max touch-pan-y transform-3d px-[calc((100vw-var(--tile))/2)] select-none">
-          {projects.map((p, i) => (
-            <li key={p.slug} className="w-(--tile)">
+          {screens.map(({ project: p, shot: s }, i) => (
+            <li key={s.src} className="w-(--tile)">
               <TransitionLink
-                href={`/projects/${p.slug}`} tabIndex={-1} draggable={false} aria-label={p.title} aria-current={i === active || undefined} data-cursor={i === active ? "open" : "drag"} className="frame block"
+                href={`/projects/${p.slug}`} tabIndex={-1} draggable={false} aria-label={`${p.title}: ${s.caption}`} aria-current={i === active || undefined} data-cursor={i === active ? "open" : "drag"} className="frame block"
                 onClick={(e) => { if (i !== active) { e.preventDefault(); select.current(i); } }}
               >
-                <Image src={pictures[i]!.src} alt="" width={pictures[i]!.width} height={pictures[i]!.height} draggable={false} sizes="(min-width: 1024px) 58vw, 80vw" className="pointer-events-none aspect-16/10 w-full object-cover object-top" />
+                <Image src={s.src} alt="" width={s.width} height={s.height} draggable={false} sizes="(min-width: 1024px) 58vw, 80vw" className="pointer-events-none aspect-16/10 w-full object-cover object-top" />
               </TransitionLink>
             </li>
           ))}
@@ -135,17 +138,17 @@ export function Gallery() {
               <h3 className="font-head text-3xl font-medium tracking-[-0.04em] lg:text-5xl">{current.title}</h3>
               <StatusTag status={current.status} />
             </div>
-            <p className="mt-2 text-ink/85">{current.tagline}</p>
+            <p className="mt-2 text-ink/85">{shot.caption}</p>
           </div>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => go(-1)} aria-disabled={active === 0} aria-label="Previous project" className="grid size-13 place-items-center rounded-full border border-ink/30 transition-colors hover:bg-ink hover:text-void aria-disabled:pointer-events-none aria-disabled:opacity-35"><ArrowLeft size={18} aria-hidden="true" /></button>
-            <button type="button" onClick={() => go(1)} aria-disabled={active === projects.length - 1} aria-label="Next project" className="grid size-13 place-items-center rounded-full border border-ink/30 transition-colors hover:bg-ink hover:text-void aria-disabled:pointer-events-none aria-disabled:opacity-35"><ArrowRight size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => go(-1)} aria-disabled={active === 0} aria-label="Previous screen" className="grid size-13 place-items-center rounded-full border border-ink/30 transition-colors hover:bg-ink hover:text-void aria-disabled:pointer-events-none aria-disabled:opacity-35"><ArrowLeft size={18} aria-hidden="true" /></button>
+            <button type="button" onClick={() => go(1)} aria-disabled={active === screens.length - 1} aria-label="Next screen" className="grid size-13 place-items-center rounded-full border border-ink/30 transition-colors hover:bg-ink hover:text-void aria-disabled:pointer-events-none aria-disabled:opacity-35"><ArrowRight size={18} aria-hidden="true" /></button>
             <TransitionLink href={`/projects/${current.slug}`} className="btn btn-solid ml-2">Open<span className="sr-only"> {current.title}</span><ArrowRight size={16} className="right" aria-hidden="true" /></TransitionLink>
           </div>
         </div>
         <div data-line className="mx-auto mt-5 flex max-w-5xl items-center gap-5 lg:mt-6">
-          <p className="font-head text-lg tabular-nums">{active + 1} / {projects.length}</p>
-          <div className="flex flex-1 gap-1.5" aria-hidden="true">{projects.map((p, i) => <span key={p.slug} className={`h-0.5 flex-1 rounded-full transition-colors duration-500 ${i <= active ? "bg-amber" : "bg-ink/20"}`} />)}</div>
+          <p className="font-head text-lg tabular-nums">{active + 1} / {screens.length}</p>
+          <div className="flex flex-1 gap-1.5" aria-hidden="true">{screens.map((s, i) => <span key={s.shot.src} className={`h-0.5 flex-1 rounded-full transition-colors duration-500 ${i <= active ? "bg-amber" : "bg-ink/20"}`} />)}</div>
         </div>
       </div>
       </div>
