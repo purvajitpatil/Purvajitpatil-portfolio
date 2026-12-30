@@ -81,7 +81,7 @@ Thirteen desktop screens from the opening to the closing, measured: 56% black an
 
 ## Not tested
 
-- Arrival of a real message in the mailbox. FormSubmit accepted a test from the live form on 30 December 2026 and asked for its confirmation first. The answers of the mail service are played by the tests.
+- Arrival of a real message in the mailbox. Web3Forms refuses requests from data centers, where the tests run, so this needs a message from an ordinary computer. The tests play the answers of the mail service.
 - Safari itself, and physical phones and tablets.
 - Computers with a graphics card. The films were drawn by software here.
 - Five outside links that the test machine could not reach: LinkedIn, LeetCode, GeeksforGeeks, TDC Matchmaker and ProResumeBuilder. The GitHub and WeatherGPT links answered.
