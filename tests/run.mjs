@@ -225,7 +225,7 @@ checks["phones held upright get their own cut of the first shot"] = async () => 
   const page = await open("/", { width: 390, height: 844 });
   await page.waitForFunction(() => document.querySelector("video").currentSrc && document.querySelector("[data-hero-poster]").currentSrc, null, { timeout: 9000 });
   const files = await page.evaluate(() => [document.querySelector("[data-hero-poster]").currentSrc, document.querySelector("video").currentSrc]);
-  for (const file of files) assert.match(decodeURIComponent(file), /hero-m\.(webp|mp4)/);
+  for (const file of files) assert.match(decodeURIComponent(file), /hero-m(-\d+)?\.(webp|mp4)/);
 };
 checks["low windows show ordinary sections"] = async () => {
   const page = await open("/", { width: 1024, height: 480 });
@@ -591,6 +591,23 @@ checks["the short version: resume, GitHub and the four projects, with and withou
     assert.equal(await page.locator("video").count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   }
+};
+checks["pictures are there before their scene is, and a failed one gets a second try"] = async () => {
+  const page = await open("/");
+  let refused = 0;
+  await page.route("**/pictures/media/**/tech-*", (route) => (refused++ ? route.continue() : route.abort()));
+  await page.reload();
+  /* Nobody scrolls. Every picture this window can show arrives all the same. */
+  await page.waitForFunction(() => [...document.images].every((i) => !i.getClientRects().length || (i.complete && i.naturalWidth)), null, { timeout: 20000 });
+  assert.ok(refused > 1);
+};
+checks["every size of every picture exists"] = async () => {
+  const sources = new Set();
+  for (const path of ["/", ...slugs.map((s) => `/projects/${s}`)]) for (const [url] of (await (await fetch(BASE + path)).text()).matchAll(/\/(?:pictures|images|media)\/[^\s"&,]+\.webp/g)) sources.add(url);
+  assert.ok(sources.size > 200, `${sources.size}`);
+  const bad = [];
+  for (const url of sources) if ((await fetch(BASE + url, { method: "HEAD" })).status !== 200) bad.push(url);
+  assert.deepEqual(bad, []);
 };
 checks["gallery: drag, throw, press, buttons and arrow keys select a screen"] = async () => {
   const page = await open("/");

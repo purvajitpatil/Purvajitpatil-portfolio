@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function Figure({ shot, className = "", sizes }: { shot: Shot; className?: string; sizes: string }) {
   return (
     <figure className={className}>
-      <Aperture className="frame"><Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} quality={82} className="h-auto w-full" /></Aperture>
+      <Aperture className="frame"><Image src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} sizes={sizes} className="h-auto w-full" /></Aperture>
       <figcaption className="mt-4 text-sm text-mute">{shot.caption}</figcaption>
     </figure>
   );
@@ -83,7 +83,7 @@ export default async function ProjectPage({ params }: Props) {
           </nav>
         )}
         <figure className="mt-16 lg:mt-24">
-          <StandUp><div className="frame"><Image src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} sizes="100vw" quality={82} className="h-auto w-full" /></div></StandUp>
+          <StandUp><div className="frame"><Image src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} sizes="100vw" className="h-auto w-full" /></div></StandUp>
           <figcaption className="mt-4 text-sm text-mute">{p.cover.caption}</figcaption>
         </figure>
       </section>

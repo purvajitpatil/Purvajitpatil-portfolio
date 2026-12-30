@@ -79,7 +79,7 @@ export function Work({ slug, number, scene, cut, side = "left", phone }: Props) 
         </div>
         <div className={`relative order-2 lg:col-span-7 ${left ? "lg:-mr-[2vw]" : "lg:order-1 lg:-ml-[2vw]"}`}>
           <TransitionLink data-screen href={`/projects/${p.slug}`} data-cursor="view" tabIndex={-1} aria-hidden="true" className="group frame block">
-            <Image src={p.cover.src} alt="" width={p.cover.width} height={p.cover.height} sizes="(min-width: 1024px) 62vw, 92vw" quality={82} className="aspect-16/10 w-full object-cover object-top transition-[scale] max-lg:max-h-[42svh] duration-1000 ease-out group-hover:scale-[1.03]" />
+            <Image src={p.cover.src} alt="" width={p.cover.width} height={p.cover.height} sizes="(min-width: 1024px) 62vw, 92vw" className="aspect-16/10 w-full object-cover object-top transition-[scale] max-lg:max-h-[42svh] duration-1000 ease-out group-hover:scale-[1.03]" />
           </TransitionLink>
           {tall && (
             <div data-phone aria-hidden="true" className={`frame pointer-events-none absolute bottom-[3%] w-[19%] max-sm:hidden lg:-bottom-[7%] ${left ? "-left-[2%] max-lg:left-[3%]" : "-right-[2%] max-lg:right-[3%]"}`}>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { Cursor } from "@/components/effects/Cursor";
 import { PageTransition } from "@/components/effects/PageTransition";
+import { Pictures } from "@/components/effects/Pictures";
 import { SmoothScroll } from "@/components/effects/SmoothScroll";
 import { Navbar } from "@/components/navigation/Navbar";
 import { profile, socials } from "@/data/profile";
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PageTransition>
           <Navbar />
           {children}
+          <Pictures />
         </PageTransition>
         <Cursor />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />

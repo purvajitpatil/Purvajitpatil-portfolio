@@ -20,7 +20,7 @@ const part = (name: SceneName, wide: Part, phone: Part) => {
 /** getImageProps is how next/image works with one picture for wide and another for tall screens. */
 function Still({ name, alt, eager }: { name: SceneName; alt: string; eager?: boolean }) {
   const { still } = scene(name);
-  const common = { alt, quality: 90, ...(eager ? { loading: "eager" as const, fetchPriority: "high" as const } : {}) };
+  const common = { alt, ...(eager ? { loading: "eager" as const, fetchPriority: "high" as const } : {}) };
   /* A 16:9 picture that covers a tall screen is wider than the screen. */
   const { props: { srcSet, sizes, ...img } } = getImageProps({ ...common, sizes: "(max-width: 640px) 60vh, max(100vw, 178vh)", src: still.wide, width: 3840, height: 2160 });
   const phone = still.phone && getImageProps({ ...common, sizes: "100vw", src: still.phone, width: 1080, height: 2160 }).props;

@@ -105,6 +105,8 @@ There are three sets with the same file names. `NEXT_PUBLIC_MEDIA_SET` chooses o
 - **`original`** is the first public version, made for this site. The scenes began as pictures from an AI image tool. Code then extended and combined them and set them in motion: dust, rain, water, lights, a coat in the wind. To go back to it, set `NEXT_PUBLIC_MEDIA_SET=original` on the host and deploy again.
 - **`preview`** is git-ignored and meant for private mock-ups with other footage. Do not deploy it, unless you own the rights to what is in it.
 
+Pictures are stored in every width that screens ask for, in `public/pictures/`, so the host does not have to make them while a visitor waits. After a picture in `public/media/footage/`, `public/media/original/` or `public/images/projects/` was added or changed, run `npm run pictures` and commit the result. Once the page has loaded, `src/components/effects/Pictures.tsx` fetches the pictures of the later scenes.
+
 | File | Holds |
 |---|---|
 | `name.webp`, `name.mp4` | The still, and the film that takes its place |
