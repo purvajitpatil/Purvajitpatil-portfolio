@@ -3,11 +3,14 @@ import { TransitionLink } from "@/components/effects/PageTransition";
 import { evidence } from "@/data/evidence";
 import { facts, profile, resume, socials } from "@/data/profile";
 import { featured, others } from "@/data/projects";
+import { shared } from "@/lib/site";
+import { profileData } from "@/lib/structured";
 
 const description = "Purvajit Patil in two minutes: four projects with their results, code and limits, the resume and the contact, without films or animation.";
+const title = "Purvajit Patil: resume, projects and contact in short";
 export const metadata: Metadata = {
-  title: "Short version", description, alternates: { canonical: "/short" },
-  openGraph: { type: "website", url: "/short", title: "Purvajit Patil, short version", description },
+  title: { absolute: title }, description, alternates: { canonical: "/short" },
+  openGraph: { ...shared, url: "/short", title, description, images: "/opengraph-image.jpg" },
 };
 
 const H2 = "border-t border-line pt-6 text-2xl font-medium tracking-[-0.03em]";
@@ -19,6 +22,7 @@ export default function Short() {
   const openSource = resume.find((r) => r.label === "Open source")?.entries ?? [];
   return (
     <main id="main" tabIndex={-1} className="outline-none">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: profileData("/short", title) }} />
       <div className="mx-auto max-w-4xl px-5 pt-28 pb-24 lg:pt-36">
         <h1 className="text-[clamp(2.6rem,8vw,5rem)] leading-[0.95] font-medium tracking-[-0.05em]">{profile.shortName}</h1>
         <p className="lead mt-5 max-w-2xl">{profile.intro}</p>

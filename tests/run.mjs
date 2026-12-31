@@ -808,6 +808,23 @@ checks["search engines: titles, descriptions, sitemap, robots, preview image"] =
   for (const tag of ["<title>", 'name="description"', 'property="og:image"', 'rel="canonical"', "application/ld+json"]) assert.ok(home.includes(tag), tag);
   assert.equal(((await (await fetch(`${BASE}/sitemap.xml`)).text()).match(/<loc>/g) ?? []).length, slugs.length + 2);
   assert.match(await (await fetch(`${BASE}/robots.txt`)).text(), /Sitemap:/);
+  const seen = { title: new Set(), description: new Set() };
+  for (const path of ["/", "/short", ...slugs.map((s) => `/projects/${s}`)]) {
+    const page = await (await fetch(BASE + path)).text();
+    const tag = (pattern) => page.match(pattern)?.[1];
+    const title = tag(/<title>([^<]+)/), description = tag(/name="description" content="([^"]+)/);
+    assert.ok(title.includes("Purvajit Patil") && title.length < 85, title);
+    assert.ok(description.length > 60 && description.length < 200, `${path}: ${description.length} characters`);
+    for (const [kind, text] of Object.entries({ title, description })) { assert.ok(!seen[kind].has(text), text); seen[kind].add(text); }
+    assert.equal(new URL(tag(/rel="canonical" href="([^"]+)/)).pathname, path);
+    assert.equal(page.match(/<h1/g).length, 1);
+    const image = await fetch(BASE + new URL(tag(/property="og:image" content="([^"]+)/)).pathname);
+    assert.equal(image.headers.get("content-type"), "image/jpeg", path);
+    const kinds = JSON.parse(tag(/<script type="application\/ld\+json">(.*?)<\/script>/))["@graph"].map((item) => item["@type"]);
+    assert.ok(["WebSite", "Person", path.startsWith("/projects/") ? "BreadcrumbList" : "ProfilePage"].every((kind) => kinds.includes(kind)), `${path}: ${kinds}`);
+  }
+  assert.match(home, /<h1[^>]*>.*?Purvajit<\/span><\/span> <span/);
+  assert.match(await (await fetch(`${BASE}/nothing-here`)).text(), /name="robots" content="noindex/);
 };
 if (process.env.CHECK_LINKS) {
   checks["outside links answer"] = async () => {

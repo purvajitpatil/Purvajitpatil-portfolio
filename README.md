@@ -68,7 +68,7 @@ npm run dev        # http://localhost:3000
 | `npm run build`, `npm start` | Production build, and a server for it |
 | `npm run lint`, `npm run typecheck` | Code checks |
 | `npm test` | 60 browser checks against a running production build, see [TESTING.md](TESTING.md) |
-| `npm run pictures` | Makes every size of the pictures again after one was changed |
+| `npm run pictures` | Makes every size of the pictures and the share previews again after one was changed |
 | `node scripts/render-assets.mjs` | Makes the social preview again |
 
 `npm test` and the last script need a browser: run `npx playwright install chromium` once, or set `CHROMIUM_PATH`.
@@ -80,7 +80,7 @@ The site runs without settings. Only the contact form needs one to deliver messa
 
 | Name | Purpose | Without it |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | Address in canonical links, sitemap and previews | The Vercel production domain, or localhost |
+| `NEXT_PUBLIC_SITE_URL` | Address in canonical links, sitemap and previews. The first address, purvajitpatil.vercel.app, then leads to it, and each production build tells Bing about the pages (`scripts/indexnow.mjs`) | The Vercel production domain, or localhost |
 | `NEXT_PUBLIC_MEDIA_SET` | `footage`, `original` or `preview`, see Pictures and films | `footage` |
 | `WEB3FORMS_KEY` | Contact form delivery through [Web3Forms](https://web3forms.com), free for 250 messages a month. The key belongs to a mailbox and is no secret | The live site uses [FormSubmit](https://formsubmit.co), which needs no key but is slow. It delivers after the owner of the mailbox has pressed the link in its first email. Elsewhere the form says that nothing was sent |
 | `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Contact form delivery through [Resend](https://resend.com). The sender needs a domain verified there | One of the services above |
@@ -96,6 +96,7 @@ The site runs without settings. Only the contact form needs one to deliver messa
 | Projects, their pages and the gallery | `src/data/projects.ts`, pictures in `public/images/projects/` |
 | Results, code, tests and decisions of the four main projects | `src/data/evidence.ts`. Numbers and code come from the repositories at a fixed commit |
 | Short version without films, `/short` | `src/app/short/page.tsx`, made of the same data |
+| Titles and data for search engines | `src/lib/structured.ts`, and the date of the last change in `src/app/sitemap.ts` |
 | Technologies and favorite tools | `src/data/technologies.ts` |
 | Menu and chapters | `src/data/navigation.ts` |
 | Pictures and films, and what the camera moves towards | `src/data/media.ts` and `public/media/` |

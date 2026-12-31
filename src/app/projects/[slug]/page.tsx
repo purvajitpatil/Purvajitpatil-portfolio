@@ -10,6 +10,8 @@ import { Flow, Proof } from "@/components/projects/Evidence";
 import { StatusTag } from "@/components/projects/StatusTag";
 import { evidence } from "@/data/evidence";
 import { getProject, projects, type Shot } from "@/data/projects";
+import { shared } from "@/lib/site";
+import { pageTitle, projectData, shareImage } from "@/lib/structured";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,11 +22,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProject((await params).slug);
   if (!p) return {};
   const url = `/projects/${p.slug}`;
-  const images = [{ url: p.cover.src, width: p.cover.width, height: p.cover.height, alt: p.cover.alt }];
+  const title = pageTitle(p);
+  const images = [{ url: shareImage(p), width: 1200, height: 630, alt: p.cover.alt }];
+  /* The short descriptions leave room for the one of what it is for. */
+  const description = p.description.length < 110 ? `${p.tagline} ${p.description}` : p.description;
   return {
-    title: p.title, description: p.description, alternates: { canonical: url },
-    openGraph: { type: "article", url, title: p.title, description: p.description, images },
-    twitter: { card: "summary_large_image", title: p.title, description: p.description, images },
+    title, description, alternates: { canonical: url },
+    openGraph: { ...shared, type: "article", url, title, description, images },
   };
 }
 
@@ -49,6 +53,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: projectData(p) }} />
     <main id="main" tabIndex={-1} className="overflow-clip outline-none">
       <header data-score={p.scene} className="relative flex min-h-svh flex-col justify-between gap-10 bg-black film:sticky film:top-0 max-sm:gap-6">
         <OpeningShot name={p.scene} />

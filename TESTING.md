@@ -26,7 +26,7 @@ Run on 30 December 2026 against a local production build (`next build`, `next st
 | Cursor | Changes over project pictures |
 | Accessibility | Skip link, visible focus, a focused link brings its scene on the screen, reduced motion, low windows, content without JavaScript and without the stylesheet |
 | Memory | Repeated trips between pages leave no elements or listeners behind |
-| Search | Title, description, canonical link, preview image, structured data, sitemap, robots |
+| Search | On every page: its own title and description, canonical link, preview image, structured data, one main heading. Also sitemap, robots, and that unknown addresses are not indexed |
 
 ## Other browsers
 

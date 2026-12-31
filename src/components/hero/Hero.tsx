@@ -86,7 +86,7 @@ export function Hero() {
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1/3 bg-[linear-gradient(rgb(8_9_11/0.62),rgb(8_9_11/0.35)_25%,rgb(8_9_11/0.15)_50%,rgb(8_9_11/0.04)_75%,transparent)]" />
         <div data-hero-type className="shell absolute inset-x-0 bottom-[calc(max(25svh,14.5rem)+var(--bar))] phone:top-[19vw] phone:bottom-auto lg:bottom-[calc(max(25svh,11.5rem)+var(--bar))]">
           <h1 id="hero-name" aria-label="Purvajit Patil" className="masthead">
-            <span data-hero-word="a" aria-hidden="true"><span data-hero-name className="block">Purvajit</span></span>
+            <span data-hero-word="a" aria-hidden="true"><span data-hero-name className="block">Purvajit</span></span>{" "}
             <span data-hero-word="b" aria-hidden="true"><span data-hero-name className="block">Patil</span></span>
           </h1>
         </div>
