@@ -1,12 +1,12 @@
 # Purvajit Patil: portfolio
 
-**[purvajitpatil.vercel.app](https://purvajitpatil.vercel.app)**
+**[purvajit.online](https://purvajit.online)**
 
 My portfolio is a film you scroll through. Every scene fills the screen, the camera moves with the scroll, and the next scene opens on top of the last one. I am an IT engineering student looking for an internship in backend, ML infrastructure or applied AI.
 
-[Watch it](https://purvajitpatil.vercel.app) · [Short version without films](https://purvajitpatil.vercel.app/short) · [Resume (PDF)](https://purvajitpatil.vercel.app/Purvajit-Patil-Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/purvajit-patil-2100b3241/) · [Email](mailto:poorvjeet01@gmail.com)
+[Watch it](https://purvajit.online) · [Short version without films](https://purvajit.online/short) · [Resume (PDF)](https://purvajit.online/Purvajit-Patil-Resume.pdf) · [LinkedIn](https://www.linkedin.com/in/purvajit-patil-2100b3241/) · [Email](mailto:poorvjeet01@gmail.com)
 
-[![The name Purvajit Patil in orange fog, a man in a long coat standing in front of it](screenshots/hero.jpg)](https://purvajitpatil.vercel.app)
+[![The name Purvajit Patil in orange fog, a man in a long coat standing in front of it](screenshots/hero.jpg)](https://purvajit.online)
 
 `Next.js 16` `React 19` `TypeScript` `Tailwind CSS 4` `GSAP` `Lenis`
 
@@ -16,19 +16,19 @@ Each of the four main projects has a page with the method, the results, their li
 
 | Project | What it does | Result | Built with |
 |---|---|---|---|
-| **[WeatherGPT](https://purvajitpatil.vercel.app/projects/weathergpt)**<br>[Code](https://github.com/purvajitpatil/weathergpt) | A weather app you can ask questions, and that shows where its numbers come from | Corrected temperature forecast: 1.77 °C off on average, 2.01 °C before. Tested at 153 stations that were not used for training | React, TypeScript, Node.js, PostgreSQL |
-| **[TERVI](https://purvajitpatil.vercel.app/projects/tervi)**<br>[Code](https://github.com/purvajitpatil/TERVI-Ai_Basedtradingbot) | Test a trading strategy with virtual money before you believe in it | On 200 random price paths, where nothing can be earned, none of the six strategies shows a profit that stands out from chance | Python, FastAPI, NumPy, TypeScript |
-| **[UE-Trust](https://purvajitpatil.vercel.app/projects/ue-trust)**<br>[Code](https://github.com/purvajitpatil/UE-Trust) | A trust score for every device on a 5G network | Macro F1 of 0.95 against 0.76 for hand-written rules, on simulated devices only | Python, XGBoost, SHAP, Go |
-| **[Smart Resort 360](https://purvajitpatil.vercel.app/projects/smart-resort-360)**<br>[Code](https://github.com/purvajitpatil/smart-resort-360) | Guests ask for something in the app, and it reaches the right person in time | 117 backend tests. In one, the same request is completed eight times at once, and only one try counts | Python, FastAPI, SQLAlchemy, React |
+| **[WeatherGPT](https://purvajit.online/projects/weathergpt)**<br>[Code](https://github.com/purvajitpatil/weathergpt) | A weather app you can ask questions, and that shows where its numbers come from | Corrected temperature forecast: 1.77 °C off on average, 2.01 °C before. Tested at 153 stations that were not used for training | React, TypeScript, Node.js, PostgreSQL |
+| **[TERVI](https://purvajit.online/projects/tervi)**<br>[Code](https://github.com/purvajitpatil/TERVI-Ai_Basedtradingbot) | Test a trading strategy with virtual money before you believe in it | On 200 random price paths, where nothing can be earned, none of the six strategies shows a profit that stands out from chance | Python, FastAPI, NumPy, TypeScript |
+| **[UE-Trust](https://purvajit.online/projects/ue-trust)**<br>[Code](https://github.com/purvajitpatil/UE-Trust) | A trust score for every device on a 5G network | Macro F1 of 0.95 against 0.76 for hand-written rules, on simulated devices only | Python, XGBoost, SHAP, Go |
+| **[Smart Resort 360](https://purvajit.online/projects/smart-resort-360)**<br>[Code](https://github.com/purvajitpatil/smart-resort-360) | Guests ask for something in the app, and it reaches the right person in time | 117 backend tests. In one, the same request is completed eight times at once, and only one try counts | Python, FastAPI, SQLAlchemy, React |
 
 Six smaller ones:
 
-- **[Document Copilot](https://purvajitpatil.vercel.app/projects/document-copilot)** ([code](https://github.com/purvajitpatil/document-copilot)): questions about company filings, answered with the passage behind every claim.
-- **[Velora AI](https://purvajitpatil.vercel.app/projects/velora-ai)** ([code](https://github.com/purvajitpatil/Velora-AI)): sorts invoices, tickets, complaints and leads, and suggests the next step.
-- **[RideUp](https://purvajitpatil.vercel.app/projects/rideup)** ([code](https://github.com/purvajitpatil/rideup)): ride booking with live tracking, where only one driver can take a ride.
-- **[Pier Studio](https://purvajitpatil.vercel.app/projects/pier-studio)** ([code](https://github.com/purvajitpatil/pier-studio)): checks bridge piers against the design code and names the clause.
-- **[TDC Matchmaker](https://purvajitpatil.vercel.app/projects/tdc-matchmaker)** ([code](https://github.com/purvajitpatil/tdc-matchmaker-dashboard)): a dashboard for a matchmaker, with a score that shows its points.
-- **[ProResumeBuilder](https://purvajitpatil.vercel.app/projects/proresumebuilder)** ([code](https://github.com/purvajitpatil/bramhastra-resume-builder)): a resume editor with ten templates and a live preview.
+- **[Document Copilot](https://purvajit.online/projects/document-copilot)** ([code](https://github.com/purvajitpatil/document-copilot)): questions about company filings, answered with the passage behind every claim.
+- **[Velora AI](https://purvajit.online/projects/velora-ai)** ([code](https://github.com/purvajitpatil/Velora-AI)): sorts invoices, tickets, complaints and leads, and suggests the next step.
+- **[RideUp](https://purvajit.online/projects/rideup)** ([code](https://github.com/purvajitpatil/rideup)): ride booking with live tracking, where only one driver can take a ride.
+- **[Pier Studio](https://purvajit.online/projects/pier-studio)** ([code](https://github.com/purvajitpatil/pier-studio)): checks bridge piers against the design code and names the clause.
+- **[TDC Matchmaker](https://purvajit.online/projects/tdc-matchmaker)** ([code](https://github.com/purvajitpatil/tdc-matchmaker-dashboard)): a dashboard for a matchmaker, with a score that shows its points.
+- **[ProResumeBuilder](https://purvajit.online/projects/proresumebuilder)** ([code](https://github.com/purvajitpatil/bramhastra-resume-builder)): a resume editor with ten templates and a live preview.
 
 ## What it looks like
 
@@ -46,7 +46,7 @@ More scenes, also on a phone, are in [screenshots](screenshots).
 
 - **A film made of real footage.** The shots come from Pexels, share one look and are cut together with the scroll. A button plays the page by itself. [FOOTAGE.md](FOOTAGE.md) names every author.
 - **Light where it can be.** The page needs less than half a megabyte before the first film. Films come in several sizes and formats, and slow devices get smaller ones or stills.
-- **Readable without the film.** The same content works with reduced motion, without JavaScript, with a keyboard, and as a [short version](https://purvajitpatil.vercel.app/short).
+- **Readable without the film.** The same content works with reduced motion, without JavaScript, with a keyboard, and as a [short version](https://purvajit.online/short).
 - **A contact form that does not pretend.** It says "delivered" only after the mail service has accepted the message.
 - **60 browser checks** cover layout, scenes, films, links, form and accessibility. [TESTING.md](TESTING.md) also lists what was not tested.
 
