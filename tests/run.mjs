@@ -243,7 +243,7 @@ checks["small windows: everything in a scene can be read"] = async () => {
       const seen = new Set();
       let all = [];
       /* At the resting point, and at the end of the scene, when long text has moved up. The credits also on the way. */
-      for (const part of await act.getAttribute("id") === "resume" ? [0, 0.2, 0.4, 0.6, 0.8, 1] : [0, 1]) {
+      for (const part of await act.getAttribute("id") === "resume" ? [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] : [0, 1]) {
         await act.evaluate((e, share) => {
           const css = getComputedStyle(e), number = (name) => Number(css.getPropertyValue(name));
           const rest = e.querySelector(":scope > [data-rest]").getBoundingClientRect().top + scrollY;
@@ -731,15 +731,21 @@ checks["resume downloads as a PDF"] = async () => {
   assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
   /* Everybody can read this file, so it must not hold the phone number of the private copy. */
   const parts = [...pdf.toString("latin1").matchAll(/stream\r?\n/g)].map((m) => { try { return inflateSync(pdf.subarray(m.index + m[0].length)).toString("latin1"); } catch { return ""; } });
-  const page1 = parts.filter((t) => t.includes(" Tf ")).join("\n");
-  assert.ok(page1.includes("Vidy"), "the text of the resume was read");
-  assert.doesNotMatch(page1, /\(\+\d{2}|\d{10}/);
+  /* The letters are stored as numbers, and a table for each font says which letter a number means. Every text is read with every table. */
+  const tables = parts.filter((t) => t.includes("beginbfchar")).map((t) => new Map([...t.matchAll(/<(\w{4})> <(\w+)>/g)].map(([, code, letters]) => [parseInt(code, 16), String.fromCharCode(...letters.match(/.{4}/g).map((l) => parseInt(l, 16)))])));
+  const escapes = { n: "\n", r: "\r", t: "\t", b: "\b", f: "\f" };
+  const shown = parts.filter((t) => t.includes(" Tf ")).flatMap((t) => [...t.matchAll(/\[((?:\((?:\\[^]|[^\\)])*\)|[^\]])*)\]\s*TJ/g)]).map(([, line]) =>
+    [...line.matchAll(/\(((?:\\[^]|[^\\)])*)\)/g)].map(([, s]) => s.replace(/\\(\d{1,3}|[^])/g, (_, c) => (/\d/.test(c) ? String.fromCharCode(parseInt(c, 8)) : escapes[c] ?? c))).join(""));
+  const texts = tables.map((table) => shown.map((s) => (s.match(/[^]{2}/g) ?? []).map((c) => table.get(c.charCodeAt(0) * 256 + c.charCodeAt(1)) ?? "").join("")).join("\n"));
+  assert.ok(texts.some((t) => t.includes("Vidyapeeth")), "the text of the resume was read");
+  assert.ok(texts.some((t) => t.includes("purvajit.online")), "the resume links to this site");
+  for (const t of texts) assert.doesNotMatch(t, /\+\d{2}|\d{10}/);
 };
 checks["the resume rolls up like credits, and its buttons stay"] = async () => {
   for (const [width, height, stays] of [[1440, 900, true], [1366, 650, true], [390, 844, false]]) {
     const page = await open("/", { width, height });
     await settle(page, 1500);
-    assert.deepEqual(await page.locator("#resume h3").allTextContents(), ["Education", "Projects", "Open source", "Skills", "Looking for"]);
+    assert.deepEqual(await page.locator("#resume h3").allTextContents(), ["Education", "Projects", "Open source", "Skills", "Achievements", "Looking for"]);
     const button = page.locator("#resume").getByRole("link", { name: "Download PDF" }), last = page.locator("#resume").getByText("Research and software internships");
     const go = async (screens) => { await page.evaluate((s) => window.scrollTo({ top: document.querySelector("#resume > [data-rest]").getBoundingClientRect().top + scrollY + s * innerHeight, behavior: "instant" }), screens); await settle(page, 1400); };
     await go(0);

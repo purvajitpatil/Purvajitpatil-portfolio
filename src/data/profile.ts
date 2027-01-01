@@ -52,7 +52,7 @@ export const resume: { label: string; entries?: Entry[]; skills?: { name: string
     entries: [
       {
         title: "WeatherGPT", href: "/projects/weathergpt", note: "August to December 2026",
-        text: "An LLM agent that plans tasks and calls 25+ tools to answer weather questions in 8 languages. It asks for approval before it creates an alert, and a check drops any sentence with a number that no tool returned. 170+ unit and integration tests.",
+        text: "An LLM agent that plans tasks and calls 25+ tools to answer weather questions in 8 languages. It asks for approval before it creates an alert, and a check drops any sentence with a number that no tool returned. 230+ automated tests.",
         stack: "Python, LangGraph, FastAPI, TypeScript, PostgreSQL",
       },
       {
@@ -61,13 +61,18 @@ export const resume: { label: string; entries?: Entry[]; skills?: { name: string
         stack: "Python, FastAPI, pgvector, Pydantic AI, SQLAlchemy, React",
       },
       {
-        title: "Smart Resort 360", href: "/projects/smart-resort-360", note: "September 2026",
-        text: "A personalised recommender that ranks places on six weighted factors and stores the reason for each. It learns guest preferences from repeated requests, with confidence scores. 60+ API endpoints and 99 passing tests.",
-        stack: "Python, FastAPI, SQLAlchemy, React, Docker",
+        title: "Velora AI", href: "/projects/velora-ai", note: "July 2026",
+        text: "A five-step document workflow that extracts fields, classifies, summarises, prioritises and suggests a next action. Shared workspaces with member roles, JWT login, rate limits and an audit log.",
+        stack: "Python, FastAPI, OpenAI API, SQLAlchemy, Next.js",
+      },
+      {
+        title: "AI Resume Evaluator", href: "https://github.com/purvajitpatil/Ai_Engineer_Purvajit", note: "July 2026",
+        text: "A three-stage LLM pipeline that turns a job description and resumes into validated Pydantic models, then scores and ranks each candidate with reasons.",
+        stack: "Python, Groq, LLaMA 3.3 70B, Pydantic",
       },
       {
         title: "TERVI", href: "/projects/tervi", note: "December 2026",
-        text: "An AI copilot for a simulated trading platform that validates LLM output and falls back to a rule-based reply.",
+        text: "An AI copilot for a simulated trading platform that rejects replies with ungrounded numbers and falls back to a rule-based answer.",
         stack: "Python, FastAPI, Node.js, TypeScript, MongoDB, Redis",
       },
     ],
@@ -77,10 +82,10 @@ export const resume: { label: string; entries?: Entry[]; skills?: { name: string
     entries: [
       {
         title: "MNE-Python, contributor", note: "December 2026",
-        text: "A documentation example fix for the neuroscience library, merged after maintainer review. A sensor-highlighting fix for its dipole-fitting GUI, submitted with updated tests.",
+        text: "A documentation example fix for the neuroscience library, merged after maintainer review. A sensor-highlighting fix for its dipole-fitting GUI, with updated tests, is under review.",
         links: [
           { label: "Pull request 14700, merged", href: "https://github.com/mne-tools/mne-python/pull/14700" },
-          { label: "Pull request 14722, submitted", href: "https://github.com/mne-tools/mne-python/pull/14722" },
+          { label: "Pull request 14722, under review", href: "https://github.com/mne-tools/mne-python/pull/14722" },
         ],
       },
     ],
@@ -88,10 +93,17 @@ export const resume: { label: string; entries?: Entry[]; skills?: { name: string
   {
     label: "Skills",
     skills: [
-      { name: "LLMs and agents", text: "LangGraph, Pydantic AI, prompting, tool calling, structured outputs, RAG, grounding checks" },
-      { name: "Search and ranking", text: "Semantic search, embeddings, pgvector, PostgreSQL full-text search, reciprocal rank fusion, scoring" },
-      { name: "Backend", text: "Python, FastAPI, SQL, PostgreSQL, SQLAlchemy, Redis, REST APIs, TypeScript, Node.js" },
-      { name: "Tools", text: "Docker, GitHub Actions, Git, Linux, Vercel" },
+      { name: "LLMs and agents", text: "LangGraph, Pydantic AI, RAG, tool calling, prompting, structured outputs, grounding checks, OpenAI API, Groq" },
+      { name: "Search and ranking", text: "Embeddings, semantic search, pgvector, PostgreSQL full-text search, reciprocal rank fusion" },
+      { name: "Backend", text: "Python, FastAPI, SQL, PostgreSQL, SQLAlchemy, Alembic, Redis, REST APIs, TypeScript, Node.js" },
+      { name: "Tools", text: "Docker, GitHub Actions, pytest, Git, Linux, Vercel" },
+    ],
+  },
+  {
+    label: "Achievements",
+    entries: [
+      { title: "JPMorgan Chase Advanced Software Engineering", text: "Job simulation on Forage, completed." },
+      { title: "96 percentile in MHT-CET", text: "JSW Udaan Scholarship recipient." },
     ],
   },
   {
